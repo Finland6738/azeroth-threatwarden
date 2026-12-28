@@ -147,10 +147,10 @@ per **account** (gusti della persona, come in Accord); la finestra è per **pers
 | `ui.locked` | booleano | `false` | — | finestra bloccata: non si sposta né si ridimensiona |
 | `ui.scale` | numero | `1.0` | 0,5–2,0, arrotondato a 0,05 | scala propria della finestra |
 | `ui.pos` | tabella, facoltativa | `nil` (al centro) | `{ point, relativePoint, x, y }`: i due punti fra i nove ancoraggi del gioco (`TOPLEFT`… `CENTER`), `x` e `y` numeri finiti | posizione rispetto a `UIParent` |
-| `ui.size` | tabella | `{}` | `compact` e `wide`, ciascuna facoltativa `{ w, h }` dentro i limiti di [SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra) | dimensioni della disposizione compatta (Monitor) e ampia (Settings, Info, Reports) |
+| `ui.size` | tabella | `{}` | `compact` e `wide`, ciascuna facoltativa `{ w, h }` dentro i limiti di [SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra) | dimensione della finestra del Monitor (`compact`); `wide` era la disposizione ampia e da M18.11 non è più letta |
 | `ui.autoHeight` | booleano | `true` | — | la finestra del Monitor segue le righe (M8.4b, §3.12, [SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b)) |
 | `ui.maxRows` | intero | `10` | 3–25 | righe al massimo con l'altezza automatica (M8.4b) |
-| `ui.lastTab` | stringa | `"monitor"` | enum `Config.TABS` = `monitor`, `settings` (`reports` da M4) | scheda aperta per ultima; da M11.1c `settings` non è più una scheda e vale come `monitor` (`Config:LastTab`), il valore salvato resta (§3.15) |
+| `ui.lastTab` | stringa | `"monitor"` | enum `Config.TABS` = `monitor`, `settings` (`reports` da M4) | scheda aperta per ultima fino a M18.10; da M18.11 il Monitor ha una sola pagina e il valore salvato resta, non letto e non riscritto |
 | `ui.lastPage` | stringa | `"settings"` | enum `settings`, `about` | pagina di Settings (selettore a pillole), dalla M11.1c nella sua finestra |
 
 Nessun nome di giocatore, gilda o reame nelle impostazioni: i nomi stanno solo nelle sessioni registrate (M4,
@@ -501,8 +501,12 @@ Per **personaggio**; i limiti in `Config.SIZES.settings`.
 
 - **Nessuno schema nuovo** (il personaggio resta allo schema **3**), come §3.14: si aggiunge solo la tabella vuota
   `settings`; nessuna scelta salvata cambia (con il suo test), e una versione precedente lascia le chiavi come sono.
-- `ui.size.wide` resta la dimensione della disposizione ampia (Reports): la finestra Settings non la eredita.
-- `ui.lastTab = "settings"`, salvato da una versione precedente, resta valido per la regola e vale come `monitor`.
+- `ui.size.wide` era la dimensione della disposizione ampia: la finestra Settings non la eredita.
+- `ui.lastTab = "settings"`, salvato da una versione precedente, resta valido per la regola.
+- **La finestra Reports (M18.11)** ha due chiavi facoltative proprie: `char.ui.reportsPos` (come `ui.pos`; `nil` =
+  accanto al Monitor) e `char.ui.reportsSize` (`{ w, h }` fra 480 × 420 e 1600 × 1200; `nil` = 960 × 640). Si scrivono
+  solo quando il giocatore la sposta o la ridimensiona: nessuno schema nuovo, e il salvato di chi non lo fa non cambia.
+  `/atw reset` le riporta a `nil`.
 - Una `settings` che non è una tabella va in `corrupt` (§3.4); un valore sbagliato torna a `nil`.
 - `/atw reset` riporta `pos` e `size`; *Reset settings* non le tocca.
 

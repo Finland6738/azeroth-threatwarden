@@ -12,8 +12,8 @@
 | **Safe**, **Warning**, **Danger** or **Unknown** | how close each one is to taking the mob | ease off at Warning, stop for a moment at Danger |
 | `?`, a dashed bar, or `—` | the game gave no number, or only the state | hold the mouse over the row to read why |
 
-The **Monitor** tab shows who threatens the mob you are fighting. It reads the game while you are in combat, a mob is
-monitored and the window is open on this tab. By default the window opens by itself when a fight starts or you join a
+The **Monitor** window shows who threatens the mob you are fighting. It reads the game while you are in combat, a mob is
+monitored and the window is open. By default the window opens by itself when a fight starts or you join a
 group ([[when the window shows|Settings#monitor]]); thresholds, rate, order and the rest are in the
 [[Monitor card of Settings|Settings#monitor]].
 
@@ -65,7 +65,7 @@ stays where you put the window and it grows downward; near the bottom of the scr
 and goes back when it gets lower. It grows at once; in a fight it gets lower **2 seconds** later, so a member who leaves
 and comes back does not make it jump, and out of combat at once. With the [[Dungeon Focus|Dungeon-Focus]] list open it
 follows the mobs of that list. **Resize it by the dashed corner** and *Auto height* turns off, keeping your size; turn it
-on again in Settings or with `/atw reset`. The Reports tab and the Settings window keep their own sizes.
+on again in Settings or with `/atw reset`. The Reports window and the Settings window keep their own sizes.
 
 ## The states
 
@@ -162,7 +162,7 @@ at the bottom right is another thing: it opens the [[report|Combat-Reports]] of 
 The window shows what helps now and puts the rest away. Everything is set on the
 [[Combat view card|Settings#combat-view]].
 
-**The minimal view in combat.** From the start of a fight to its end, on the Monitor tab, the tabs, the list header and
+**The minimal view in combat.** From the start of a fight to its end, in the Monitor window, the tabs, the list header and
 the footer are out. The title bar (move, lock, close), the mob, your state, the rows and the Coach strip stay. The
 footer comes back, until the end of the fight, as soon as it warns: few or old readings, a reduced reach of the other
 mobs, the demo. The data quality is also in the tooltip of the state pill.

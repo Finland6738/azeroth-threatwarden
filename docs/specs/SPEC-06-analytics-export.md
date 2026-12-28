@@ -331,12 +331,12 @@ l'ultima registrazione prima (mai per rischio o per numeri della threat). Un cli
   `OverviewName`. `/atw debug` aggiunge alla sezione *Analytics and export* l'ultimo insieme, la coda e le costruzioni,
   solo numeri.
 
-## 3. La vista Analytics nella scheda Reports (`UI/Analytics.lua`, M6.4)
+## 3. La vista Analytics nei report (`UI/Analytics.lua`, M6.4)
 
 ### 3.1 Dove si vede
 
-- **Scheda Reports** (disposizione ampia, SPEC-03 §4.4), con l'interruttore `analytics`: in testa un
-  `Widgets.Segmented` *Recordings · Analytics*. *Recordings* è la scheda di M4.5 com'è; *Analytics* è la pagina di §3.2.
+- **Finestra dei report** (da M18.11, SPEC-03 §4.11; prima una scheda), con l'interruttore `analytics`: in testa un
+  `Widgets.Segmented` *Recordings · Analytics*. *Recordings* è la vista di M4.5 com'è; *Analytics* è la pagina di §3.2.
   `/atw reports` apre *Recordings*. La pagina scelta si ricorda fino al `/reload` (in memoria: nessun dato nuovo).
 - **Card *Analytics* nel report** di una sessione, dopo la card *Timeline* (§3.3).
 - Nessuna finestra nuova e nessuna scheda nuova: Analytics è un modo di leggere le registrazioni che stanno in Reports.

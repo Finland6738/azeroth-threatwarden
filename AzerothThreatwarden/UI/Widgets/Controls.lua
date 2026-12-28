@@ -292,7 +292,7 @@ local function buildMenu()
 	menu.catcher:Hide()
 	menu:SetScript("OnHide", function() menu.catcher:Hide() end)
 	menu:Hide()
-	Widgets.CloseOnEscape(MENU_NAME)
+	Widgets.CloseOnEscape(menu, 4)
 	return menu
 end
 

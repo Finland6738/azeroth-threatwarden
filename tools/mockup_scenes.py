@@ -797,8 +797,31 @@ def report_page(theme, cards, x, scroll, module):
     return window(theme, "reports", body, x, TOP, module=module)
 
 
+def delete_all_button():
+    return button(T("DELETE_ALL"), "", "position:absolute;right:0;top:0")
+
+
+def delete_dialog(title, confirm):
+    """UI/DeleteBox.lua: the veil over the window and the question, *Cancel* before the button that deletes."""
+    note = T("DELETE_NOTE", T("REPORTS_KB", 640))
+    return ('<div style="position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent)">'
+            '<div style="position:absolute;left:80px;top:160px;width:400px;height:176px;box-sizing:border-box;padding:20px;'
+            'background:var(--surface-1);border:1px solid var(--border);border-radius:12px">'
+            f'<h2 style="margin:0 0 8px">{esc(title)}</h2><div class="note">{esc(note)}</div>'
+            '<div style="position:absolute;right:20px;bottom:20px;display:flex;gap:16px">'
+            f'{button(T("DELETE_CANCEL"), "ghost")}{button(confirm)}</div></div></div>')
+
+
+def reports_delete(theme):
+    page = f'<div class="page">{usage_line()}{delete_all_button()}<div style="margin-top:18px">{report_list()}</div></div>'
+    all_of_them = delete_dialog(T("DELETE_TITLE_ALL", 12), T("DELETE_CONFIRM_ALL", 12))
+    one = delete_dialog(T("DELETE_TITLE_ONE", report_date("26", "21:14"), "1:42"), T("DELETE_CONFIRM_ONE"))
+    return (window(theme, "reports", page + all_of_them, LEFT, TOP, module="idle")
+            + window(theme, "reports", page + one, RIGHT, TOP, module="idle"))
+
+
 def reports_list(theme):
-    full = f'<div class="page">{usage_line()}<div style="margin-top:6px">{report_list()}</div></div>'
+    full = f'<div class="page">{usage_line()}{delete_all_button()}<div style="margin-top:18px">{report_list()}</div></div>'
     empty = (f'<div class="page"><div class="empty2"><h2>{esc(T("REPORTS_EMPTY"))}</h2>'
              f'<p>{esc(T("REPORTS_EMPTY_GROUP"))}</p></div></div>')
     return (window(theme, "reports", full, LEFT, TOP, module="idle")
@@ -1584,8 +1607,11 @@ MONITOR_KINDS = [
 
 REPORT_KINDS = [
     ("reports-list", reports_list, ["nebula", "warden"],
-     "The Reports tab: the list of recordings, and the empty list with its reason",
-     "La scheda Report: l'elenco delle registrazioni, e l'elenco vuoto con il motivo"),
+     "The Reports window: the list of recordings with Delete all, and the empty list with its reason",
+     "La finestra Report: l'elenco delle registrazioni con Elimina tutte, e l'elenco vuoto con il motivo"),
+    ("reports-delete", reports_delete, ["nebula", "warden"],
+     "Deleting: the question for every recording, and the question for one fight",
+     "La cancellazione: la domanda per tutte le registrazioni e quella per un solo scontro"),
     ("report-values", report_values, THEMES,
      "A report with threat values, each metric with its category",
      "Un report con i valori di threat, ogni metrica con la sua categoria"),

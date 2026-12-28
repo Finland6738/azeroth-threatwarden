@@ -1803,7 +1803,7 @@ local function paintUsage(f)
 end
 
 -- The *Recording* card (SPEC-05 §3.6): when and how often a fight is recorded, the limits (pruning applies at once),
--- the end-of-fight notice, the use of the store and *Delete all recordings*, which asks twice.
+-- the end-of-fight notice, the use of the store and *Delete all recordings*, which asks in a dialog.
 local function buildRecording(view, f, page)
 	local Limits, defaults = ns.Config.RECORDING, ns.Config.RECORDING_DEFAULTS
 	local card = View.StackCard(page.frame)
@@ -1835,32 +1835,23 @@ local function buildRecording(view, f, page)
 	View.CardText(card, "Small", "text-3", L["SET_RECORDING_NOTICE_NOTE"], 2)
 	f.usage = View.CardText(card, "Small", "text-2", "", 12)
 
-	local armed = 0
-	local function disarm()
-		armed = armed + 1
-		f.deleteAll.armed = false
-		f.deleteAll:SetLabel(L["SET_RECORDING_DELETE"])
-	end
+	-- the closed recordings there now, asked for by the dialog of UI/DeleteBox.lua (a double click deletes nothing)
 	f.deleteAll = Widgets.Button(card, { text = L["SET_RECORDING_DELETE"], style = "secondary", width = 300,
 		onClick = function()
-			if not f.deleteAll.armed then
-				disarm()
-				f.deleteAll.armed = true
-				f.deleteAll:SetLabel(L["SET_RECORDING_DELETE_CONFIRM"])
-				local mine = armed
-				Compat.After(View.CONFIRM_SECONDS, function() if mine == armed then disarm() end end)
-				return
+			local ids = {}
+			for _, h in ipairs(ns.Storage.List()) do
+				if not h.open then ids[#ids + 1] = h.id end
 			end
-			disarm()
-			local ok, why = ns.Storage.DeleteAll()
-			if ok then say(card, L["SET_RECORDING_DELETED"], nil)
-			elseif why == "read-only" then say(card, L["CMD_READ_ONLY"], "warn")
-			else say(card, notSaved(why), "warn") end
-			view:Refresh()
+			ns.DeleteBox.Open(ns.SettingsWindow and ns.SettingsWindow.frame, ids, function(count, why)
+				if why == "read-only" then say(card, L["CMD_READ_ONLY"], "warn")
+				elseif why == "off" then say(card, notSaved(why), "warn")
+				elseif count == 0 then say(card, L["REPORTS_EMPTY"])
+				else say(card, count == 1 and L["DELETED_ONE"] or L["DELETED_MANY"]:format(count)) end
+				view:Refresh()
+			end)
 		end })
 	card:Add(f.deleteAll, 12)
 	View.Disables("deleteAll", f.deleteAll)
-	f.disarmDelete = disarm
 	View.CardText(card, "Small", "text-3", L["SET_RECORDING_NAMES"], 12)
 	statusLine(card)
 	f.recordingDefaults = defaults
@@ -2088,7 +2079,6 @@ local function disarmAll(view)
 	local f = view.settings
 	if f then
 		f.disarmReset()
-		if f.disarmDelete then f.disarmDelete() end
 		if f.disarmProfile then f.disarmProfile() end
 	end
 	if view.features then view.features.disarm() end

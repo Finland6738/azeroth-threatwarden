@@ -6,24 +6,40 @@
 
 | What you see | What it means | What to do |
 |---|---|---|
-| the **Reports** tab: a list of fights | every recorded fight, newest first, with your worst state | click a fight to open its report |
+| the **Reports** window: a list of fights | every recorded fight, newest first, with your worst state | click a fight to open its report |
 | a card for each member | how often and how long they were in Warning and Danger | find who came close to pulling, and when |
 | an *Aggro lost* card | a non-tank took the mob at that moment | open the replay at that moment to see how |
 
-The addon records what the monitor read during a fight and shows a short report of it, in the **Reports** tab.
+The addon records what the monitor read during a fight and shows a short report of it, in the **Reports** window.
 Everything stays on your computer. The recordings keep the names of your companions
 ([[Privacy and Data|Privacy-and-Data]]).
 
+## The Reports window
+
+The reports have a window of their own, beside the Monitor. Opening it, closing it or moving it changes nothing in the
+Monitor. It never opens by itself, also not after a reload.
+
+| | |
+|---|---|
+| Size | 960 × 640 at first, never smaller than 480 × 420 or larger than the screen; resize it from the dashed corner |
+| Place | the first time beside the Monitor, on the side with more room; then where you leave it, for each character |
+| Title bar | the **gear** (Settings), the lock and the cross. The lock and the scale are those of the Monitor |
+| Closing | the cross, the word **Reports** in the Monitor again, or `Esc` |
+| `/atw reset` | puts its place and size back, without opening it |
+
+**`Esc` closes one window at each press**: first an open menu, question or export box, then Settings, then the windows,
+the last opened first.
+
 ## Opening a report
 
-- the **Reports** tab at the top of the window;
+- the word **Reports** beside *Monitor* at the top of the Monitor window;
 - **Last fight** at the bottom of the Monitor: the report of the latest finished fight;
 - a right click on the minimap button (or the Addon Compartment entry), **Last report**;
 - *Open report* in the notice that appears for a few seconds in the Monitor after a recorded fight (on by default, in
   the [[Recording card|Settings#recording]]);
 - or the command `/atw reports`.
 
-![The Reports tab: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
+![The Reports window: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
 
 ![A report with threat values, each metric with its category](../specs/mockups/previews/report-values-nebula.webp)
 
@@ -149,12 +165,16 @@ The [[export of a fight|Threat-Analytics]] has every loss too, and the compariso
 
 ## Deleting
 
-**Delete recording** asks for a second click within 8 seconds. Deletion cannot be undone, and it removes the names from
-the saved data. *Delete all recordings* is in the [[Recording card|Settings#recording]]. The recording being made
-cannot be deleted.
+**Delete recording** in a report, **Delete all...** at the top of the Reports window and *Delete all recordings* in the
+[[Recording card|Settings#recording]] ask in the same way: a question says how many recordings and about how much space,
+and that it cannot be undone. **Cancel** comes first; the button that deletes says what it does and wakes half a second
+later, so a double click deletes nothing. Only the recordings counted in the question are deleted: one that ends while
+it is open is kept. The recording being made cannot be deleted. Deleting removes the names from the saved data.
+
+![The question before the recordings are deleted](../specs/mockups/previews/reports-delete-nebula.webp)
 
 ## Nothing to show
 
-With no recordings the tab says why: *Recording is off*, *Recording only in a group or an instance* (or *only in an
+With no recordings the window says why: *Recording is off*, *Recording only in a group or an instance* (or *only in an
 instance*), or that your saved data is read-only. If the saved data was written by a newer version of the addon, the
 recordings are shown but cannot be changed. A damaged recording is set aside and counted; the others are not touched.

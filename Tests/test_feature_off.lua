@@ -119,9 +119,9 @@ end
 local CASES = {
 	{ id = "monitor", path = "features.monitor",
 		quiet = { "e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "e:CVAR_UPDATE", "t:preaggro", "t:raidoverlay", "c:MobTracker:window",
-			"c:Plates:preaggro", "c:ThreatScanner:window", "f:AzerothThreatwardenRaidOverlay" },
+			"c:Plates:preaggro", "c:ThreatScanner:window", "f:AzerothThreatwardenRaidOverlay", "f:AzerothThreatwardenWindow" },
 		fight = { "e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "e:CVAR_UPDATE", "c:MobTracker:window", "c:ThreatScanner:window",
-			"f:AzerothThreatwardenRaidOverlay" },
+			"f:AzerothThreatwardenRaidOverlay", "f:AzerothThreatwardenWindow" },
 		again = { "f:AzerothThreatwardenRaidOverlay" } },   -- the marks on the raid frames wait for the end of the fight
 	{ id = "minimal", path = "view.minimal", quiet = {}, fight = {} },
 	{ id = "heatRows", path = "heatmap.rows", quiet = {}, fight = {} },
@@ -236,23 +236,23 @@ local function fightFor(seconds)
 end
 
 describe("the Monitor window off", function()
-	it("has no Monitor tab: the window, the minimap button and the Compartment open Reports", function()
+	it("opens the Reports window instead: from /atw, the minimap button and the Compartment", function()
+		local R = function() return ns().ReportsWindow end
 		set(A .. "features.monitor", false)
 		falsy(W().MonitorWanted())
 		W():Open()
-		truthy(W():IsShown())
-		eq(W():Tab(), "reports")
-		truthy(W():Frame().tabs.wide.hidden.monitor, "the tab is not drawn")
+		falsy(W():IsShown(), "no Monitor window")
+		truthy(R().IsShown())
 		W():Close()
-		falsy(W():IsShown())
+		falsy(R().IsShown())
 		Mock.Fire("PLAYER_LOGIN")   -- nothing new at a second login of the launcher
 		AzerothThreatwarden_OnAddonCompartmentClick(nil, "LeftButton")
-		truthy(W():IsShown())
-		eq(W():Tab(), "reports")
+		truthy(R().IsShown())
 		AzerothThreatwarden_OnAddonCompartmentClick(nil, "LeftButton")
-		falsy(W():IsShown())
+		falsy(R().IsShown())
 		ns().Launcher.Click("LeftButton")
-		truthy(W():IsShown())
+		truthy(R().IsShown())
+		falsy(W():IsShown())
 		falsy(SW().IsShown())
 		eq(#Mock.errors, 0)
 	end)
@@ -273,32 +273,26 @@ describe("the Monitor window off", function()
 		truthy(SW().IsShown())
 	end)
 
-	it("writes nothing that was saved: the tab and the window are as the player left them", function()
+	it("writes nothing that was saved: the window is as the player left it", function()
 		W():ShowMonitor()
-		eq(W():Tab(), "monitor")
+		W():Open()
 		truthy(AzerothThreatwardenCharDB.ui.shown)
-		local tab = AzerothThreatwardenCharDB.ui.lastTab
 		set(A .. "features.monitor", false)
 		contains(AzerothThreatwarden.Diagnostics.Report(), "the Monitor window is turned off in the Features page")
-		eq(W():Tab(), "reports", "the window went to Reports")
-		truthy(W():IsShown())
-		eq(AzerothThreatwardenCharDB.ui.lastTab, tab)
-		truthy(AzerothThreatwardenCharDB.ui.shown)
+		falsy(W():IsShown())
+		falsy(ns().ReportsWindow.IsShown(), "Reports never opens by itself")
+		truthy(AzerothThreatwardenCharDB.ui.shown, "closed by the switch, not by the player")
 		set(A .. "features.monitor", true)
-		eq(W():Tab(), "monitor", "and comes back to the tab it left")
-		truthy(W():IsShown())
-		eq(AzerothThreatwardenCharDB.ui.lastTab, tab)
+		truthy(W():IsShown(), "and comes back")
 	end)
 
-	it("closes a window that has nothing else to show, and shows it again when the Monitor is back", function()
+	it("closes its window with the reports off too, and shows it again when the Monitor is back", function()
 		W():ShowMonitor()
 		set(A .. "features.reports", false)
 		set(A .. "features.monitor", false)
 		falsy(W():IsShown())
-		truthy(AzerothThreatwardenCharDB.ui.shown, "closed by the switch, not by the player")
 		set(A .. "features.monitor", true)
 		truthy(W():IsShown())
-		eq(W():Tab(), "monitor")
 	end)
 
 	for _, rule in ipairs({ "auto", "always", "combat" }) do
@@ -326,7 +320,6 @@ describe("the Monitor window off", function()
 		falsy(W():IsShown())
 		set(A .. "features.monitor", true)
 		truthy(W():IsShown(), "opened by the rule of the fight that is on")
-		eq(W():Tab(), "monitor")
 		pull:finish()
 	end)
 
@@ -345,7 +338,7 @@ describe("the Monitor window off", function()
 		Mock.Advance(6)
 		eq(#sessions(), 1)
 		eq(sessions()[1].state, "complete")
-		eq(W():Tab(), "reports", "the window has no Monitor tab to show")
+		falsy(W():IsShown(), "no Monitor window")
 		eq(#Mock.errors, 0)
 	end)
 
@@ -392,13 +385,13 @@ describe("the Monitor window off", function()
 		eq(#texts(), 4)
 	end)
 
-	it("is not asked for at login: the window left open comes back on Reports, never the Settings", function()
-		W():ShowMonitor()
+	it("is not asked for at login: nothing opens by itself, neither Reports nor the Settings", function()
+		W():Open()
 		set(A .. "features.monitor", false)
 		Mock.Reload()
 		falsy(W().MonitorWanted())
-		truthy(W():IsShown())
-		eq(W():Tab(), "reports")
+		falsy(W():IsShown())
+		falsy(ns().ReportsWindow.IsShown())
 		falsy(SW().IsShown())
 		set(A .. "features.reports", false)
 		Mock.Reload()
@@ -922,8 +915,8 @@ describe("the Reports family off", function()
 		eq(#sessions(), 1)
 		local id = sessions()[1].id
 		W():Open()
-		truthy(W():SelectTab("reports"))
-		local view = W():Frame().pages.reports.view
+		notNil(Mock.ns.ReportsWindow.Open())
+		local view = Mock.ns.ReportsWindow.View()
 		view:Select(id)
 		Mock.Advance(1)
 		truthy(ns().ReplayWindow.Open(id))

@@ -13,8 +13,9 @@
 --
 -- Pruning after every close (Storage.Closed), at load and when maxSessions or maxKB change: while there are more
 -- sessions than settings.recording.maxSessions or their estimated size is over settings.recording.maxKB, the oldest
--- closed session goes (by `started`, then by position). The open session counts but never goes. The size is
--- Config.EstimateSize of each session (an estimate, ADR 0003), kept per closed session and made again at close and load.
+-- closed session goes (by `started`, then by position). The open session neither counts (it may be dropped as too
+-- short) nor goes: the limits apply to it at its close. The size is Config.EstimateSize of each session (an estimate,
+-- ADR 0003), kept per closed session and made again at close and load.
 --
 -- Read-only account data (SPEC-02 §3.4, §2.6): nothing is completed, set aside, pruned or deleted; the sessions that
 -- fail the fast check are hidden and counted, never taken out. Deleting happens only on the player's action (Delete,
@@ -28,6 +29,7 @@
 --                           one decoded session kept in memory at a time
 --   Storage.Delete(id)      true, or false and "off", "read-only", "unknown", "recording" (the open session)
 --   Storage.DeleteAll()     true and how many went (the open session stays), or false and "off" / "read-only"
+--   Storage.DeleteMany(ids) the same for the recordings of `ids` only
 --   Storage.Latest()        the id of the newest finished recording, and whether one is being recorded
 --   Storage.Add(s)          the recorder at the opening: the session appended, SESSIONS_CHANGED
 --   Storage.Closed(s, kept) the recorder at the close: a dropped one taken out, the size, pruning, SESSIONS_CHANGED
@@ -476,16 +478,21 @@ function Storage.Prune()
 	if not list then return 0 end
 	local maxSessions, maxBytes = setting("maxSessions"), setting("maxKB") * 1024
 	local open = current()
-	local bytes = total(list)
+	-- The open recording counts when it closes (Storage.Closed prunes again): it may still be dropped as too short, and
+	-- an old one removed to make room for it would be lost for nothing.
+	local count, bytes = #list, total(list)
+	for _, s in ipairs(list) do
+		if s == open then count, bytes = count - 1, bytes - (hidden[s] and 0 or sizeOf(s)) break end
+	end
 	local removed = 0
-	while #list > maxSessions or bytes > maxBytes do
+	while count > maxSessions or bytes > maxBytes do
 		local pick
 		for i, s in ipairs(list) do
 			if s ~= open and (pick == nil or s.started < list[pick].started) then pick = i end
 		end
 		if not pick then break end
 		local s = table.remove(list, pick)
-		bytes = bytes - (hidden[s] and 0 or sizeOf(s))
+		count, bytes = count - 1, bytes - (hidden[s] and 0 or sizeOf(s))
 		forget(s)
 		removed = removed + 1
 	end
@@ -793,6 +800,28 @@ function Storage.Delete(id)
 	Storage.stats.deleted = Storage.stats.deleted + 1
 	emit("SESSIONS_CHANGED")
 	return true
+end
+
+-- The recordings of `ids` that are still there and closed, at once (UI/DeleteBox.lua: only those the dialog counted):
+-- true and how many went, or false and "off" / "read-only".
+function Storage.DeleteMany(ids)
+	if not on() or not Storage.loaded then return false, "off" end
+	if readOnly() then return false, "read-only" end
+	local wanted = {}
+	for _, id in ipairs(ids) do wanted[id] = true end
+	local list, open = sessions(), current()
+	local count = 0
+	for i = #list, 1, -1 do
+		local s = list[i]
+		if wanted[s.id] and s ~= open then
+			table.remove(list, i)
+			forget(s)
+			count = count + 1
+		end
+	end
+	Storage.stats.deleted = Storage.stats.deleted + count
+	if count > 0 then emit("SESSIONS_CHANGED") end
+	return true, count
 end
 
 function Storage.DeleteAll()

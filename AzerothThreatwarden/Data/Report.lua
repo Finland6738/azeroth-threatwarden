@@ -28,7 +28,7 @@
 --   Report.Intervals, Report.Prevailing(acc) the interval helpers and the prevailing reason, shared with the timeline
 --   Report.Shared                           the cells, the samples, the outcome and the order of the units, shared with the
 --                                           timeline, Data/AggroLoss.lua, Data/Metrics.lua and Data/Export.lua (M18.10)
---   Report.CellText(report, cell) ...       the words of the report, for the Reports tab (M4.5)
+--   Report.CellText(report, cell) ...       the words of the report, for the Reports window (M4.5)
 --
 -- A cell is { key, category, status ("ok", "na", "insufficient", "unknown"), value, reason, lower, unknownTime
 -- (tenths), basis ("thresholds", "game", "mixed"), truncated }. report.rows holds the cells of the session,
@@ -700,7 +700,7 @@ if ns.Bus then
 end
 
 ---------------------------------------------------------------------------------------------------------------------
--- Words (SPEC-04 §2.4, ADR 0009): what the Reports tab and the notice write. No cause, no ability, no hypothesis.
+-- Words (SPEC-04 §2.4, ADR 0009): what the Reports window and the notice write. No cause, no ability, no hypothesis.
 ---------------------------------------------------------------------------------------------------------------------
 local STATUS_KEY = { na = "REPORT_NA", insufficient = "REPORT_INSUFFICIENT", unknown = "REPORT_UNKNOWN" }
 Report.REASON_KEYS = {

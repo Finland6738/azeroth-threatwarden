@@ -102,8 +102,8 @@ Monitor tab or in a window of their own. How many mobs it can follow depends on 
 
 ![An Aggro lost card after a fight, with the recorded facts and a link to the replay (design preview)](docs/curseforge/07-aggro-lost.jpg)
 
-**Combat reports and *Why did we lose aggro?*** Group and instance fights are recorded on your computer. Each report
-shows threshold crossings, time in danger and tank changes, plus a card for every aggro loss with what was recorded;
+**Combat reports and *Why did we lose aggro?*** Group and instance fights are recorded on your computer. Each report,
+in a window of its own beside the Monitor, shows threshold crossings, time in danger and tank changes, plus a card for every aggro loss with what was recorded;
 the cause stays *not known* unless the data shows it. [More](docs/wiki/Combat-Reports.md)
 
 </td>

@@ -97,6 +97,8 @@ function MobWindow.AutoHeight()
 	return get(AUTO_PATH) ~= false
 end
 
+local asked              -- the player asked for the window: read by the next Apply
+
 local function choose(open)
 	if save(SHOWN_PATH, open) then choice = nil else choice = open end
 end
@@ -417,7 +419,7 @@ local function build()
 	f.follows = function() return MobWindow.AutoHeight() end
 	f.redraw = function() MobWindow.Redraw() end
 	Window.Grip(f, stopSizing)
-	Widgets.CloseOnEscape(MobWindow.NAME)
+	Widgets.CloseOnEscape(f)
 
 	f:SetScript("OnSizeChanged", function() MobWindow.Redraw() end)
 	f:SetScript("OnShow", function() MobWindow.Redraw() end)
@@ -454,17 +456,25 @@ function MobWindow.Apply()
 	local f = MobWindow.frame
 	if MobWindow.Wanted() and not MobWindow.Concealed() then
 		f = MobWindow.Frame()
-		if f:IsShown() then MobWindow.Redraw() else f:Show() end
+		if f:IsShown() then
+			MobWindow.Redraw()
+		else
+			f:Show()
+			-- shown by itself, not asked for: the player's windows close first (M18.11)
+			if not asked then Widgets.EscapeUnder(f) end
+		end
 	elseif f and f:IsShown() then
 		MobWindow.hiding = true
 		f:Hide()
 		MobWindow.hiding = false
 	end
+	asked = nil
 	Window:RefreshMobs()
 end
 
 -- The player asks for the window: left open, and in a fight what zero-clutter had taken out comes back.
 local function ask()
+	asked = true
 	choose(true)
 	if ns.Clutter and ns.Clutter.inCombat and FocusList.Available() then ns.Clutter.Return("focus", "click") end
 end
@@ -475,7 +485,10 @@ function MobWindow.Open()
 	ask()
 	MobWindow.Apply()
 	local f = MobWindow.frame
-	if f and f:IsShown() and f.Raise then f:Raise() end
+	if f and f:IsShown() then
+		if f.Raise then f:Raise() end
+		Widgets.EscapeFront(f)
+	end
 	return true
 end
 

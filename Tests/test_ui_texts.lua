@@ -53,7 +53,8 @@ local function build()
 	-- the states a click brings on
 	local f = ATW.SettingsWindow.View().settings
 	f.reset:Click()
-	return { W:Frame(), ATW.SettingsWindow.frame, ATW.Settings.panel }
+	ATW.ReportsWindow.Open()
+	return { W:Frame(), ATW.SettingsWindow.frame, ATW.Settings.panel, ATW.ReportsWindow.frame }
 end
 
 -- Every widget under `root`: its children and regions.
@@ -156,12 +157,13 @@ describe("nothing on screen without a locale key, with Analytics on", function()
 		end
 		local W = AzerothThreatwarden.Window
 		W:Open()
-		W:SelectTab("reports")
-		local view = W:Frame().pages.reports.view
+		Mock.ns.ReportsWindow.Open()
+		local view = Mock.ns.ReportsWindow.View()
 		view:Layout(900, 600)
 		view:Select("txt-1")
 		for _ = 1, 100 do Mock.Advance(0.05) end
-		local roots = { W:Frame() }
+		view.head.delete:Click()      -- the dialog of a deletion is a part of the window
+		local roots = { W:Frame(), Mock.ns.ReportsWindow.Frame() }
 		local function check()
 			local shown, bad = texts(roots), {}
 			for _, text in ipairs(shown) do
@@ -485,7 +487,6 @@ describe("nothing on screen without a locale key, with accessibility (M8.4)", fu
 			{ key = "add", tokens = { "nameplate1" } } } }
 		pull:at(0):start():threat("boss", "player", 500):threat("add", "player", 400)
 		pull:to(3)
-		ATW.Window:SelectTab("monitor")
 		ATW.ThreatList.view:Layout(380, 320)
 		for _, mode in ipairs({ "text", "icons", "both" }) do
 			ATW.Config:Set("account.settings.marks", mode)
@@ -742,8 +743,8 @@ end
 		local ATW = AzerothThreatwarden
 		local s = lossFight(5, { cut = true })
 		ATW.Window:Open()
-		ATW.Window:SelectTab("reports")
-		local view = ATW.Window:Frame().pages.reports.view
+		ATW.ReportsWindow.Open()
+		local view = ATW.ReportsWindow.View()
 		view:Layout(900, 600)
 		view:Select(s.id)
 		settle()
@@ -797,9 +798,9 @@ end
 			local before = lossFight(0)
 			local s = lossFight(5, { first = true, after = before.id })
 			ATW.Window:Open()
-			ATW.Window:SelectTab("reports")
-			local view = ATW.Window:Frame().pages.reports.view
-			local width = ATW.Config.SIZES.wide.minW - 2 * 20
+			ATW.ReportsWindow.Open()
+			local view = ATW.ReportsWindow.View()
+			local width = ATW.Config.SIZES.reports.minW - 2 * ATW.ReportsWindow.MARGIN
 			view:Layout(width, 400)
 			view:Select(s.id)
 			settle()

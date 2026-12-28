@@ -65,8 +65,8 @@ Config.SCOPES = { "account", "char" }
 Config.LANGUAGES = ns.Locale.Choices()
 Config.THEMES = { "nebula", "aurora", "warden" }
 Config.FONT_SOURCES = { "addon", "game" }
--- "reports" from M4 (shown only with its switch, UI/Window.lua). "settings" was a tab until M11.1c: a saved one stays
--- valid and counts as "monitor" (Config:LastTab), Settings now has a window of its own.
+-- "settings" was a tab until M11.1c and "reports" until M18.11: a saved one stays valid and is not read, the Monitor
+-- window has one page and each of them has a window of its own.
 Config.TABS = { "monitor", "settings", "reports" }
 Config.PAGES = { "settings", "features", "about" }
 -- The monitor (schema 2, SPEC-02 §3.5): when the window shows itself (SPEC-03 §5.1) and the list orders (§3).
@@ -341,7 +341,8 @@ Config.SETTINGS_SHARE = { w = 0.55, h = 0.70 }
 Config.SCALE = { min = 0.5, max = 2.0, step = 0.05 }
 Config.SIZES = {
 	compact = { minW = 220, minH = 140, maxW = 600, maxH = 800 },
-	wide = { minW = 480, minH = 420, maxW = 900, maxH = 900 },
+	wide = { minW = 480, minH = 420, maxW = 900, maxH = 900 },     -- the old wide layout; only the saved size of it
+	reports = { minW = 480, minH = 420, maxW = 1600, maxH = 1200 },  -- the Reports window (M18.11)
 	replay = { minW = 640, minH = 420, maxW = 1400, maxH = 1000 },
 	mobs = { minW = 220, minH = 100, maxW = 600, maxH = 800 },
 	settings = { minW = 480, minH = 420, maxW = 1092, maxH = 1000 },
@@ -712,6 +713,8 @@ Config.rules = {
 	["char.ui.settings"] = CONTAINER,
 	["char.ui.settings.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.settings.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("settings") },
+	["char.ui.reportsPos"] = { type = "table", optional = true, validate = Config.IsPos },
+	["char.ui.reportsSize"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("reports") },
 	["char.profile"] = CONTAINER,
 	["char.profile.active"] = { type = "string", optional = true, enum = Config.PROFILE_IDS },
 	["char.profile.auto"] = BOOLEAN,
@@ -1224,14 +1227,6 @@ function Config:Get(path)
 	return node
 end
 
--- The tab of the window left last: "monitor" or "reports". A saved "settings" (a tab until M11.1c) counts as
--- "monitor"; the saved value is not rewritten.
-function Config:LastTab()
-	local tab = self:Get("char.ui.lastTab")
-	if tab == nil or tab == "settings" then return "monitor" end
-	return tab
-end
-
 -- Config.more is true while more changes of a batch follow: what repaints everything waits for the last one. A listener that
 -- waits remembers that it has something to do (the last change may be one it does not know).
 Config.more = false
@@ -1395,6 +1390,8 @@ function Config:ResetWindow()
 	resetUnder("char", "char.ui.vigil.pool.pos") -- over the character again (M24.6)
 	resetUnder("char", "char.ui.settings.pos")    -- the proportional size, in the centre (M11.1c)
 	resetUnder("char", "char.ui.settings.size")
+	resetUnder("char", "char.ui.reportsPos")     -- beside the Monitor, at the default size (M18.11)
+	resetUnder("char", "char.ui.reportsSize")
 	resetUnder("char", "char.ui.scale")
 	resetUnder("char", "char.ui.autoHeight")
 	return true

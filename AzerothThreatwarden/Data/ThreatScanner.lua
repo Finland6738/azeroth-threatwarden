@@ -13,7 +13,7 @@
 --
 -- The scanner is active only while all of these hold (SPEC-03 §1.4, ARC-05): the `monitor` switch is on and the client
 -- is recognised (ARC-01); the player is in combat; TargetTracker has a mob; a consumer wants it
--- (ThreatScanner.Want(name, on): in M2 the window, while it is shown on the Monitor tab). Otherwise nothing is read, no
+-- (ThreatScanner.Want(name, on): in M2 the Monitor window, while it is shown). Otherwise nothing is read, no
 -- tick runs and the threat events are not registered.
 --
 --   Tick: Scheduler.Start("threat", rate, scan, { combat = true }), rate 2-10 Hz, 5 provisional (Q14) [probe P10].
@@ -132,7 +132,7 @@ end
 local rate, maxUnits = ThreatScanner.DEFAULTS.rate, ThreatScanner.DEFAULTS.maxUnits
 local scanning, pending = false, false
 local burstAt, burstReads                     -- the start of the MIN_GAP of the one-unit reads, and how many it saw
-local window = { shown = false, tab = nil }
+local window = { shown = false }
 local cursor = 0              -- the round robin: the last record index read in turn
 
 local function emit(event, ...)
@@ -573,9 +573,7 @@ function ThreatScanner.Want(name, on)
 end
 
 local function windowWants()
-	local tab = window.tab
-	if tab == nil then tab = ns.Config and ns.Config.LastTab and ns.Config:LastTab() or "monitor" end
-	return window.shown and tab == "monitor"
+	return window.shown
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -638,10 +636,6 @@ if ns.Bus then
 	end)
 	Bus.On("WINDOW_SHOWN", function(shown)
 		window.shown = shown == true
-		ThreatScanner.Want("window", windowWants())
-	end)
-	Bus.On("TAB_CHANGED", function(tabId)
-		window.tab = tabId
 		ThreatScanner.Want("window", windowWants())
 	end)
 	Bus.On("CONFIG_LOADED", function()

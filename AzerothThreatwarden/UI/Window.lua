@@ -1,8 +1,8 @@
--- Window: the Monitor window of the addon (SPEC-03 §4, ui-style 3.1). One frame, AzerothThreatwardenWindow, with two
--- layouts that remember their own size: compact (the Monitor tab, over the game) and wide (Reports). Title bar with the
--- logo, the module state, the gear (Settings, in the window of UI/SettingsWindow.lua since M11.1c), the lock and the
--- close button; tabs; moved by the title bar, resized from the grip in the corner, scaled, locked; position, size,
--- scale, lock, tab and visibility per character in `char.ui`; Esc closes it. Lua 5.1.
+-- Window: the Monitor window of the addon (SPEC-03 §4, ui-style 3.1). One frame, AzerothThreatwardenWindow, compact,
+-- over the game. Title bar with the logo, the module state, the gear (Settings, in the window of UI/SettingsWindow.lua
+-- since M11.1c), the lock and the close button; the tab *Monitor* and the button *Reports*, which opens and closes the
+-- window of UI/ReportsWindow.lua (M18.11); moved by the title bar, resized from the grip in the corner, scaled, locked;
+-- position, size, scale, lock and visibility per character in `char.ui`; Esc closes it (UI/Widgets/Escape.lua). Lua 5.1.
 -- With *Auto height* on (`char.ui.autoHeight`, M8.4b, SPEC-03 §4.7) the compact window is as high as the rows of the
 -- monitor ask (UI/ThreatList.lua calls :FitMonitor), its top-left corner kept where the player put it ("home") unless
 -- the screen's edge pushes it up; it grows at once and shrinks SHRINK_DELAY seconds later, or at once out of combat and
@@ -13,7 +13,7 @@
 -- Window.GearButton and Window.Grip are shared with the mob window and the Settings window.
 -- In a title bar too narrow, the title gives way first, then the logo, and only then the word of the module state.
 -- Adapted from Azeroth Accord (UI/Window.lua and the tab handling of UI/Shell.lua), same owner, GPL-3.0 (ADR 0012).
--- Changes: two layouts with the top-left corner kept still between them; the position is checked against the screen
+-- Changes: the position is checked against the screen
 -- with plain arithmetic (Window.Rect, Window.Clamp); the lock and the module state are Threatwarden's own.
 --
 -- Nothing here is protected: ordinary frames, no secure template, no Blizzard frame touched, so showing, hiding, moving
@@ -33,14 +33,13 @@
 -- answers "shown" for everything and the button is never made.
 --
 -- The player's switch *Threat Monitor window* (settings.features.monitor, the Features page, M23.4, SPEC-03 §8.5) is the window,
--- not the reading of the threat (the developer's `monitor` switch is that): off, the Monitor tab is not there, no rule shows
--- the window by itself, the window left open on the Monitor tab goes to Reports (or closes) and nothing saved is touched.
--- `/atw`, the minimap button and the Compartment open the window on Reports, or the Settings on the Features page when the
--- reports are off too: a click never does nothing. Recording, the Coach on the plates, the sound of the alerts and the mob
--- window go on. Window.MonitorWanted() says it; it is asked at CONFIG_LOADED and when the setting changes, never at a
--- tick.
+-- not the reading of the threat (the developer's `monitor` switch is that): off, no rule shows the window by itself, the
+-- window left open closes and nothing saved is touched. `/atw`, the minimap button and the Compartment open the Reports
+-- window, or the Settings on the Features page when the reports are off too: a click never does nothing. Recording, the
+-- Coach on the plates, the sound of the alerts and the mob window go on. Window.MonitorWanted() says it; it is asked at
+-- CONFIG_LOADED and when the setting changes, never at a tick.
 --
--- Bus: emits WINDOW_SHOWN(shown) and TAB_CHANGED(tabId); listens CONFIG_LOADED, CONFIG_CHANGED, DISPLAY_CHANGED,
+-- Bus: emits WINDOW_SHOWN(shown); listens CONFIG_LOADED, CONFIG_CHANGED, DISPLAY_CHANGED,
 -- COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, CAPABILITY_CHANGED, THREAT_MODE_CHANGED, TARGET_CHANGED and DEMO_CHANGED
 -- (the pill), ALERT_RAISED (the effect on the border) and CLUTTER_CHANGED (the parts of zero-clutter).
 local ADDON_NAME, ns = ...
@@ -54,10 +53,9 @@ local L, Widgets, Theme, Assets, Compat = ns.L, ns.Widgets, ns.Theme, ns.Assets,
 local type, ipairs, max, min, abs = type, ipairs, math.max, math.min, math.abs
 
 Window.NAME = "AzerothThreatwardenWindow"
-Window.DEFAULT_SIZE = { compact = { w = 300, h = 220 }, wide = { w = 560, h = 520 } }
+Window.DEFAULT_SIZE = { compact = { w = 300, h = 220 } }
 Window.RADIUS = { compact = 8, wide = 12 }
 Window.GRIP = 14
-Window.PAGE_MARGIN = 20   -- around the Reports tab
 Window.AUTO_CLOSE = 10    -- seconds after a fight before the window closes itself, with the `zeroclutter` switch off
 Window.EFFECT_HOLD = 1.5  -- seconds the border keeps the colour of an alert (SPEC-04 §3.2)
 Window.SHRINK_DELAY = 2   -- seconds in combat before an auto-height window gets lower (SPEC-09 Q34)
@@ -66,13 +64,11 @@ local SHOW_PATH = "account.settings.monitor.show"
 local DELAY_PATH = "account.settings.monitor.hideDelay"
 local scale = 1   -- the scale the saved position is in
 
--- The tabs, in order. `feature`: shown only while that switch of Core/Features.lua is on (ADR 0014).
+-- The bar under the title: the Monitor's own page and the button of the Reports window (`action`: it is not a page).
 Window.TABS = {
-	{ id = "monitor", labelKey = "TAB_MONITOR", layout = "compact" },
-	{ id = "reports", labelKey = "TAB_REPORTS", layout = "wide", feature = "reports" },   -- M4
+	{ id = "monitor", labelKey = "TAB_MONITOR" },
+	{ id = "reports", labelKey = "TAB_REPORTS", action = true },
 }
-local tabById = {}
-for _, t in ipairs(Window.TABS) do tabById[t.id] = t end
 
 local note = Widgets.Tooltip.Note   -- a secondary line of a tooltip
 
@@ -110,12 +106,8 @@ local function readMonitor()
 	return true
 end
 
--- Does the player want the Reports tab (and it is in this version)? The other place the window can go to (M23.4b,
--- Data/ReportGates.lua).
-local function reportsOn()
-	local G = ns.ReportGates
-	return featureOn("reports") and (G == nil or G.On("reports"))
-end
+-- Are the reports there: in this version, and wanted by the player (M23.4b, Data/ReportGates.lua)?
+local function reportsOn() return ns.ReportsWindow ~= nil and ns.ReportsWindow.On() end
 -- What the tabs were last made with.
 local applied = { monitor = true, reports = true }
 local function demoOn() return ns.Demo ~= nil and ns.Demo.IsActive() end
@@ -300,11 +292,10 @@ local function forgetHeight(f)
 end
 
 local function applySize(f)
-	local layout = f.layout
-	local lim = ns.Config.SIZES[layout]
+	local lim = ns.Config.SIZES.compact
 	forgetHeight(f)
 	if f.SetResizeBounds then f:SetResizeBounds(lim.minW, lim.minH, lim.maxW, lim.maxH) end
-	f:SetSize(Window.Size(layout))
+	f:SetSize(Window.Size("compact"))
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -317,10 +308,10 @@ function Window:AutoHeight()
 end
 
 -- The most rows the list may take while the height follows them, nil while it does not (the setting off, a resize in
--- progress, another tab).
+-- progress).
 function Window:AutoRows()
 	local f = self.frame
-	if not f or f.tab ~= "monitor" or f.sizing or not self:AutoHeight() then return nil end
+	if not f or f.sizing or not self:AutoHeight() then return nil end
 	return get(ROWS_PATH) or ns.Config.WINDOW_DEFAULTS.maxRows
 end
 
@@ -344,7 +335,7 @@ end
 
 local function redrawMonitor(f)
 	local view = f.pages.monitor.view
-	if view and f.tab == "monitor" then view:Redraw() end
+	if view then view:Redraw() end
 end
 
 -- A lower height wanted during a fight: applied SHRINK_DELAY seconds later, as the highest asked meanwhile, so that a
@@ -385,8 +376,7 @@ end
 -- shrink waits), or nil when the window does not follow the rows.
 function Window:FitMonitor(content)
 	local f = self.frame
-	if not f or f.tab ~= "monitor" or self.selecting or self.placing or f.sizing or f.moving
-		or not self:AutoHeight() then
+	if not f or self.placing or f.sizing or f.moving or not self:AutoHeight() then
 		return nil
 	end
 	local chrome = Widgets.TITLE_HEIGHT_COMPACT + tabsHeight(f) + ns.ThreatList.PAD_TOP + ns.ThreatList.PAD_BOTTOM
@@ -398,7 +388,7 @@ end
 -- The monitor view given the size of the window.
 local function layoutMonitor(f)
 	local view = f.pages.monitor.view
-	if view and f.layout == "compact" and featureOn("monitor") then
+	if view and featureOn("monitor") then
 		view:Layout(f:GetWidth(), f:GetHeight() - Widgets.TITLE_HEIGHT_COMPACT - tabsHeight(f))
 	end
 end
@@ -415,18 +405,16 @@ local function icon(parent, name, size, token)
 	return tex
 end
 
--- The pill of the module state: icon and word. `filled` (compact bar) adds a soft background.
-local function stateChip(parent, filled)
+-- The pill of the module state: icon and word, on a soft background.
+local function stateChip(parent)
 	local chip = CreateFrame("Frame", nil, parent)
-	chip:SetHeight(filled and 18 or 14)
-	if filled then
-		chip.fill = Theme.Slice(chip, "rr_fill_8", "text-3", "BACKGROUND", 0.16)
-		chip.fill:SetAllPoints(chip)
-	end
-	chip.pad = filled and 5 or 0
+	chip:SetHeight(18)
+	chip.fill = Theme.Slice(chip, "rr_fill_8", "text-3", "BACKGROUND", 0.16)
+	chip.fill:SetAllPoints(chip)
+	chip.pad = 5
 	chip.icon = icon(chip, "minus", 10, "text-3")
 	chip.icon:SetPoint("LEFT", chip, "LEFT", chip.pad, 0)
-	chip.label = Theme.NewText(chip, filled and "Th" or "MonoSmall", "text-3")
+	chip.label = Theme.NewText(chip, "Th", "text-3")
 	chip.label:SetPoint("LEFT", chip.icon, "RIGHT", 4, 0)
 	-- the icon alone until the first state gives the word: the title bar may be laid out before it (place())
 	chip.shortWidth = chip.pad * 2 + 10
@@ -439,7 +427,7 @@ local function stateChip(parent, filled)
 		self.icon:SetTexCoord(Assets.IconCoords(alert and alert.icon or def.icon))
 		Theme.Tint(self.icon, alert and alert.token or def.token)
 		Theme.Text(self.label, def.token)
-		if self.fill then Theme.Tint(self.fill, def.token, 0.16) end
+		Theme.Tint(self.fill, def.token, 0.16)
 		self.label:SetText(L[def.labelKey])
 		local word = self.label:GetStringWidth()
 		if type(word) ~= "number" or word ~= word or word < 0 then word = 0 end
@@ -610,7 +598,7 @@ local function stopMoving(f)
 	rememberHome(f)
 	if pos then
 		-- with auto height the saved place is the top-left corner: a place from another point would move with the height
-		if f.layout == "compact" and f.homeTop and Window:AutoHeight() and not pos.point:find("TOP", 1, true) then
+		if f.homeTop and Window:AutoHeight() and not pos.point:find("TOP", 1, true) then
 			pos = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = f.homeLeft, y = f.homeTop }
 			anchor(f, pos)
 		end
@@ -624,7 +612,7 @@ local function stopSizing(f)
 	f.sizing = false
 	f:StopMovingOrSizing()
 	local pos = currentPos(f)
-	if f.layout == "compact" and Window:AutoHeight() then
+	if Window:AutoHeight() then
 		-- the grip clicked and released where it was: the height goes on following the rows
 		if abs(f:GetWidth() - (f.sizingW or 0)) < 0.5 and abs(f:GetHeight() - (f.sizingH or 0)) < 0.5 then
 			redrawMonitor(f)
@@ -634,9 +622,9 @@ local function stopSizing(f)
 		forgetHeight(f)
 		if not save(AUTO_PATH, false) then Window.autoOverride = false end
 	end
-	save("char.ui.size." .. f.layout, { w = f:GetWidth(), h = f:GetHeight() })
+	save("char.ui.size.compact", { w = f:GetWidth(), h = f:GetHeight() })
 	-- Config brings the size within the limits; a read-only character keeps the size just given
-	local saved = get("char.ui.size." .. f.layout)
+	local saved = get("char.ui.size.compact")
 	if saved and not (config() and config():IsReadOnly("char")) then f:SetSize(saved.w, saved.h) end
 	if pos then save("char.ui.pos", pos) end
 	rememberHome(f)
@@ -644,9 +632,9 @@ local function stopSizing(f)
 	redrawMonitor(f)
 end
 
-local function titleBar(f, compact)
-	local bar = Widgets.TitleBar(f, { compact = compact, title = L[compact and "WINDOW_TITLE_COMPACT" or "WINDOW_TITLE"],
-		closeLabel = L["WINDOW_CLOSE"], onClose = function() Window:Close() end })
+local function titleBar(f)
+	local bar = Widgets.TitleBar(f, { compact = true, title = L["WINDOW_TITLE_COMPACT"], closeLabel = L["WINDOW_CLOSE"],
+		onClose = function() Window:Close() end })
 	bar:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
 	bar:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
 	bar:EnableMouse(true)
@@ -659,13 +647,8 @@ local function titleBar(f, compact)
 	bar:SetScript("OnDragStop", function() stopMoving(f) end)
 	bar.lock = lockButton(bar)
 	bar.gear = gearButton(bar)
-	bar.chip = stateChip(bar, compact)
-	if compact then
-		bar.chip:SetPoint("RIGHT", bar.gear, "LEFT", -6, 0)
-	else
-		bar.subtitle:SetText("")
-		bar.chip:SetPoint("TOPLEFT", bar.title, "BOTTOMLEFT", 0, -3)
-	end
+	bar.chip = stateChip(bar)
+	bar.chip:SetPoint("RIGHT", bar.gear, "LEFT", -6, 0)
 	return bar
 end
 
@@ -687,17 +670,11 @@ local function placeholder(page, key)
 end
 
 local function buildPages(f)
-	f.pages = {}
-	for _, t in ipairs(Window.TABS) do
-		local page = CreateFrame("Frame", nil, f)
-		local top = t.layout == "compact" and (Widgets.TITLE_HEIGHT_COMPACT + Widgets.TAB_HEIGHT_COMPACT)
-			or (Widgets.TITLE_HEIGHT + Widgets.TAB_HEIGHT)
-		page:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
-		page:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
-		page:Hide()
-		f.pages[t.id] = page
-	end
-	placeholder(f.pages.monitor, "MONITOR_COMING")   -- shown while the `monitor` switch is off (paintMonitor)
+	local page = CreateFrame("Frame", nil, f)
+	page:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(Widgets.TITLE_HEIGHT_COMPACT + Widgets.TAB_HEIGHT_COMPACT))
+	page:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+	f.pages = { monitor = page }
+	placeholder(page, "MONITOR_COMING")   -- shown while the `monitor` switch is off (paintMonitor)
 end
 
 -- The resize grip of an addon window; `stop(f)` ends a resize.
@@ -728,35 +705,21 @@ local function buildGrip(f, stop)
 	f.grip = grip
 end
 
--- The ring over the window that takes the colour of an alert's state, one per layout (the radius differs).
+-- The ring over the window that takes the colour of an alert's state.
 local function buildEffect(f)
 	local flash = CreateFrame("Frame", nil, f)
 	flash:SetAllPoints(f)
 	flash:SetFrameLevel((f:GetFrameLevel() or 1) + 40)
 	flash:EnableMouse(false)
-	flash.rings = {}
-	for layout, radius in pairs(Window.RADIUS) do
-		local ring = Theme.Slice(flash, "rr_ring_" .. radius, "state-warning", "OVERLAY")
-		ring:SetAllPoints(flash)
-		ring:Hide()
-		flash.rings[layout] = ring
-	end
+	flash.ring = Theme.Slice(flash, "rr_ring_" .. Window.RADIUS.compact, "state-warning", "OVERLAY")
+	flash.ring:SetAllPoints(flash)
 	flash:Hide()
 	f.flash = flash
 end
 
--- The size of the Reports tab inside the window. Declared before build(), whose OnSizeChanged calls it.
-local function layoutReports(f)
-	local view = f.pages.reports.view
-	if not view then return end
-	view:Layout(f:GetWidth() - 2 * Window.PAGE_MARGIN,
-		f:GetHeight() - Widgets.TITLE_HEIGHT - Widgets.TAB_HEIGHT - 10 - Window.PAGE_MARGIN)
-end
-
--- The title bar, the Reports tab and the monitor at the window's size.
+-- The title bar and the monitor at the window's size.
 local function layoutAll(f)
 	Window:LayoutTitle()
-	if f.layout == "wide" then layoutReports(f) end
 	layoutMonitor(f)
 end
 
@@ -771,38 +734,35 @@ local function build()
 	if f.SetDontSavePosition then f:SetDontSavePosition(true) end   -- the place is kept in char.ui, not by the client
 	f:EnableMouse(true)   -- clicks on the window do not fall through to the world
 
-	-- one background per layout (radius and shadow differ), behind everything else
-	f.skins = {}
-	for layout, radius in pairs(Window.RADIUS) do
-		local skin = CreateFrame("Frame", nil, f)
-		skin:SetAllPoints(f)
-		skin:SetFrameLevel(f:GetFrameLevel() or 1)
-		skin.parts = Theme.Panel(skin, { radius = radius, fill = layout == "wide" and "bg" or "surface-1",
-			border = "border", shadow = true, shadowAlpha = layout == "wide" and 0.6 or 0.35, highlight = true })
-		skin:Hide()
-		f.skins[layout] = skin
-	end
+	local skin = CreateFrame("Frame", nil, f)   -- behind everything else
+	skin:SetAllPoints(f)
+	skin:SetFrameLevel(f:GetFrameLevel() or 1)
+	skin.parts = Theme.Panel(skin, { radius = Window.RADIUS.compact, fill = "surface-1", border = "border", shadow = true,
+		shadowAlpha = 0.35, highlight = true })
 
-	f.titles = { compact = titleBar(f, true), wide = titleBar(f, false) }
+	f.titles = { compact = titleBar(f) }
 
 	local items = {}
-	for _, t in ipairs(Window.TABS) do items[#items + 1] = { id = t.id, text = L[t.labelKey] } end
-	f.tabs = {}
-	for layout, bar in pairs(f.titles) do
-		local tabs = Widgets.Tabs(f, items, function(id) Window:SelectTab(id, Window.quietTabs) end,
-			{ compact = layout == "compact" })
-		tabs:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 0)
-		tabs:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", 0, 0)
-		f.tabs[layout] = tabs
-	end
+	for _, t in ipairs(Window.TABS) do items[#items + 1] = { id = t.id, text = L[t.labelKey], action = t.action } end
+	local tabs = Widgets.Tabs(f, items, function(id)
+		if id == "reports" and ns.ReportsWindow then ns.ReportsWindow.Toggle() end
+	end, { compact = true })
+	tabs:SetPoint("TOPLEFT", f.titles.compact, "BOTTOMLEFT", 0, 0)
+	tabs:SetPoint("TOPRIGHT", f.titles.compact, "BOTTOMRIGHT", 0, 0)
+	tabs:Select("monitor")
+	Widgets.Tooltip.Attach(tabs.buttons.reports, function()
+		local open = ns.ReportsWindow ~= nil and ns.ReportsWindow.IsShown()
+		return L[open and "REPORTS_WINDOW_CLOSE" or "REPORTS_WINDOW_OPEN"]
+	end, "BOTTOM")
+	f.tabs = { compact = tabs }
 
 	f.tabsOut = false
 	buildPages(f)
-	f.follows = function() return f.tab == "monitor" and Window:AutoHeight() end
+	f.follows = function() return Window:AutoHeight() end
 	f.redraw = function() redrawMonitor(f) end
 	buildGrip(f, stopSizing)
 	buildEffect(f)
-	Widgets.CloseOnEscape(Window.NAME)
+	Widgets.CloseOnEscape(f)
 
 	-- The client runs this inside a GetWidth/GetHeight that resolves a pending size: while place() is at work it lays
 	-- everything out itself once the window is in its place.
@@ -834,58 +794,27 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- State of the frame
 ---------------------------------------------------------------------------------------------------------------------
--- What zero-clutter takes out of the frame itself (SPEC-03 §7.3): the tabs of the compact layout, and then the monitor
--- page starts under the title bar; the grip's picture while the footer is out.
+-- What zero-clutter takes out of the frame itself (SPEC-03 §7.3): the tabs, and then the monitor page starts under the
+-- title bar; the grip's picture while the footer is out.
 local function applyParts(f)
-	local compact = f.layout == "compact"
-	local out = compact and not partShown("tabs")
-	f.tabs.compact:SetShown(compact and not out)
+	local out = not partShown("tabs")
+	f.tabs.compact:SetShown(not out)
 	if f.tabsOut ~= out then
 		f.tabsOut = out
 		f.pages.monitor:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(Widgets.TITLE_HEIGHT_COMPACT + tabsHeight(f)))
 	end
-	local quiet = compact and not partShown("footer")
+	local quiet = not partShown("footer")
 	if quiet ~= (f.gripQuiet == true) then
 		f.gripQuiet = quiet
 		f.grip.icon:SetAlpha(quiet and 0 or 1)
 	end
 end
 
--- Shows the parts of the layout of tab `id`.
-local function showTab(f, id)
-	local layout = tabById[id].layout
-	f.tab, f.layout = id, layout
-	for name, skin in pairs(f.skins) do skin:SetShown(name == layout) end
-	for name, bar in pairs(f.titles) do bar:SetShown(name == layout) end
-	for name, tabs in pairs(f.tabs) do tabs:SetShown(name == layout) end
-	for pageId, page in pairs(f.pages) do page:SetShown(pageId == id) end
-	for name, ring in pairs(f.flash.rings) do ring:SetShown(name == layout) end
-	for _, tabs in pairs(f.tabs) do tabs:Select(id) end
-	applyParts(f)
-end
-
--- Is the tab there? The Reports tab with its switch and the player's, the Monitor tab with the player's (the developer's
--- switch of the monitor leaves its placeholder).
-local function tabShown(t)
-	if t.id == "monitor" then return playerMonitor end
-	if t.id == "reports" then return reportsOn() end
-	return t.feature == nil or featureOn(t.feature)
-end
-
-local function tabAvailable(id)
-	local t = tabById[id]
-	return t ~= nil and tabShown(t)
-end
-
--- A tab that goes takes the selection to another one: the window does it by itself, so nothing is saved (`quiet`).
+-- The tab Monitor with the player's switch of the window (the developer's switch of the monitor leaves its
+-- placeholder), the button Reports with the reports there.
 local function applyTabSwitches(f)
-	Window.quietTabs = true
-	for _, t in ipairs(Window.TABS) do
-		if t.feature or t.id == "monitor" then
-			for _, tabs in pairs(f.tabs) do tabs:SetTabShown(t.id, tabShown(t)) end
-		end
-	end
-	Window.quietTabs = nil
+	f.tabs.compact:SetTabShown("monitor", playerMonitor)
+	f.tabs.compact:SetTabShown("reports", reportsOn())
 end
 
 -- The Monitor tab (UI/ThreatList.lua) while the `monitor` switch is on; the M1 placeholder while it is off.
@@ -900,21 +829,6 @@ local function paintMonitor(f)
 		page.view:SetShown(on)
 		if on then layoutMonitor(f) end
 	end
-end
-
--- The Reports tab (UI/Reports.lua), built the first time it is shown, only while the `reports` switch is on (the tab
--- cannot be selected without it).
-local function paintReports(f)
-	if f.tab ~= "reports" or not reportsOn() or not ns.Reports then return end
-	local page = f.pages.reports
-	if not page.view then
-		local holder = CreateFrame("Frame", nil, page)
-		holder:SetPoint("TOPLEFT", page, "TOPLEFT", Window.PAGE_MARGIN, -10)
-		holder:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -Window.PAGE_MARGIN, Window.PAGE_MARGIN)
-		page.view = ns.Reports.Build(holder)
-	end
-	layoutReports(f)
-	page.view:Refresh()
 end
 
 -- The compact bar gives up its title first, then its logo, so that the state keeps its word; only with no room even
@@ -973,14 +887,13 @@ end
 function Window:RefreshState()
 	local f = self.frame
 	if not f then return end
-	local id = Window.ModuleState()
-	for _, bar in pairs(f.titles) do bar.chip:SetModuleState(id) end
+	f.titles.compact.chip:SetModuleState(Window.ModuleState())
 	self:LayoutTitle()
 end
 
 local function refreshLock(f)
 	local locked = Window:IsLocked()
-	for _, bar in pairs(f.titles) do bar.lock.icon:SetTexCoord(Assets.IconCoords(locked and "lock" or "unlock")) end
+	f.titles.compact.lock.icon:SetTexCoord(Assets.IconCoords(locked and "lock" or "unlock"))
 	f.grip:SetShown(not locked)
 end
 
@@ -989,7 +902,6 @@ function Window:Refresh()
 	if not f then return end
 	applyTabSwitches(f)
 	refreshLock(f)
-	paintReports(f)
 	paintMonitor(f)
 	self:RefreshState()
 	self:RefreshEye()
@@ -1014,16 +926,10 @@ function Window:Frame()
 	if not self.frame then
 		local f = build()
 		self.frame = f
-		self.locked = nil
-		local saved = get("char.ui.lastTab")
-		local tab = saved
-		if not tabAvailable(tab) then tab = tabAvailable("monitor") and "monitor" or "reports" end
 		applyTabSwitches(f)
-		showTab(f, tab)
+		applyParts(f)
 		place(f)
 		self:Refresh()
-		-- the tab that shows is not the one that was left (the Monitor tab is off): the readers are told, they ask the saved one
-		if tab ~= saved then emit("TAB_CHANGED", tab) end
 	end
 	return self.frame
 end
@@ -1032,27 +938,16 @@ end
 -- Public functions (commands, launcher, Settings)
 ---------------------------------------------------------------------------------------------------------------------
 function Window:IsShown() return self.frame ~= nil and self.frame:IsShown() end
-function Window:Tab() return self.frame and self.frame.tab or nil end
-function Window:Layout() return self.frame and self.frame.layout or nil end
 function Window:IsLocked() return get("char.ui.locked") == true end
 
--- A click on the window while the Monitor is off (SPEC-03 §8.5): the Reports tab, or the Features page when the reports are
--- off too. Returns the window, or nil when the Settings opened instead.
+-- A click on the window while the Monitor is off (SPEC-03 §8.5): the Reports window, or the Features page when the reports
+-- are off too. Returns the Reports window, or nil when the Settings opened instead.
 function Window:OpenWithoutMonitor()
 	if not reportsOn() then
 		self:OpenPage("features")
 		return nil
 	end
-	self.dismissed = false
-	self.openedByRule = false
-	self.leftHidden = nil
-	self:CancelAutoClose()
-	local f = self:Frame()
-	if f.tab ~= "reports" then self:SelectTab("reports", true) end
-	if not f:IsShown() then f:Show() end
-	if f.Raise then f:Raise() end
-	save("char.ui.shown", true)
-	return f
+	return ns.ReportsWindow.Open()
 end
 
 function Window:Open()
@@ -1064,66 +959,41 @@ function Window:Open()
 	local f = self:Frame()
 	if not f:IsShown() then f:Show() end
 	if f.Raise then f:Raise() end
+	Widgets.EscapeFront(f)
 	save("char.ui.shown", true)
 	return f
 end
 
+-- With the Monitor off, the Reports window is what a click opened: it closes too.
 function Window:Close()
+	if not playerMonitor and ns.ReportsWindow then ns.ReportsWindow.Close() end
 	if self:IsShown() then self.frame:Hide()
 	else save("char.ui.shown", false) end
 end
 
 function Window:Toggle()
+	if not playerMonitor then
+		if not reportsOn() then
+			self:OpenPage("features")
+			return true
+		end
+		return ns.ReportsWindow.Toggle()
+	end
 	if self:IsShown() then self:Close() return false end
 	self:Open()
 	return true
 end
 
--- Switches tab; between the two layouts the top-left corner stays where it is and the window stays on the screen.
--- `quiet`: the window does it by itself, so neither the tab nor the place is saved. Returns true when the tab exists
--- and its part is on.
-function Window:SelectTab(id, quiet)
-	local f = self:Frame()
-	if not tabAvailable(id) then return false end
-	if not quiet then self.homeTab = nil end       -- the player chose: there is no tab to go back to
-	if f.tab == id or self.selecting then return true end
-	self.selecting = true
-	local oldLayout, sw, sh = f.layout, screenSize(f)
-	local left, top
-	if sw then left, top = Window.Rect(currentPos(f), f:GetWidth(), f:GetHeight(), sw, sh) end
-	-- a monitor that grew with its rows may have been pushed up by the edge: the corner kept is the player's
-	if left and oldLayout == "compact" and f.autoH and f.homeTop then left, top = f.homeLeft, f.homeTop end
-	stopMoving(f)
-	stopSizing(f)
-	showTab(f, id)
-	if f.layout ~= oldLayout then
-		applySize(f)
-		if left then
-			if f.layout == "compact" then f.homeLeft, f.homeTop = left, top end
-			left, top = Window.Clamp(left, top, f:GetWidth(), f:GetHeight(), sw, sh)
-			local pos = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = left, y = top }
-			anchor(f, pos)
-			if not quiet then save("char.ui.pos", pos) end
-		end
-	end
-	if not quiet then
-		self.openedByRule = false
-		save("char.ui.lastTab", id)
-	end
-	self.selecting = false
-	self:Refresh()
-	redrawMonitor(f)
-	emit("TAB_CHANGED", id)
-	return true
-end
-
--- Shows the window on the Monitor tab without saving anything (the window's own rules, the demo).
+-- Shows the window without saving anything (the window's own rules, the demo): under the others for Escape, it did not
+-- open because the player asked.
 function Window:ShowMonitor()
 	if not playerMonitor then return nil end
 	self:CancelAutoClose()
 	local f = self:Frame()
-	self:SelectTab("monitor", true)
-	if not f:IsShown() then f:Show() end
+	if not f:IsShown() then
+		f:Show()
+		Widgets.EscapeUnder(f)
+	end
 	if f.Raise then f:Raise() end
 	return f
 end
@@ -1159,7 +1029,7 @@ end
 local function closeByItself()
 	local mode = Window.ShowMode()
 	if (mode ~= "auto" and mode ~= "combat") or not Window:IsShown() then return end
-	if inCombat() or demoOn() or Window:Tab() ~= "monitor" then return end
+	if inCombat() or demoOn() then return end
 	if ns.SettingsWindow and ns.SettingsWindow.IsShown() then return end   -- the player is configuring it
 	if mode == "auto" and inGroup() then return end
 	if mode == "combat" and not Window.openedByRule then return end
@@ -1197,8 +1067,9 @@ function Window:SetLocked(locked)
 	return ok, why
 end
 
--- Position, sizes and scale back to the defaults, the window shown in the centre; the mob window and the Settings
--- window too. Returns true, or false and the reason; the window is shown either way.
+-- Position, sizes and scale back to the defaults, the window shown in the centre; the mob window, the Settings window
+-- and the Reports window too. Returns true, or false and the reason; the window is shown either way (not with the
+-- Monitor off).
 function Window:Reset()
 	local ok, why
 	if config() then
@@ -1212,10 +1083,11 @@ function Window:Reset()
 		place(f)
 		if ns.MobWindow then ns.MobWindow.Reset() end
 		if ns.SettingsWindow then ns.SettingsWindow.Reset() end
+		if ns.ReportsWindow then ns.ReportsWindow.Reset() end   -- put back, not opened
 		local pool = ns.Vigil and ns.Vigil.PoolWindow()
 		if pool then pool.Forget() end      -- a place moved to and not saved goes too
 	end
-	self:Open()
+	if playerMonitor then self:Open() end
 	return ok, why
 end
 
@@ -1225,15 +1097,15 @@ function Window:DebugLines()
 	local w, h = 0, 0
 	if f then w, h = f:GetWidth(), f:GetHeight() end
 	local lines = {
-		("created %s, shown %s, tab %s, module state %s"):format(f and "yes" or "no", self:IsShown() and "yes" or "no",
-			(f and f.tab) or tostring(get("char.ui.lastTab")), Window.ModuleState()),
-		("layout %s, size %d x %d, scale %.2f, locked %s, position %s"):format((f and f.layout) or "-", w, h,
-			get("char.ui.scale") or 1, self:IsLocked() and "yes" or "no",
+		("created %s, shown %s, module state %s"):format(f and "yes" or "no", self:IsShown() and "yes" or "no",
+			Window.ModuleState()),
+		("size %d x %d, scale %.2f, locked %s, position %s"):format(w, h, get("char.ui.scale") or 1,
+			self:IsLocked() and "yes" or "no",
 			pos and ("%s %.0f %.0f"):format(pos.point, pos.x, pos.y) or "centre"),
 		("auto height %s, rows at most %s"):format(self:AutoHeight() and "on" or "off", tostring(get(ROWS_PATH))),
 	}
 	-- the first line to read when somebody writes that the Monitor tab is gone (SPEC-03 §8.9, risk R27)
-	if not playerMonitor then lines[#lines + 1] = "the Monitor window is turned off in the Features page: no Monitor tab, no rule opens it" end
+	if not playerMonitor then lines[#lines + 1] = "the Monitor window is turned off in the Features page: no rule opens it" end
 	return lines
 end
 
@@ -1241,7 +1113,7 @@ end
 -- The effect of an alert on the border (SPEC-04 §3.2): once per alert, never flashing, never a glow
 ---------------------------------------------------------------------------------------------------------------------
 local function setChipAlert(f, id)
-	for _, bar in pairs(f.titles) do bar.chip:SetAlert(id) end
+	f.titles.compact.chip:SetAlert(id)
 	Window:LayoutTitle()
 end
 
@@ -1266,7 +1138,7 @@ function Window:AlertEffect(alert)
 	self:EndEffect()
 	self.effect = alert.severity
 	local id = alert.state == "DANGER" and "danger" or "warning"
-	for _, ring in pairs(f.flash.rings) do Theme.Tint(ring, Theme.State(id).token) end
+	Theme.Tint(f.flash.ring, Theme.State(id).token)
 	if not alert.window then setChipAlert(f, id) end
 	f.flash:Show()
 	f.flash:SetAlpha(0)
@@ -1302,56 +1174,34 @@ local function fightRule()
 	end
 end
 
--- The tabs as they are now wanted. The window stays on a tab that is there; a tab that was taken from under it is kept in
--- `homeTab` and comes back with it; with none there the window is hidden (`leftHidden`) and shown again with the first
--- that returns. Nothing saved is written.
-local function placeTabs(f)
-	local current, target, home = f.tab, nil, Window.homeTab
-	if home and tabAvailable(home) then
-		target, Window.homeTab = home, nil
-	elseif tabAvailable(current) then
-		target = current
-	else
-		Window.homeTab = home or current
-		local other = current == "monitor" and "reports" or "monitor"
-		if tabAvailable(other) then target = other end
-	end
-	-- the buttons first: a tab whose button is hidden cannot be chosen (the bar may choose another by itself, quietly)
-	if not target and f:IsShown() then
-		Window.autoHiding = true   -- not the player closing it: `char.ui.shown` stays
-		f:Hide()
-		Window.autoHiding = false
-		Window.leftHidden = true
-	end
-	applyTabSwitches(f)
-	if not target then return end
-	if f.tab ~= target then Window:SelectTab(target, true) end
-	if Window.leftHidden then
-		Window.leftHidden = nil
-		f:Show()
-	end
-end
-
 -- The player turned the Monitor window or the reports off or on (M23.4, M23.4b). Each caller may find the other's change
--- made too (a *Reset settings*): the work is done once.
+-- made too (a *Reset settings*): the work is done once. A window open when the Monitor goes off is hidden
+-- (`leftHidden`) and shown again when the Monitor comes back; nothing saved is written.
 local function tabsChanged()
 	readMonitor()
 	local reports = reportsOn()
 	local monitorMoved = playerMonitor ~= applied.monitor
 	if not monitorMoved and reports == applied.reports then return end
-	-- before the Reports tab comes back: its view is drawn in the next frame, not in this one
-	local page = Window.frame and Window.frame.pages.reports
-	if reports ~= applied.reports and page and page.view then
-		page.view:Outdate(reports and (Window.homeTab or Window.frame.tab) == "reports")
-	end
 	applied.monitor, applied.reports = playerMonitor, reports
 	if monitorMoved and not playerMonitor then
 		Window:CancelAutoClose()
 		Window.openedByRule = false
 	end
 	local f = Window.frame
-	if f then placeTabs(f)
-	elseif Window.leftHidden and (playerMonitor or reports) then
+	if f then
+		if not playerMonitor and f:IsShown() then
+			Window.autoHiding = true   -- not the player closing it: `char.ui.shown` stays
+			f:Hide()
+			Window.autoHiding = false
+			Window.leftHidden = true
+		end
+		applyTabSwitches(f)
+		if playerMonitor and Window.leftHidden then
+			Window.leftHidden = nil
+			f:Show()
+			Widgets.EscapeUnder(f)
+		end
+	elseif playerMonitor and Window.leftHidden then
 		Window.leftHidden = nil
 		Window:Open()
 	end
@@ -1359,10 +1209,8 @@ local function tabsChanged()
 		if inCombat() then fightRule()
 		elseif Window.ShowMode() == "always" then openByItself() end
 	end
-	-- only the page that is on show is drawn: what comes on show (a tab chosen) is drawn by SelectTab, and a *Reset settings*
-	-- that turns the Monitor on again, with the window on Reports, does not draw the report once more (SPEC-03 §8.8)
 	f = Window.frame
-	if f and f.tab == "monitor" then paintMonitor(f) end
+	if f and playerMonitor then paintMonitor(f) end
 	Window:RefreshState()
 end
 if ns.ReportGates then
@@ -1410,8 +1258,7 @@ local function onConfigChanged(path)
 		refreshLock(f)
 	elseif path == AUTO_PATH then
 		Window.autoOverride = nil
-		-- off: the size given last, or the default; a wide tab takes it up on the way back to the monitor
-		if f.layout == "compact" then place(f) end
+		place(f)   -- off: the size given last, or the default
 	elseif path == ROWS_PATH then
 		forgetHeight(f)    -- the player's choice: at once, in combat too
 		redrawMonitor(f)
@@ -1468,7 +1315,7 @@ if ns.Bus then
 		local f = Window.frame
 		if not f then return end
 		-- following the rows, the window is anchored by absolute numbers: placed again from the saved position
-		if f.layout == "compact" and f.autoH then place(f) else keepOnScreen(f) end
+		if f.autoH then place(f) else keepOnScreen(f) end
 	end)
 	local function state() Window:RefreshState() end
 	ns.Bus.On("COMBAT_STARTED", function()
@@ -1510,9 +1357,9 @@ if ns.OnEnable then
 		Window.grouped = mode ~= "manual" and inGroup()
 		if mode ~= "combat" then
 			if get("char.ui.shown") then
-				-- the window the player left open comes back; with the Monitor off only if it has Reports to show (never the Settings)
-				if playerMonitor or reportsOn() then Window:Open()
-				else Window.leftHidden = true end      -- it comes back with the first of the two that does
+				-- the window the player left open comes back; with the Monitor off nothing does (Reports never opens by itself)
+				if playerMonitor then Window:Open()
+				else Window.leftHidden = true end      -- it comes back with the Monitor
 			elseif mode == "always" or (mode == "auto" and Window.grouped) then openByItself() end
 		end
 	end)

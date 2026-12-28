@@ -12,7 +12,7 @@
 --      cover it): the 3 pt stripe in the state colour and the state badge (icon and word, ST-02);
 --   3. the end-of-fight notice for NOTICE_HOLD seconds (SPEC-05 §3.5, the `reports` switch and
 --      settings.recording.notice, on by default since M8.4b): "Fight recorded · 1:42 · 3 threshold crossings" with "Open report" at
---      the right; a click opens the Reports tab and emits REPORT_REQUESTED(id). Never chat, a sound or the window opened;
+--      the right; a click opens the Reports window and emits REPORT_REQUESTED(id). Never chat, a sound or the window opened;
 --   4. the Coach's tip: the stripe in `accent` and the `coach` icon;
 --   5. out of combat with the Coach on, "Advice appears during combat"; else nothing (the place stays).
 -- A predicted basis adds the `predict` icon, an estimated or predicted one a confidence pill; a hypothesis (M12.3, the
@@ -472,7 +472,7 @@ local function dropNotice()
 	noticeToken = noticeToken + 1
 end
 
--- The click on the notice: the Reports tab, on the session of the notice.
+-- The click on the notice: the Reports window, on the session of the notice.
 function CoachStrip.OpenReport()
 	if not notice.on then return false end
 	local id = notice.id

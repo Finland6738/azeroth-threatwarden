@@ -44,24 +44,24 @@ No command is needed:
 | You want | Click |
 |---|---|
 | the report of the latest fight | **Last fight** at the bottom of the Monitor; or right click on the minimap button, **Last report**; or *Open report* in the notice that appears after a recorded fight |
-| the list of recorded fights | the **Reports** tab at the top of the window, then a fight of the list |
+| the list of recorded fights | the word **Reports** at the top of the Monitor window, then a fight of the list |
 | the replay of the latest fight | right click on the minimap button, **Last replay** |
-| the replay of another fight | the **Reports** tab, the fight, then **Replay** (or a click on its **Timeline** card, which opens it at that moment) |
-| analytics and comparison | the **Reports** tab, then **Analytics** in the selector at its top; the **Analytics** card of a report leads there too |
+| the replay of another fight | the **Reports** window, the fight, then **Replay** (or a click on its **Timeline** card, which opens it at that moment) |
+| analytics and comparison | the **Reports** window, then **Analytics** in the selector at its top; the **Analytics** card of a report leads there too |
 
 The entry of the Addon Compartment (if your client has one) opens the same menu as the minimap button:
 
 | Menu entry | What it opens |
 |---|---|
-| Monitor | the window on the Monitor tab |
-| Last report | the **Reports** tab on the latest finished fight |
+| Monitor | the Monitor window |
+| Last report | the **Reports** window on the latest finished fight |
 | Last replay | the [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) of the same fight |
 | Settings | the [Settings window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#the-settings-window) |
 
 An entry (or the *Last fight* button) with nothing to open is greyed; hold the mouse over it to read why: no finished
 fight yet, or the fight still being recorded. What gets recorded is on [[Combat Reports|Combat-Reports]].
 
-![The Reports tab: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
+![The Reports window: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
 
 ## Settings and Info
 

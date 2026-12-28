@@ -26,11 +26,6 @@ local function gradientColor(token)
 	return Compat.CreateColor(Theme.Color(token))
 end
 
--- Registers the named frame so that Esc closes it (UISpecialFrames, through Compat).
-function Widgets.CloseOnEscape(name)
-	return Compat.CloseOnEscape(name)
-end
-
 -- --- Button -----------------------------------------------------------------------------------------------------------
 
 -- Button styles: fill token, text token, and what else the style adds.
@@ -161,6 +156,7 @@ Widgets.TAB_HEIGHT, Widgets.TAB_HEIGHT_COMPACT = 36, 24   -- the wide and the co
 -- tabs: { { id = "monitor", text = "Monitor" }, ... }. The active tab is text-1 with a 2 pt accent bar under it that
 -- slides to the next one in 200 ms; the others text-3 (text-2 on hover). opts: compact (24 pt, font TabCompact).
 -- :Select(id), :Active(), :SetTabShown(id, bool), :SetTabText(id, text), :Layout(). onSelect(id) runs after a change.
+-- A tab with `action` is a button in the row, not a page: a click runs onSelect(id) and the selection stays.
 function Widgets.Tabs(parent, tabs, onSelect, opts)
 	opts = opts or {}
 	local height = opts.compact and Widgets.TAB_HEIGHT_COMPACT or Widgets.TAB_HEIGHT
@@ -244,7 +240,7 @@ function Widgets.Tabs(parent, tabs, onSelect, opts)
 		self.hidden[id] = not shown or nil
 		if not shown and self.active == id then
 			for _, other in ipairs(self.order) do
-				if not self.hidden[other] then self:Select(other) break end
+				if not self.hidden[other] and not self.buttons[other].action then self:Select(other) break end
 			end
 		end
 		self:Layout()
@@ -260,12 +256,14 @@ function Widgets.Tabs(parent, tabs, onSelect, opts)
 
 	for _, t in ipairs(tabs) do
 		local b = CreateFrame("Button", nil, bar)
-		b.id = t.id
+		b.id, b.action = t.id, t.action
 		b:SetHeight(height)
 		b.label = Theme.NewText(b, font, "text-3")
 		b.label:SetPoint("CENTER", b, "CENTER", 0, 1)
 		b.label:SetText(t.text or "")
-		b:SetScript("OnClick", function() bar:Select(t.id) end)
+		b:SetScript("OnClick", function()
+			if t.action then onSelect(t.id) else bar:Select(t.id) end
+		end)
 		b:SetScript("OnEnter", function(self) if bar.active ~= self.id then Theme.Text(self.label, "text-2") end end)
 		b:SetScript("OnLeave", function(self) if bar.active ~= self.id then Theme.Text(self.label, "text-3") end end)
 		bar.buttons[t.id] = b
@@ -437,7 +435,7 @@ end
 
 -- A card on the DIALOG strata that enters with Motion.Rise (alpha and a 16 pt rise, 320 ms). By default modal: a dark
 -- veil over `parent` (no blur: the engine cannot) with the card in the centre. With opts.veil = false there is no veil:
--- the frame is the card itself, in the centre, and the player can drag it. Esc closes it (UISpecialFrames, `name`).
+-- the frame is the card itself, in the centre, and the player can drag it. Esc closes it (UI/Widgets/Escape.lua).
 -- opts: width (420), height (220), veil. :Open(), :Close(), .card, .content (the caller adds its children there).
 function Widgets.Dialog(parent, name, opts)
 	opts = opts or {}
@@ -469,7 +467,7 @@ function Widgets.Dialog(parent, name, opts)
 	end
 	d.card.parts = Theme.Panel(d.card, { radius = 12, fill = "surface-1", border = "border", shadow = true, highlight = true })
 	d.content = d.card
-	Widgets.CloseOnEscape(name)
+	Widgets.CloseOnEscape(d, 3)
 	-- the veil fades in 200 ms while the card rises and fades in 320 ms (a card the player moved is not moved back)
 	function d:Open()
 		self:Show()

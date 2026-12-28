@@ -1,13 +1,13 @@
--- Reports: the *Reports* tab of the window (SPEC-05 §3.6, SPEC-03 §4.4; ADR 0003, 0013, 0014). Lua 5.1; no game API is
+-- Reports: the view of the Reports window (SPEC-05 §3.6, SPEC-03 §4.11; ADR 0003, 0013, 0014, 0040). Lua 5.1; no game API is
 -- named here (ARC-02): CreateFrame and Core/Compat.lua. Behind the `reports` switch. Threatwarden's own.
 --
 -- A header with the use of the store (an estimate), the list of the recordings (newest first, with badges and the
 -- player's worst state), and under it the report of the recording clicked, built in slices by Data/Report.lua: every
 -- metric with its category marker and, in its tooltip, the category and the reason. With the `timeline` switch a
 -- *Timeline* card follows the head card (UI/Timeline.lua, SPEC-05 §4.8): built after the report, in slices; with the
--- `replay` switch too, a click on it asks for the replay at that time. Delete asks twice and is for
--- closed recordings. Empty: *No recordings yet* and why recording is off or would not start. Read-only data are shown
--- and never changed. Nothing here is protected, so the tab works in combat too. With the `analytics` switch a
+-- `replay` switch too, a click on it asks for the replay at that time. *Delete all...* and the report's Delete ask with
+-- the dialog of UI/DeleteBox.lua, and are for closed recordings. Empty: *No recordings yet* and why recording is off or would not start. Read-only data are shown
+-- and never changed. Nothing here is protected, so it works in combat too. With the `analytics` switch a
 -- *Recordings · Analytics* selector sits at the top (the page is UI/Analytics.lua, remembered in memory until a
 -- /reload) and the report has an *Analytics* card after the timeline's, built after it, in slices (SPEC-06 §3). With
 -- the `export` switch too, *Export* in the head card opens the export box (UI/ExportBox.lua, SPEC-06 §4). With the
@@ -15,10 +15,10 @@
 -- each aggro loss in time order, SHOWN of them open and the others behind one button, MAX_CARDS at most; their *Open
 -- in replay* asks for the replay at the start of the window with the loss focused.
 --
---   Reports.Build(parent) -> view     built by UI/Window.lua the first time the tab shows; view:Layout(width, height),
+--   Reports.Build(parent) -> view     built by UI/ReportsWindow.lua at its first opening; view:Layout(width, height),
 --                                     view:Refresh(), view:Select(id) (nil closes the report), view:Rebuild(),
 --                                     view:SetPage("recordings" | "analytics")
---   Reports.ShowPage(page)            the page the tab shows next (and now, when built)
+--   Reports.ShowPage(page)            the page the window shows next (and now, when built)
 --   Reports.UsageText(usage)          "12 recordings · about 640 KB of 2 MB" (also the Recording card of Settings)
 --   Reports.EmptyReason()             why the list is empty, nil when recording is on and would start
 --
@@ -39,7 +39,6 @@ Reports.ROW_HEIGHT = 44
 Reports.ROW_GAP = 2
 Reports.ROWS_WITH_REPORT = 3     -- rows of the list that stay on screen above an open report
 Reports.HEADER_HEIGHT = 20
-Reports.CONFIRM_SECONDS = 8      -- how long "Click again to delete" waits (as Reset settings)
 Reports.CARD_WIDTH = 520
 Reports.SPARE_CARDS = 40         -- unit cards made ahead, a raid's: SPARE_PER_FRAME a frame (M8.6)
 Reports.SPARE_PER_FRAME = 8
@@ -611,35 +610,32 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The view
 ---------------------------------------------------------------------------------------------------------------------
-local function disarm(view)
-	view.armToken = view.armToken + 1
-	view.armed = false
-	view.head.delete:SetLabel(L.REPORTS_DELETE)
-end
-
 local function say(view, text, token)
 	view.head.status:SetText(text or "")
 	Theme.Text(view.head.status, token or "warn")
 	view.head.status:SetShown((text or "") ~= "")
 end
 
-local function deleteClicked(view)
-	local id = view.selected
-	if not id then return end
-	if not view.armed then
-		disarm(view)
-		view.armed = true
-		view.head.delete:SetLabel(L.REPORTS_DELETE_CONFIRM)
-		local mine = view.armToken
-		Compat.After(Reports.CONFIRM_SECONDS, function() if mine == view.armToken then disarm(view) end end)
-		return
+-- The dialog of UI/DeleteBox.lua over the window, for the recordings `ids`; what went is said on the page.
+local function askDelete(view, ids)
+	ns.DeleteBox.Open(ns.ReportsWindow.frame, ids, function(count, why)
+		if count > 0 then
+			view.deleted = count
+		elseif why then
+			say(view, L[why == "read-only" and "CMD_READ_ONLY" or why == "recording" and "REPORTS_RECORDING"
+				or "REPORTS_GONE"])
+		end
+		view:Refresh()
+	end)
+end
+
+-- *Delete all...*: the closed recordings there now.
+local function deleteAllClicked(view)
+	local ids = {}
+	for _, h in ipairs(view.headers) do
+		if not h.open then ids[#ids + 1] = h.id end
 	end
-	disarm(view)
-	local ok, why = storage().Delete(id)
-	if ok then return end   -- SESSIONS_CHANGED closed the report
-	say(view, L[why == "read-only" and "CMD_READ_ONLY" or why == "recording" and "REPORTS_RECORDING"
-		or "REPORTS_GONE"])
-	view:Layout()
+	askDelete(view, ids)
 end
 
 local function headCard(view)
@@ -651,7 +647,7 @@ local function headCard(view)
 	local buttons = CreateFrame("Frame", nil, card)
 	buttons:SetHeight(32)
 	card.delete = Widgets.Button(buttons, { text = L.REPORTS_DELETE, style = "secondary", width = 220,
-		onClick = function() deleteClicked(view) end })
+		onClick = function() if view.selected then askDelete(view, { view.selected }) end end })
 	card.delete:SetPoint("LEFT", buttons, "LEFT", 0, 0)
 	card.close = Widgets.Button(buttons, { text = L.REPORTS_CLOSE, style = "ghost",
 		onClick = function() view:Select(nil) end })
@@ -832,7 +828,7 @@ function Reports.Build(parent)
 	view:SetAllPoints(parent)
 	view.rows, view.units, view.spare, view.headers = {}, {}, {}, {}
 	view.losses, view.lossOpen = {}, {}      -- the Aggro lost cards; the recordings whose cards were opened, in memory
-	view.armToken, view.armed, view.buildToken = 0, false, 0
+	view.buildToken = 0
 
 	view.usage = Widgets.Text(view, "BodyMedium", "text-1", "LEFT")
 	view.usage:SetPoint("TOPLEFT", view, "TOPLEFT", 0, -2)
@@ -847,6 +843,14 @@ function Reports.Build(parent)
 
 	view.notice = Widgets.Text(view, "Small", "warn", "LEFT")
 	view.notice:SetWordWrap(true)
+	view.gone = Widgets.Text(view, "Small", "text-2", "LEFT")   -- how many the last deletion took
+	view.gone:SetWordWrap(true)
+	-- hidden with nothing to delete; disabled, with the reason, on read-only data
+	view.deleteAll = Widgets.Button(view, { text = L.DELETE_ALL, style = "secondary",
+		onClick = function() deleteAllClicked(view) end })
+	view.deleteAll:SetPoint("TOPRIGHT", view, "TOPRIGHT", 0, 0)
+	if view.deleteAll.SetMotionScriptsWhileDisabled then view.deleteAll:SetMotionScriptsWhileDisabled(true) end
+	Widgets.Tooltip.Attach(view.deleteAll, function(self) return self.tip end, "BOTTOM")
 
 	view.empty = Widgets.Text(view, "H2", "text-1", "CENTER")
 	view.empty:SetText(L.REPORTS_EMPTY)
@@ -865,7 +869,7 @@ function Reports.Build(parent)
 		}, function(id)
 			Reports.page = id
 			if view.ready then
-				disarm(view)
+				view.deleted = nil
 				view:Refresh()
 			end
 		end)
@@ -884,11 +888,19 @@ function Reports.Build(parent)
 		if self.segmented:Active() == page then self:Refresh() else self.segmented:Select(page) end
 	end
 
+	function view:UsageWidth()
+		return (self.usage:GetStringWidth() or 0) + 8 + (self.usageMarker:GetWidth() or 0)
+	end
+
+	-- What *Delete all...* takes of the top row, with the room before it.
+	function view:ButtonWidth()
+		return self.deleteAll:IsShown() and self.deleteAll:GetWidth() + 12 or 0
+	end
+
 	-- True when the use of the store does not fit beside the selector of a view `w` wide.
 	function view:UsageBelow(w)
 		if not selector() then return false end
-		local need = (self.usage:GetStringWidth() or 0) + 8 + (self.usageMarker:GetWidth() or 0)
-		return self.segmented:GetWidth() + 12 + need > w
+		return self.segmented:GetWidth() + 12 + self:UsageWidth() + self:ButtonWidth() > w
 	end
 
 	-- What a change of the recording settings shows here (M24.2): the use of the store beside the list, or why the list
@@ -916,7 +928,7 @@ function Reports.Build(parent)
 		if not total or total <= 0 then total = 400 end
 		local y = Reports.HEADER_HEIGHT + 6
 		if selector() then
-			-- the selector, with the use of the store beside it, or under it in a narrow window
+			-- the selector, with the use of the store beside it, or under it in a narrow window; *Delete all...* at the right
 			local left = self.segmented:GetWidth() + 12
 			local x, top = left, 6
 			y = max(32, Reports.HEADER_HEIGHT) + 6
@@ -929,15 +941,23 @@ function Reports.Build(parent)
 			self.usage:SetPoint("TOPLEFT", self, "TOPLEFT", x, -(top + 2))
 			self.usageHit:ClearAllPoints()
 			self.usageHit:SetPoint("TOPLEFT", self, "TOPLEFT", x, -top)
-			self.usageHit:SetSize(max(1, w - x), Reports.HEADER_HEIGHT)
+			self.usageHit:SetSize(max(1, w - x - (self.usageBelow and 0 or self:ButtonWidth())), Reports.HEADER_HEIGHT)
 		else
-			self.usageHit:SetSize(w, Reports.HEADER_HEIGHT)
+			local top = self.usage:IsShown() and self:UsageWidth() + self:ButtonWidth() > w and 36 or 0
+			self.usage:ClearAllPoints()
+			self.usage:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(top + 2))
+			self.usageHit:ClearAllPoints()
+			self.usageHit:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top)
+			self.usageHit:SetSize(w - (top == 0 and self:ButtonWidth() or 0), Reports.HEADER_HEIGHT)
+			if self.deleteAll:IsShown() then y = top > 0 and top + Reports.HEADER_HEIGHT + 6 or 38 end
 		end
-		if self.notice:IsShown() then
-			self.notice:ClearAllPoints()
-			self.notice:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
-			self.notice:SetWidth(w)
-			y = y + (self.notice:GetStringHeight() or 14) + 6
+		for _, line in ipairs({ self.notice, self.gone }) do
+			if line:IsShown() then
+				line:ClearAllPoints()
+				line:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+				line:SetWidth(w)
+				y = y + (line:GetStringHeight() or 14) + 6
+			end
 		end
 		self.empty:ClearAllPoints()
 		self.empty:SetPoint("TOP", self, "TOP", 0, -(y + 40))
@@ -1000,13 +1020,23 @@ function Reports.Build(parent)
 		if usage.damaged > 0 then notes[#notes + 1] = L.REPORTS_DAMAGED_COUNT:format(usage.damaged) end
 		self.notice:SetText(concat(notes, "\n"))
 		self.notice:SetShown(#notes > 0)
+		local gone = self.deleted
+		self.gone:SetText(gone == 1 and L.DELETED_ONE or gone and L.DELETED_MANY:format(gone) or "")
+		self.gone:SetShown(gone ~= nil and not analytics)
+		-- *Delete all...*: the recordings page, with something closed to delete
+		local closed = false
+		for _, h in ipairs(self.headers) do
+			if not h.open then closed = true break end
+		end
+		self.deleteAll:SetShown(closed and not analytics)
+		self.deleteAll:SetEnabled(not readOnly())
+		self.deleteAll.tip = readOnly() and { L.DELETE_ALL, ro } or nil
 		-- a recording that went away closes its report; a damaged one keeps the message
 		if self.selected and not headerOf(self, self.selected) and self.problem ~= "damaged"
 			and self.building ~= self.selected then
 			self.selected, self.data, self.problem = nil, nil, nil
 			self.model, self.modelProblem = nil, nil
 			self.metrics, self.metricsProblem = nil, nil
-			disarm(self)
 		end
 		for i, h in ipairs(self.headers) do
 			local row = self.rows[i]
@@ -1042,10 +1072,16 @@ function Reports.Build(parent)
 			self.usageMarker:Show()
 			if self.analyticsPage then self.analyticsPage:Hide() end
 		end
-		-- a recording that ended while its report was open can be built now
-		if self.selected and self.problem == "recording" then
+		-- a recording that ended while its report was open can be built now; asked once: a build that answers *recording*
+		-- again at once draws from here, inside Rebuild
+		if self.selected and self.problem == "recording" and not self.retrying then
 			local h = headerOf(self, self.selected)
-			if h and not h.open then self:Rebuild() return end
+			if h and not h.open then
+				self.retrying = true
+				self:Rebuild()
+				self.retrying = nil
+				return
+			end
 		end
 		self:Layout()
 		if analytics and not empty then self.analyticsPage:Refresh() end
@@ -1122,8 +1158,8 @@ function Reports.Build(parent)
 
 	-- Opens the report of `id` under the list (nil closes it).
 	function view:Select(id)
-		disarm(self)
 		say(self, "")
+		if id ~= self.selected then self.deleted = nil end
 		if id ~= nil and id == self.selected and (self.data or self.building == id) then
 			self:Refresh()
 			return
@@ -1145,12 +1181,20 @@ function Reports.Build(parent)
 		self:Refresh()
 	end
 
-	view:SetScript("OnHide", function(self) disarm(self) end)
+	view:SetScript("OnHide", function(self) self.deleted = nil end)
 
 	local Bus = ns.Bus
 	if Bus then
-		local function changed()
+		-- a fight's start and end say SESSIONS_CHANGED and then their own event: the rows are drawn once, on the next frame
+		local asked = nil      -- when; after a second it is asked again, a job that never ran must not stop the view
+		local function draw()
+			asked = nil
 			if view:IsVisible() then view:Refresh() end
+		end
+		local function changed()
+			if not view:IsVisible() or (asked and Compat.Now() - asked < 1) then return end
+			asked = Compat.Now()
+			if not ns.Work.Later(draw) then draw() end
 		end
 		Bus.On("SESSIONS_CHANGED", changed)
 		Bus.On("SESSION_STARTED", changed)
@@ -1166,7 +1210,7 @@ function Reports.Build(parent)
 			end
 		end)
 		-- the summaries are computed at the end of a fight, after the listeners of this one
-		Bus.On("COMBAT_ENDED", function() ns.Work.Later(changed) end)
+		Bus.On("COMBAT_ENDED", changed)
 		Bus.On("REPORT_REQUESTED", function(id)
 			if not reportsOn() then return end
 			view:SetPage("recordings")
@@ -1175,16 +1219,15 @@ function Reports.Build(parent)
 	end
 	-- What was built with other choices goes, also a build still running; a view on show draws itself again on the next
 	-- frame, never inside the change (SPEC-03 §8.8), and a hidden one when it next shows. The recording open stays open.
-	-- Until that frame the view is not drawn, whoever asks: the window asks when its tab comes back in a *Reset settings*, and
-	-- says so (`coming`). A view nobody looks at schedules nothing: the frame's queue is shared.
-	function view:Outdate(coming)
-		disarm(self)
+	-- Until that frame the view is not drawn, whoever asks. A view nobody looks at schedules nothing: the frame's queue
+	-- is shared.
+	function view:Outdate()
 		self.stale = true
 		self.buildToken = self.buildToken + 1
 		self.data, self.problem, self.building = nil, nil, nil
 		self.model, self.modelProblem = nil, nil
 		self.metrics, self.metricsProblem = nil, nil
-		if self.later or not (coming or self:IsVisible()) then return end
+		if self.later or not self:IsVisible() then return end
 		self.report:Hide()      -- with its charts, which would draw themselves again when the window shows
 		self.later = ns.Work.Later(function()
 			self.later = nil

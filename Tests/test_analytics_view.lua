@@ -103,8 +103,8 @@ local function frames() for _ = 1, 100 do Mock.Advance(0.05) end end
 
 local function openTab()
 	W():Open()
-	truthy(W():SelectTab("reports"))
-	local view = W():Frame().pages.reports.view
+	notNil(Mock.ns.ReportsWindow.Open())
+	local view = Mock.ns.ReportsWindow.View()
 	view:Layout(900, 600)
 	return view
 end
@@ -181,8 +181,7 @@ describe("the selector (SPEC-06 §3.1)", function()
 	it("remembers the page until a /reload, and /atw reports opens Recordings", function()
 		session()
 		local view = analytics()
-		W():SelectTab("monitor")
-		W():SelectTab("reports")
+		Mock.ns.ReportsWindow.Open()
 		eq(view.segmented:Active(), "analytics")
 		truthy(Mock.Slash("/atw reports"))
 		eq(view.segmented:Active(), "recordings")
@@ -494,6 +493,7 @@ describe("the comparison (SPEC-06 §3.2)", function()
 		local _, page = analytics()
 		choose(page, "npc:448")
 		truthy(St().Delete(only.id))
+		Mock.Advance(0.5)
 		isNil(A().key)
 		eq(page.compare.message:GetText(), L().ANALYTICS_CHOOSE)
 		falsy(page.compare.table:IsShown())

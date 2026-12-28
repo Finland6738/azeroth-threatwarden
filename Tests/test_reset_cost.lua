@@ -36,8 +36,8 @@ end
 
 local function reportsTab()
 	W():Open()
-	truthy(W():SelectTab("reports"))
-	return W():Frame().pages.reports.view
+	notNil(Mock.ns.ReportsWindow.Open())
+	return Mock.ns.ReportsWindow.View()
 end
 
 local function settingsView()
@@ -262,6 +262,7 @@ describe("the Reports page after a change of the recording settings", function()
 		record("r-1")
 		local view = reportsTab()
 		local w = view.segmented:GetWidth() + 12 + view.usage:GetStringWidth() + 8 + view.usageMarker:GetWidth() + 2
+			+ view:ButtonWidth()      -- *Delete all...* shares the row
 		view:Layout(w, 600)
 		falsy(view.usageBelow)
 		local beside = select(5, view.usage:GetPoint(1))
@@ -290,12 +291,12 @@ describe("the Reports page after a change of the recording settings", function()
 		record("r-1")
 		local view = reportsTab()
 		set("recording.maxKB", 8192)
-		W():Close()
+		Mock.ns.ReportsWindow.Close()
 		local drawn, settings = counting(view, "Refresh"), counting(view, "RefreshSettings")
 		truthy(C():ResetSettings())
 		eq(drawn.n, 0)
 		eq(settings.n, 0)
-		W():Open()
+		Mock.ns.ReportsWindow.Open()
 		matches(view.usage:GetText(), "of 2 MB$")
 	end)
 end)

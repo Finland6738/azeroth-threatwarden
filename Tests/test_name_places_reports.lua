@@ -51,8 +51,8 @@ end
 
 local function reportsView()
 	W():Open()
-	truthy(W():SelectTab("reports"))
-	local view = W():Frame().pages.reports.view
+	notNil(Mock.ns.ReportsWindow.Open())
+	local view = Mock.ns.ReportsWindow.View()
 	view:Layout(900, 700)
 	return view
 end
@@ -208,8 +208,8 @@ describe("the analytics", function()
 	it("draw the enemy's name in the overview and in the title of the comparison", function()
 		recording(); recording()
 		W():Open()
-		truthy(W():SelectTab("reports"))
-		local view = W():Frame().pages.reports.view
+		notNil(Mock.ns.ReportsWindow.Open())
+		local view = Mock.ns.ReportsWindow.View()
 		view:Layout(900, 700)
 		view.segmented.buttons.analytics:Click()
 		frames()

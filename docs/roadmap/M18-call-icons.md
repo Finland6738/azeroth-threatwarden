@@ -329,3 +329,19 @@ are those of the release before and nothing more is read.
 - *Done (2026-12-27)*: as above; the longest of the cut functions is now 77 lines, it was 412. The state of a pass is one table handed to its
   pieces. The cells, the samples, the outcome of a session and the order of its units, written up to three times, are `Report.Shared`; without
   that the new functions did not fit the memory. Memory after loading 5 209 KB of 5 210 (5 207 before).
+
+### M18.11 — The Reports window, one Escape for each window, one question before deleting
+- Branch: `step/m18-11-reports-window`
+- Depends on: `M26`
+- Spec: SPEC-03 §4.2, §4.4, §4.11; SPEC-05 §2.4, §2.5, §3.6; SPEC-06 §3; ADR 0040
+- Scope: `UI/ReportsWindow.lua`, a window of the reports that leaves the Monitor as it is, opened by every way that led to the *Reports* tab,
+  with its place and size for each character; `Esc` closes one window at a press; *Delete all...* and every other delete behind one dialog, also
+  the button in Settings; the open recording is no longer counted in the limits of the pruning.
+- Done when:
+  - [x] Opening, closing and moving the Reports window changes nothing in the Monitor.
+  - [x] One `Esc` closes one window; two quick clicks delete nothing; a recording that ends while the question is open is kept.
+  - [x] No limit of memory or of frames is raised.
+- Tests: `test_reports_window.lua`, `test_escape.lua`, `test_storage.lua`, and the ones of the views that moved.
+- Real client: the window and its first place, the `Esc` order (the stand-in shown again), the dialog.
+- *Done (2026-12-28)*: as above. The Monitor turned off no longer turns into the reports: its window closes and comes back with it, and the
+  Reports window never opens by itself. The dialog's confirm button wakes after half a second.

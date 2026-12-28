@@ -4,7 +4,7 @@
 -- Five parts of the compact Monitor view (SPEC-03 §7.3-§7.4), each "shown", "hidden" (out, back with the `eye` button)
 -- or "waiting" (the Coach strip without its room until it has something to say), with the code of the reason:
 --   tabs, listhead, footer   "minimal"   the minimal combat view (`view.minimal`): in combat or during a demo, on the
---                                        Monitor tab; the footer stays during a demo (*DEMO*) and comes back while it
+--                                        Monitor window; the footer stays during a demo (*DEMO*) and comes back while it
 --                                        warns (the view calls Clutter.Return("footer", "warning"))
 --   focus (the pull bar and  "solo"      not in a group (the pet does not count)
 --   the Dungeon Focus list)  "reach"     the reach of the mob tracker is `target` or `none` (SPEC-07 §1.4)
@@ -24,8 +24,7 @@
 -- until the end of the fight), a group joined, a danger, a message, a warning, or a setting or role that lifts its
 -- rule (cause "rule"), and stays until COMBAT_ENDED. What would take it away (a group left, a role changed, a smaller
 -- reach, a setting) waits for the next fight. The reach is the one known at COMBAT_STARTED (the last fight's when the
--- tracker has not read one yet) and is not followed during the fight. The minimal view follows the tab: back on the
--- Monitor tab during a fight it applies again (SPEC-03 §7.3).
+-- tracker has not read one yet) and is not followed during the fight.
 --
 -- ZC-03: the rules read detected data only: combat (COMBAT_STARTED, COMBAT_ENDED), the group (Compat.Group.InGroup,
 -- Compat.Group.InRaid at GROUP_CHANGED and COMBAT_STARTED), the role assigned to the player (PROFILE_ROLE_READ of
@@ -36,8 +35,8 @@
 --
 -- Bus: CLUTTER_CHANGED() once after every change of a part's state, or of whether there is something for the `eye`
 -- button (a fight or a demo starting or ending with the same parts out). Listens to CONFIG_CHANGED, COMBAT_STARTED,
--- COMBAT_ENDED, GROUP_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, MOBS_UPDATED, DEMO_CHANGED and
--- TAB_CHANGED, registered at PLAYER_LOGIN and only while the `zeroclutter` switch is on (ZC-07): off, nothing is
+-- COMBAT_ENDED, GROUP_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, MOBS_UPDATED and DEMO_CHANGED,
+-- registered at PLAYER_LOGIN and only while the `zeroclutter` switch is on (ZC-07): off, nothing is
 -- registered and every part is "shown". Nothing is saved: the group, the role, the reach, the revealed flag and the
 -- returns live for the session (SPEC-02 §3.13). No name or GUID anywhere.
 local ADDON_NAME, ns = ...
@@ -69,7 +68,6 @@ Clutter.revealed = false         -- the `eye` button (or /atw view): every part 
 Clutter.group = "solo"           -- "solo", "party" or "raid", read at the events above
 Clutter.role, Clutter.roleReason = nil, "unread"   -- the last role read and why it is missing
 Clutter.heard = false            -- a PROFILE_ROLE_READ has arrived since the addon was loaded
-Clutter.tab = nil                -- the window's tab (TAB_CHANGED), nil until one arrives: then char.ui.lastTab
 Clutter.counts = { click = 0, group = 0, danger = 0, message = 0, warning = 0, rule = 0,
 	opened = 0, closed = 0, changes = 0, scans = 0 }   -- since the addon was loaded
 
@@ -135,12 +133,6 @@ local function minimalWanted()
 	return FT == nil or not FT.Active() or FT.Wanted("monitor")
 end
 
-local function onMonitor()
-	local tab = Clutter.tab
-	if tab == nil then tab = ns.Config and ns.Config:LastTab() or "monitor" end
-	return tab == "monitor"
-end
-
 ---------------------------------------------------------------------------------------------------------------------
 -- The rules (SPEC-03 §7.3-§7.4)
 ---------------------------------------------------------------------------------------------------------------------
@@ -177,12 +169,12 @@ local function keeps(part, reason)
 	return nil
 end
 
--- True while the minimal combat view applies (SPEC-03 §7.3): in combat or during a demo, on the Monitor tab, with
+-- True while the minimal combat view applies (SPEC-03 §7.3): in combat or during a demo, in the Monitor window, with
 -- `view.minimal` on (in combat: on at COMBAT_STARTED and still on), and not revealed.
 function Clutter.Minimal()
 	if not Clutter.enabled or Clutter.revealed then return false end
 	local demo = inDemo()
-	if not (Clutter.inCombat or demo) or not onMonitor() then return false end
+	if not (Clutter.inCombat or demo) then return false end
 	local on = minimalWanted()
 	if Clutter.inCombat then on = on and fight.minimal == true end
 	return on
@@ -212,7 +204,7 @@ end
 local nextOut = {}
 -- Decides again and emits CLUTTER_CHANGED when a part changed. In combat the pull bar or the strip that its rule no
 -- longer keeps out has come back for `cause` ("rule" when none is given) and stays until COMBAT_ENDED (ZC-04); the
--- parts of the minimal view follow the minimal view itself (the tab, a demo, Clutter.Minimal).
+-- parts of the minimal view follow the minimal view itself (a demo, Clutter.Minimal).
 local function refresh(cause)
 	decide(nextOut)
 	local changed = false
@@ -376,7 +368,7 @@ end
 local handlers = {
 	CONFIG_CHANGED = function(path)
 		if type(path) ~= "string" then return end
-		if path:sub(1, #VIEW) == VIEW or path == "account.settings.mobs.enabled" or path == "char.ui.lastTab"
+		if path:sub(1, #VIEW) == VIEW or path == "account.settings.mobs.enabled"
 			or path == "account.settings.features.monitor" then
 			-- the minimal view turned off during a fight stays off until the next one (ZC-04)
 			if Clutter.inCombat and not minimalWanted() then fight.minimal = false end
@@ -402,10 +394,6 @@ local handlers = {
 	MOBS_UPDATED = onMobsUpdated,
 	DEMO_CHANGED = function()
 		clearFight()
-		refresh(nil)
-	end,
-	TAB_CHANGED = function(tabId)
-		Clutter.tab = tabId
 		refresh(nil)
 	end,
 }
@@ -449,8 +437,8 @@ function Clutter.DebugLines()
 		("settings: show %s, hideDelay %s s, minimal %s, focus %s, strip %s"):format(tostring(get(MONITOR .. "show")),
 			tostring(get(MONITOR .. "hideDelay")), onOff(get(VIEW .. "minimal") == true), tostring(get(VIEW .. "focus")),
 			tostring(get(VIEW .. "strip"))),
-		("in combat: %s, demo: %s, tab: %s, group: %s"):format(Clutter.inCombat and "yes" or "no",
-			inDemo() and "yes" or "no", onMonitor() and "monitor" or "other", Clutter.group),
+		("in combat: %s, demo: %s, group: %s"):format(Clutter.inCombat and "yes" or "no",
+			inDemo() and "yes" or "no", Clutter.group),
 		("role read: %s%s, reach: %s%s"):format(tostring(Clutter.role or "none"),
 			Clutter.roleReason and (" (" .. tostring(Clutter.roleReason) .. ")") or "", tostring(reach),
 			reachReason and (" (" .. tostring(reachReason) .. ")") or ""),

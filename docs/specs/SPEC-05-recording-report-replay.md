@@ -254,17 +254,26 @@ silenzio.
   una sessione aperta con `buf` pesa di più nel file. Si mostra *about 640 KB*.
 - **Potatura** dopo ogni chiusura, al caricamento e quando `maxSessions` o `maxKB` cambiano: finché il numero delle
   sessioni supera `settings.recording.maxSessions` (**25**) o il totale stimato supera `settings.recording.maxKB`
-  (**2048 KB**), si toglie la sessione chiusa più vecchia (per `started`, poi per posizione). La sessione aperta conta
-  nel totale ma non si toglie mai. Ogni sessione tolta si conta (*pruned*) in `/atw debug`.
+  (**2048 KB**), si toglie la sessione chiusa più vecchia (per `started`, poi per posizione). La sessione aperta **non
+  conta** nei due limiti e non si toglie (M18.11): conta quando si chiude, se resta; uno scontro scartato perché troppo
+  corto non costa così nessuna registrazione vecchia. Ogni sessione tolta si conta (*pruned*) in `/atw debug`.
 - **STO-02** MUST: dopo ogni chiusura e ogni caricamento valgono i due limiti, salvo la sessione aperta; le più vecchie
   escono per prime (ADR 0005 punto 4, [Q8](SPEC-09-risks-open-questions.md)).
 
 ### 2.5 Eliminare una o tutte le registrazioni
 
-`Storage.Delete(id)` e `Storage.DeleteAll()`: tolgono una sessione chiusa o tutte quelle chiuse; rifiutano (restituendo
-`false` e il motivo) la sessione aperta (`recording`), un `id` sconosciuto (`unknown`) e i dati in sola lettura
-(`read-only`); emettono `SESSIONS_CHANGED()`. L'eliminazione è definitiva: l'interfaccia chiede una conferma (un secondo
-clic entro 8 s, come *Reset settings*) e il manuale lo dice. *Reset settings* e `/atw reset` non toccano le sessioni.
+`Storage.Delete(id)`, `Storage.DeleteMany(ids)` e `Storage.DeleteAll()`: tolgono una sessione chiusa, quelle chiuse
+dell'elenco dato, o tutte quelle chiuse; rifiutano (restituendo `false` e il motivo) la sessione aperta (`recording`), un
+`id` sconosciuto (`unknown`) e i dati in sola lettura (`read-only`); emettono `SESSIONS_CHANGED()`. *Reset settings* e
+`/atw reset` non toccano le sessioni.
+
+L'eliminazione è definitiva e da **M18.11** ha **un solo** modo di chiedere conferma, un dialogo (`UI/DeleteBox.lua`)
+usato dal *Delete* di un report, da *Delete all...* nella finestra dei report e da *Delete all recordings* nelle
+Impostazioni: dice quante registrazioni e circa quanti KB, che non si può annullare e che uno scontro in registrazione
+viene tenuto; *Cancel* sta per primo; il bottone che conferma dice quello che fa (*Delete 22 recordings*) e si attiva
+dopo mezzo secondo, così un doppio clic non elimina niente. Se ne vanno solo le registrazioni contate nel dialogo (una
+finita mentre il dialogo è aperto resta); dopo, una riga dice quante ne sono andate. In sola lettura *Delete all...* è
+spento e il tooltip dice perché.
 
 - **STO-03** MUST: dopo `Delete` o `DeleteAll` e un `/reload` le sessioni eliminate non ci sono più e i loro nomi non
   sono più nelle SavedVariables (fonte §10: funzione per cancellare le registrazioni).
@@ -386,16 +395,16 @@ una sessione chiusa con i report spenti riceve il suo `sum` quando tornano.
 
 ### 3.6 La scheda Reports e la card Recording (M4.5)
 
-- **Scheda Reports** (disposizione ampia, [SPEC-03 §4.4](SPEC-03-threat-monitor-ui.md#44-schede); solo con
-  l'interruttore `reports`): testata *12 recordings · about 640 KB of 2 MB*; l'elenco, la più recente prima, con data e
+- **Finestra dei report** (da M18.11, [SPEC-03 §4.11](SPEC-03-threat-monitor-ui.md#411-la-finestra-reports-m1811); fino a
+  M18.10 una scheda della finestra del Monitor; solo con l'interruttore `reports`): testata *12 recordings · about 640 KB of 2 MB*; l'elenco, la più recente prima, con data e
   ora, zona, mob principale, durata, i distintivi *Interrupted*, *Limit reached*, *Continues* (`after`) e lo stato peggiore
   del giocatore da `sum`; un clic apre il report sotto o accanto (§3.2), che si costruisce a fette con *Building
-  report…*; *Delete* con conferma. Vuota: *No recordings yet* e, se la registrazione è spenta o non scatta, il motivo
-  (*Recording is off*, *Recording only in a group or an instance*, *read-only*). `/atw reports` apre la scheda.
+  report…*; *Delete* con il dialogo di §2.5, e *Delete all...* in alto a destra (§2.5). Vuota: *No recordings yet* e, se la registrazione è spenta o non scatta, il motivo
+  (*Recording is off*, *Recording only in a group or an instance*, *read-only*). `/atw reports` apre la finestra.
 - **Card Recording** (Settings, dopo *Alerts* e prima di *Reset*; solo con l'interruttore `recording`): *Record fights*
   (interruttore), *When* (segmentato *In a group or instance · In instances · Always*), *Recording rate* (cursore
   1–5 Hz), *Keep at most* (cursore 5–100 sessioni), *Size limit* (cursore 0,5–8 MB, a passi di 0,5), *Notice after a
-  fight* (interruttore), la riga d'uso con la stima, *Delete all recordings* con conferma; i cursori si salvano al
+  fight* (interruttore), la riga d'uso con la stima, *Delete all recordings* con il dialogo di §2.5; i cursori si salvano al
   rilascio; in sola lettura come le altre card (*Not saved*). Una nota dice che i nomi dei compagni restano solo su
   questo computer ([Q15](SPEC-09-risks-open-questions.md)).
 - **Anteprime** (ADR 0013, dati inventati): `reports-list`, `report-values`, `report-state`, `report-unknown`,

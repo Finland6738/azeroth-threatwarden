@@ -147,7 +147,6 @@ local function setup(rate, switching, recording, rows)
 	truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
 	truthy(ns.Config:Set("account.settings.monitor.rate", rate))
 	ns.Window:Open()
-	ns.Window:SelectTab("monitor")
 	if rows then
 		truthy(ns.Config:Set("char.ui.maxRows", rows))
 	else

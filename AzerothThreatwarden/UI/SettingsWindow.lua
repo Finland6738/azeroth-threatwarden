@@ -32,7 +32,7 @@ local Geometry = Window.Geometry
 local type, max, min, floor, abs = type, math.max, math.min, math.floor, math.abs
 
 SettingsWindow.NAME = "AzerothThreatwardenSettings"
-SettingsWindow.MARGIN = 20      -- around the view, as around the Reports tab
+SettingsWindow.MARGIN = 20      -- around the view, as around the Reports
 SettingsWindow.TOP = 10         -- between the title bar and the view
 local POS_PATH, SIZE_PATH = "char.ui.settings.pos", "char.ui.settings.size"
 local PAGE_PATH = "char.ui.lastPage"
@@ -168,7 +168,7 @@ local function build()
 	f.body:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -SettingsWindow.MARGIN, SettingsWindow.MARGIN)
 
 	Window.Grip(f, stopSizing)
-	Widgets.CloseOnEscape(SettingsWindow.NAME)
+	Widgets.CloseOnEscape(f, 2)
 
 	f:SetScript("OnSizeChanged", function(self) layoutView(self) end)
 	f:SetScript("OnShow", function() emit("SETTINGS_WINDOW_SHOWN", true) end)

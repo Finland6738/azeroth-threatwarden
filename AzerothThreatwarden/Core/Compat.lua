@@ -627,7 +627,7 @@ function Compat.ServerTime()
 end
 
 -- `epoch` written with the strftime pattern `format` in the PC's own time zone (`date`), nil for an unknown time
--- (0 or no number) or a client that cannot say: the date of a recording in the Reports tab.
+-- (0 or no number) or a client that cannot say: the date of a recording in the Reports window.
 function Compat.DateText(format, epoch)
 	if type(format) ~= "string" or not plainNumber(epoch) or epoch <= 0 then return nil end
 	return plainString((first("date", format, epoch)))

@@ -494,7 +494,10 @@ def title_hidden(word, eye=False):
 
 
 def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, eye="", mobs=""):
-    """The Monitor window: wide (Reports) or compact (Monitor); `x`, `y` its top-left corner on the stage."""
+    """The Monitor window (`tab` "monitor"), or the Reports window (`tab` "reports"); `x`, `y` its top-left corner on the
+    stage."""
+    if tab == "reports":
+        return reports_window(theme, body, x, y, scale)
     compact = tab == "monitor"
     layout = "compact" if compact else "wide"
     key, token = MODULE[module]
@@ -521,6 +524,16 @@ def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, 
                    for t in ("monitor", "reports"))
     return (f'<div class="win {layout} {theme}" style="left:{x}px;top:{y}px;transform:scale({scale});transform-origin:0 0">'
             f'<div class="bar">{logo()}{title}{icons}</div><div class="tabs">{tabs}</div>{body}{GRIP}</div>')
+
+
+def reports_window(theme, body, x, y, scale=1.0):
+    """The Reports window (UI/ReportsWindow.lua, M18.11): the wide title bar with the gear, the lock and the close button,
+    and the view; no tabs."""
+    icons = f'<span class="icons"><span>{icon_gear(16)}</span><span>{icon_unlock(16)}</span><span>{icon_cross(16)}</span></span>'
+    title = (f'<span><span class="name">{esc(T("WINDOW_TITLE"))}</span>'
+             f'<span class="sub">{esc(T("TAB_REPORTS"))}</span></span>')
+    return (f'<div class="win wide settings reports {theme}" style="left:{x}px;top:{y}px;transform:scale({scale});'
+            f'transform-origin:0 0"><div class="bar">{logo()}{title}{icons}</div>{body}{GRIP}</div>')
 
 
 def settings_window(theme, body, x, y, width=560, height=520, scale=1.0):

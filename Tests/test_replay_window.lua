@@ -126,8 +126,8 @@ end
 
 local function openReport(s)
 	W():Open()
-	truthy(W():SelectTab("reports"))
-	local view = W():Frame().pages.reports.view
+	notNil(Mock.ns.ReportsWindow.Open())
+	local view = Mock.ns.ReportsWindow.View()
 	view:Select(s.id)
 	Mock.Advance(0.5, 0.05)
 	return view
@@ -663,9 +663,8 @@ describe("the keys (Q19)", function()
 
 	it("closes with Esc, also in combat (UISpecialFrames)", function()
 		local f = ready(fight())
-		contains(UISpecialFrames, "AzerothThreatwardenReplay")
 		Mock.combat.Enter()
-		f:Hide()          -- what the game does on Esc
+		Mock.PressEscape()
 		falsy(f:IsShown())
 		isNil(Rp().state)
 		eq(#Mock.errors, 0)

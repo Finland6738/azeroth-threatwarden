@@ -70,6 +70,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/Replay.lua", "AzerothThreatwarden/Data/FeatureToggles.lua", "AzerothThreatwarden/Data/WhatsNew.lua",
 			"AzerothThreatwarden/UI/Assets.lua", "AzerothThreatwarden/UI/Theme.lua",
 			"AzerothThreatwarden/UI/Motion.lua", "AzerothThreatwarden/UI/Widgets/Core.lua",
+			"AzerothThreatwarden/UI/Widgets/Escape.lua",
 			"AzerothThreatwarden/UI/Widgets/Controls.lua", "AzerothThreatwarden/UI/Widgets/ThinBar.lua",
 			"AzerothThreatwarden/UI/Widgets/Tooltip.lua", "AzerothThreatwarden/UI/Widgets/Threat.lua",
 			"AzerothThreatwarden/UI/Shortcuts.lua",
@@ -78,8 +79,10 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/DiagnosticsBox.lua", "AzerothThreatwarden/UI/Window.lua",
 			"AzerothThreatwarden/UI/MobWindow.lua", "AzerothThreatwarden/UI/Launcher.lua", "AzerothThreatwarden/UI/Settings.lua", "AzerothThreatwarden/UI/FeaturesPage.lua",
 			"AzerothThreatwarden/UI/SettingsWindow.lua",
+			"AzerothThreatwarden/UI/ReportsWindow.lua",
 			"AzerothThreatwarden/UI/Timeline.lua", "AzerothThreatwarden/UI/Reports.lua",
 			"AzerothThreatwarden/UI/Analytics.lua", "AzerothThreatwarden/UI/ExportBox.lua",
+			"AzerothThreatwarden/UI/DeleteBox.lua",
 			"AzerothThreatwarden/UI/ReplayWindow.lua",
 			"AzerothThreatwarden/UI/About.lua",
 			-- the module of the drawn plates, after the core (ADR 0026)
@@ -112,7 +115,9 @@ describe("loading the addon", function()
 		end
 		eq(fonts, 26)
 		deepEq(names, {
-			"AzerothThreatwarden", "AzerothThreatwardenCharDB", "AzerothThreatwardenDB", "AzerothThreatwardenWindow",
+			"AzerothThreatwarden", "AzerothThreatwardenCharDB", "AzerothThreatwardenDB",
+			-- Escape closes one window at a time through this stand-in (M18.11, ADR 0040)
+			"AzerothThreatwardenEscape", "AzerothThreatwardenWindow",
 			"AzerothThreatwarden_OnAddonCompartmentClick",
 			"AzerothThreatwarden_OnAddonCompartmentEnter", "AzerothThreatwarden_OnAddonCompartmentLeave",
 			"AzerothThreatwarden_ToggleMute",

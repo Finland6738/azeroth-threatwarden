@@ -96,3 +96,18 @@ function Mock.Advance(seconds, step)
 		Mock.RunOnUpdate(dt)
 	end
 end
+
+-- Escape, as the client does it (azeroth-kit client-facts I8, seen in the game): every frame named in UISpecialFrames
+-- that is shown is hidden at once. Then `after` seconds pass (0.1). Returns how many were hidden.
+function Mock.PressEscape(after)
+	local found = 0
+	for _, name in ipairs(UISpecialFrames) do
+		local f = _G[name]
+		if type(f) == "table" and f.IsShown and f:IsShown() then
+			f:Hide()
+			found = found + 1
+		end
+	end
+	Mock.Advance(after or 0.1)
+	return found
+end

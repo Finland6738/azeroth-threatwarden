@@ -146,8 +146,8 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 		eq(s.sum.mob, 1)
 
 		act("the window opened", function() ns.Window:Open() end)
-		act("the Reports tab, first time", function() ns.Window:SelectTab("reports") end)
-		local view = ns.Window:Frame().pages.reports.view
+		act("the Reports window, first time", function() ns.ReportsWindow.Open() end)
+		local view = ns.ReportsWindow.View()
 		local function built() return view.data and view.model and view.metrics end
 		act("a click on a report", function() view:Select(sessions[1].id) end, built)
 		eq(view.data.id, sessions[1].id)
@@ -256,8 +256,8 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 
 			-- with a report's chart and the replay's built, a theme change repaints every region of both
 			ns.Window:Open()
-			ns.Window:SelectTab("reports")
-			local view = ns.Window:Frame().pages.reports.view
+			ns.ReportsWindow.Open()
+			local view = ns.ReportsWindow.View()
 			act("a report beside the replay", function() view:Select(sessions[1].id) end,
 				function() return view.data and view.model and view.metrics end)
 			-- the parts of the Reports family turned off and on with that report open (M23.4b): the change itself and the
@@ -265,8 +265,10 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 			for _, id in ipairs({ "reports", "aggroLost", "timeline", "analytics" }) do
 				act(id .. " off, a report open", function() ns.Config:Set("account.settings.features." .. id, false) end)
 				for _ = 1, 20 do nextFrame() end
-				act(id .. " on again", function() ns.Config:Set("account.settings.features." .. id, true) end,
-					function() return view.data and (id == "aggroLost" or (view.model and view.metrics)) end)
+				act(id .. " on again", function()
+					ns.Config:Set("account.settings.features." .. id, true)
+					if id == "reports" then ns.ReportsWindow.Open() end      -- it never opens by itself
+				end, function() return view.data and (id == "aggroLost" or (view.model and view.metrics)) end)
 			end
 			act("a theme change with the charts", function()
 				truthy(ns.Config:Set("account.settings.theme", "aurora"))
@@ -338,9 +340,9 @@ describe("one frame outside the ticks, the aggro losses of a recording at the li
 		eq(s.n, ns.Session.LIMITS.rows)
 		store({ s })
 		ns.Window:Open()
-		ns.Window:SelectTab("reports")
+		ns.ReportsWindow.Open()
 		for _ = 1, 10 do nextFrame() end
-		local view = ns.Window:Frame().pages.reports.view
+		local view = ns.ReportsWindow.View()
 		local function built()
 			return view.data and view.model and view.metrics and (not view.timeline or view.timeline.chart.job == nil)
 		end
@@ -405,6 +407,27 @@ describe("one frame outside the ticks, the aggro losses in Analytics and the exp
 	end)
 end)
 
+-- The Reports window beside the Monitor (M18.11): a fight starts while both are on screen, the list full.
+describe("one frame outside the ticks, the Monitor and the Reports window both open", function()
+	it("keeps the start of a fight inside the budget", function()
+		local ns = Mock.ns
+		local sessions = {}
+		for k = 1, 25 do sessions[k] = full(k, 5, 25) end
+		store(sessions)
+		ns.Window:Open()
+		ns.ReportsWindow.Open()
+		for _ = 1, 100 do nextFrame() end
+		act("a fight starts, both windows open", function()
+			Mock.combat.Enter()
+			local s = ns.Session.New{ id = "live", started = 200000, rec = {} }
+			ns.Session.AddUnit(s, { name = "Raider1", token = "raid1", me = true }, 0)
+			truthy(ns.Storage.Add(s))
+			ns.Bus.Emit("SESSION_STARTED", s.id)
+		end)
+		Mock.combat.Leave()
+	end)
+end)
+
 -- Around the sizes where a build or a drawing starts to take frames: nothing small is heavy in one frame either.
 describe("one frame outside the ticks, recordings of every size", function()
 	for _, ticks in ipairs({ 5, 9, 10, 25, 50, 75, 100, 125, 200, 375 }) do
@@ -415,9 +438,9 @@ describe("one frame outside the ticks, recordings of every size", function()
 			store({ s, other })
 			truthy(ns.Config:Set("account.settings.recording.maxSessions", 25))
 			ns.Window:Open()
-			ns.Window:SelectTab("reports")
+			ns.ReportsWindow.Open()
 			for _ = 1, 10 do nextFrame() end   -- no click comes in the frame the tab opens: the spare cards are made
-			local view = ns.Window:Frame().pages.reports.view
+			local view = ns.ReportsWindow.View()
 			local function built()
 				return view.data and view.model and view.metrics
 					and (not view.timeline or view.timeline.chart.job == nil)
@@ -442,9 +465,8 @@ describe("one frame outside the ticks, the window and the settings", function()
 		act("the Info page", function() truthy(ns.SettingsWindow.Open("about")) end)
 		act("the Features page, first time", function() truthy(ns.SettingsWindow.Open("features")) end)
 		act("the Settings page again", function() truthy(ns.SettingsWindow.Open("settings")) end)
-		for _, tab in ipairs({ "reports", "monitor" }) do
-			act("the tab " .. tab, function() truthy(W:SelectTab(tab)) end)
-		end
+		act("the Reports window", function() notNil(ns.ReportsWindow.Open()) end)
+		act("the Reports window closed", function() ns.ReportsWindow.Close() end)
 		for _, set in ipairs({ { "theme", "aurora" }, { "theme", "warden" }, { "palette", "redgreen" }, { "marks", "text" },
 			{ "activeColour", "teal" }, { "effects", false }, { "heatmap.rows", true }, { "heatmap.raidFrames", true } }) do
 			act("the setting " .. set[1], function() truthy(Config:Set("account.settings." .. set[1], set[2])) end)
@@ -454,7 +476,6 @@ describe("one frame outside the ticks, the window and the settings", function()
 		act("another profile", function() ns.Profiles.Switch("healer") end)
 		act("Reset settings", function() ns.Config:ResetSettings() end, nil, RESET)
 		act("the demo", function() ns.Demo.Start() end)
-		act("the demo on the monitor", function() truthy(W:SelectTab("monitor")) end)
 		act("the demo stopped", function() ns.Demo.Stop() end)
 		act("the report of /atw debug", function() ns.Diagnostics.Report() end)
 	end)
@@ -501,7 +522,6 @@ describe("one frame outside the ticks, bursts of events in a raid", function()
 		truthy(ns.Config:Set("account.settings.heatmap.rows", true))
 		truthy(ns.Config:Set("account.settings.heatmap.raidFrames", true))
 		ns.Window:Open()
-		ns.Window:SelectTab("monitor")
 		local raid = Raid.new{ adds = 4 }
 		act("the first events of a fight", function()
 			raid:step(1)

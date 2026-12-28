@@ -33,7 +33,7 @@ The settings have a **window of their own**: the Monitor window stays where it i
 | Place | in the centre the first time; drag it by its title bar |
 | Resizing | from the dashed corner. A place or a size you give it is **kept for each character** and wins over the proportional one; `/atw reset` (or *Reset window*) puts the proportional one back |
 | Lock and scale | the same as the Monitor window's |
-| Closing | the gear again, the cross or `Esc` (as everywhere in the game, `Esc` closes the addon's other windows with it). It does not open by itself after a reload |
+| Closing | the gear again, the cross or `Esc` (one window at each press, this one before the Monitor and the reports). It does not open by itself after a reload |
 | Combat | it opens, moves and closes in combat too |
 
 While it is open, the Monitor window does not close by itself.
@@ -498,23 +498,23 @@ version you have seen is not updated. New in `v0.24.0`; not tried in the game ye
 writes nothing of its own, in a fight and out of it, and everything it shared with others stops when the last of them is
 off. Turned on again it works at once, also in a fight, with no reload. A few cases you should know:
 
-- ***Threat Monitor window* off** turns off **the window, not the reading of the threat**: the Monitor tab is not there, no
+- ***Threat Monitor window* off** turns off **the window, not the reading of the threat**: the Monitor window is not there, no
   rule (*In group or combat*, *Always*, *In combat only*) opens the window, and the *minimal view*, the *colour of the rows*,
   the *marks on the raid frames* and the *count of hostile plates* go with it, because they live in it. Recording, the Coach on
   the plates, the sound of the alerts and the mob window go on. `/atw`, the minimap button and the Addon Compartment open the
-  window on the **Reports** tab, or this page when the reports are off too: a click never does nothing. `/atw demo` and
-  `/atw view` answer that the window is off. The window you had open on the Monitor goes to Reports, and comes back to the
-  Monitor when you turn it on again; nothing you saved is touched.
+  [[Reports window|Combat-Reports#the-reports-window]], or this page when the reports are off too: a click never does nothing. `/atw demo` and
+  `/atw view` answer that the window is off. The Monitor window you had open closes and comes back when you turn it on
+  again; nothing you saved is touched.
 - ***Record fights* off** closes the fight being recorded and **keeps it**; the saved recordings stay and can be read.
   Turned on in the middle of a fight, it records from the next one.
 - ***Role signals*, *Pet signals*, *Signal: may flee* and *Time to pull* off** stop their rules and the readings they need;
   the three switches of the *Signals* card are dimmed with *Off in the Features page: Role signals.*, and the report loses the
   line of the threat drops.
-- ***Reports tab* off** takes away the tab, the *Last fight* button, the notice after a fight (its switch in *Recording* is
-  dimmed with *Off in the Features page: Reports tab.*), the *Last report* and *Last replay* entries of the menu, and
+- ***Reports window* off** takes away the window, the *Reports* button, the *Last fight* button, the notice after a fight (its switch in *Recording* is
+  dimmed with *Off in the Features page: Reports window.*), the *Last report* and *Last replay* entries of the menu, and
   everything that lives in the reports: the *Aggro lost* card, the timeline, the replay, Analytics and the export.
-  `/atw reports` and `/atw replay` answer that it is off. A window left on Reports goes to the Monitor, and comes back
-  when you turn it on again. **No recording is deleted or changed**, and fights are still recorded; the short summary of
+  `/atw reports` and `/atw replay` answer that it is off. An open Reports window closes and does not open again by
+  itself. **No recording is deleted or changed**, and fights are still recorded; the short summary of
   a fight recorded meanwhile (the main enemy and your worst state in the list) is made when the reports are back.
 - ***Aggro lost card*, *Timeline*, *Threat Replay*, *Analytics* and *Export* off** take out their part and leave the rest:
   the report you are reading stays open and is drawn again without it. An open replay or export box closes and a
@@ -550,7 +550,7 @@ change applies at once.
 | Keep at most | how many recordings are kept | 5 to 100 | 25 |
 | Size limit | the estimated space they may take, in steps of 0.5 MB | 0.5 to 8 MB | 2 MB |
 | Notice after a fight | a line in the window with *Open report*; never in chat, never a sound. On by default | on / off | on |
-| Delete all recordings | removes every closed recording; asks for a second click within 8 seconds | button | |
+| Delete all recordings | removes every closed recording, after [the question](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports#deleting) that says how many | button | |
 
 Past the number or the size limit the **oldest recordings are removed at once**. The card says how much space the
 recordings take (an estimate) and reminds you that they keep the names of your companions, on this computer only.

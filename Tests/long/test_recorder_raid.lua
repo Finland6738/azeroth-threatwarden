@@ -459,15 +459,15 @@ describe("the Reports tab opened and closed many times", function()
 		end
 		local function cycle(i)
 			Window:Open()
-			truthy(Window:SelectTab("reports"))
-			view = ns.Window:Frame().pages.reports.view
+			notNil(ns.ReportsWindow.Open())
+			view = ns.ReportsWindow.View()
 			truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 			view:Layout(700, 600)
 			open(ids[(i - 1) % #ids + 1])
 			if i % 3 == 0 then open(ids[i % #ids + 1]) end
 			view:Select(nil)
 			falsy(view.report:IsShown())
-			if i % 2 == 0 then Window:SelectTab("monitor") end
+			ns.ReportsWindow.Close()
 			Window:Close()
 			rest(1)
 		end
@@ -491,7 +491,7 @@ describe("the Reports tab opened and closed many times", function()
 		end
 		-- the chart of every report drawn, twice: the second time adds some 170 KB, once, as it did before the jobs
 		Window:Open()
-		truthy(Window:SelectTab("reports"))
+		notNil(ns.ReportsWindow.Open())
 		for _ = 1, 2 do
 			for _, id in ipairs(ids) do openWhole(id) end
 		end
@@ -501,7 +501,7 @@ describe("the Reports tab opened and closed many times", function()
 		-- the memory with the same report kept (one report, one timeline and one decoded recording stay in memory, SPEC-05 §3.4)
 		local function settled()
 			Window:Open()
-			truthy(Window:SelectTab("reports"))
+			notNil(ns.ReportsWindow.Open())
 			openWhole(ids[#ids])
 			view:Select(nil)
 			Window:Close()
@@ -522,7 +522,7 @@ describe("the Reports tab opened and closed many times", function()
 
 		-- in combat, with the tab open on a report, new recordings coming and the old ones going
 		Window:Open()
-		truthy(Window:SelectTab("reports"))
+		notNil(ns.ReportsWindow.Open())
 		truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 		view:Layout(700, 600)
 		local function oldest()

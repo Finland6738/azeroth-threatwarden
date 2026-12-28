@@ -374,7 +374,7 @@ describe("the list", function()
 
 	it("redraws only while visible", function()
 		standard()
-		Mock.ns.Window:SelectTab("reports")
+		Mock.ns.ReportsWindow.Open()
 		local writes = F().writes
 		Mock.ns.Bus.Emit("MOBS_UPDATED")
 		eq(F().writes, writes)

@@ -12,7 +12,7 @@ local function titles(text)
 end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
-	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window",
+	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window", "Reports window",
 	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Vigilwarden", "Range bands", "Proximity", "Direction", "Group range", "CC announcement", "Pool alert", "Recording", "Timeline and replay", "Analytics and export",
 	"Features (player)", "News", "Heatmap",
 	"Mob window", "Last errors" }
@@ -321,7 +321,6 @@ describe("the copy box (UI/DiagnosticsBox.lua)", function()
 		truthy(f.edit._highlighted)
 		matches(f.size:GetText(), "^%d+ lines, %d+ characters$")
 		eq(f.title:GetText(), "Diagnostic report")
-		contains(UISpecialFrames, "AzerothThreatwardenDiagnosticsBox")
 		eq(#Mock.output, 0, "nothing in the chat")
 	end)
 
@@ -336,6 +335,9 @@ describe("the copy box (UI/DiagnosticsBox.lua)", function()
 		matches(Box():GetText(), "^Azeroth Threatwarden diagnostics")
 		Mock.RunScript(f.edit, "OnEscapePressed")
 		falsy(Box():IsShown())
+		Box():Open()
+		Mock.PressEscape()
+		falsy(Box():IsShown(), "Escape without the keyboard in the text")
 	end)
 
 	it("speaks Italian on an Italian client, while the report stays English (ADR 0009)", function()
@@ -475,7 +477,7 @@ describe("the Clutter section (SPEC-03 §7.7, M9.2)", function()
 		truthy(at.Clutter ~= nil, "the section is there with the switch on")
 		eq(at.Clutter, at.Profiles + 1)
 		contains(text, "== Clutter ==\nswitch: on\nsettings: show auto, hideDelay 10 s, minimal on, focus auto, strip auto\n")
-		contains(text, "in combat: no, demo: no, tab: monitor, group: solo")
+		contains(text, "in combat: no, demo: no, group: solo")
 		contains(text, "parts: tabs shown, listhead shown, footer shown, focus hidden (solo), strip waiting (quiet)")
 		local pull = Fight.new{ mobs = { { key = "boss", tokens = { "target" } } } }
 		pull:at(0):start()

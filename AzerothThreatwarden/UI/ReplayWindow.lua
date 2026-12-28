@@ -1182,7 +1182,7 @@ local function build()
 	end)
 	f.grip:SetScript("OnMouseUp", function() stopSizing(f) end)
 
-	Widgets.CloseOnEscape(ReplayWindow.NAME)
+	Widgets.CloseOnEscape(f)
 	f:SetScript("OnKeyDown", onKeyDown)
 	f:SetScript("OnSizeChanged", function()
 		if ReplayWindow.mode then

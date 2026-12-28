@@ -164,7 +164,7 @@ local function monitorRect(sw, sh)
 	local w, h = Window.Size("compact")
 	local pos = get("char.ui.pos")
 	local monitor = Window.frame
-	if monitor and monitor.layout == "compact" then
+	if monitor then
 		w, h = monitor:GetWidth(), monitor:GetHeight()
 		pos = Window.Geometry.CurrentPos(monitor) or pos
 	end

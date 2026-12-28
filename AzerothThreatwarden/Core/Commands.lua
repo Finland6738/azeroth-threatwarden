@@ -37,7 +37,7 @@ local function mute()
 	if key then say(L[key]) end
 end
 
--- /atw replay [n] (SPEC-05 §5.5): the latest closed recording, or the n-th of the list of the Reports tab (1 = the
+-- /atw replay [n] (SPEC-05 §5.5): the latest closed recording, or the n-th of the list of the Reports window (1 = the
 -- newest, the one being recorded included).
 local function replay(rest)
 	local list = ns.Storage.List()
@@ -58,7 +58,7 @@ local function replay(rest)
 	ns.Bus.Emit("REPLAY_REQUESTED", chosen.id, nil)
 end
 
--- /atw focus (SPEC-07 §2.6): the window on the Monitor tab with the list of the Dungeon Focus open; again, closed.
+-- /atw focus (SPEC-07 §2.6): the Monitor window with the list of the Dungeon Focus open; again, closed.
 -- With the mob window on (§2.10) it opens that window, or brings it to the front.
 local function mobWindowOn() return ns.MobWindow ~= nil and ns.MobWindow.Separate() end
 
@@ -85,7 +85,6 @@ local function focus()
 		return
 	end
 	window:Open()
-	window:SelectTab("monitor")
 	view = ns.ThreatList and ns.ThreatList.view
 	if not view or not view.focus then return end
 	if not ns.FocusList.SetOpen(true) then say(L["CMD_FOCUS_NONE"]) end
@@ -192,9 +191,8 @@ Commands.LIST = {
 	{ name = "mute", help = "HELP_MUTE", feature = "alerts", version = "v0.3.0", run = mute },
 	{ name = "reports", help = "HELP_REPORTS", feature = "reports", version = "v0.4.0", toggle = "reports",
 		run = function()
-			ns.Window:Open()
 			if ns.Reports and ns.Reports.ShowPage then ns.Reports.ShowPage("recordings") end
-			ns.Window:SelectTab("reports")
+			if ns.ReportsWindow then ns.ReportsWindow.Open() end
 		end },
 	{ name = "replay", help = "HELP_REPLAY", feature = "replay", also = "timeline", version = "v0.5.0", toggle = "replay",
 		run = replay },

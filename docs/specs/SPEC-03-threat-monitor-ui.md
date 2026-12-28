@@ -119,7 +119,7 @@ registrati gli eventi della threat (ARC-05, M2.2 *Done when*):
 - il giocatore è in combattimento (`COMBAT_STARTED` … `COMBAT_ENDED`);
 - c'è un mob monitorato (§1.2);
 - almeno un **consumatore** lo vuole: `ThreatScanner.Want(name, on)`. In M2 l'unico è la finestra, quando è aperta
-  sulla scheda Monitor (`WINDOW_SHOWN`, `TAB_CHANGED`; prima del primo `TAB_CHANGED` vale `char.ui.lastTab`); gli
+  (`WINDOW_SHOWN`; fino a M18.10 contava anche la scheda, con `TAB_CHANGED`); gli
   avvisi (M3) e la registrazione (M4) si aggiungono senza cambiare lo Scanner.
 
 | Fonte | Cosa fa |
@@ -420,27 +420,29 @@ forme, la barra della threat e il distintivo di stato) è in [ui-style.md](ui-st
   sicuro, nessun frame di Blizzard ridisegnato. Mostrare, nascondere, spostare e ridimensionare funzionano anche in
   combattimento.
 - Barra del titolo e schede nello stile dell'ecosistema ([ADR 0015](../adr/0015-interface-follows-the-ecosystem-style.md)):
-  *Monitor*, *Reports* (da M4), *Settings*; Info e crediti in Settings.
+  *Monitor* e *Reports*; da **M18.11** *Reports* è un pulsante nella stessa riga, non una pagina (§4.11), e *Settings* ha
+  la sua finestra (§4.10); Info e crediti in Settings.
 - Modalità solo testo e solo icone per le righe del monitor (M2); contrasto sufficiente; stato mai affidato al solo
   colore (icona e parola, [ui-style §4](ui-style.md#4-il-tema-warden-e-i-token-di-stato)).
 - Pulsante nel Compartment degli addon e icona della minimappa (LibDBIcon, nascondibile).
 
-### 4.2 Due disposizioni, una finestra
+### 4.2 Le finestre del Monitor e dei report
 
-Un solo frame, `AzerothThreatwardenWindow` (il nome serve a chiuderlo con Esc, ARC-04), con due disposizioni che
-ricordano ciascuna la propria dimensione (`char.ui.size.compact` e `.wide`, [SPEC-02 §3.3](SPEC-02-data-model-storage.md#33-schema-1-personaggio-azeroththreatwardenchardb)).
-Fino a M11.1b anche Settings e Info erano nella disposizione ampia: da **M11.1c** hanno una finestra loro (§4.10).
+La finestra del Monitor è un solo frame, `AzerothThreatwardenWindow`, compatta, con la sua dimensione
+(`char.ui.size.compact`, [SPEC-02 §3.3](SPEC-02-data-model-storage.md#33-schema-1-personaggio-azeroththreatwardenchardb)).
+Fino a M11.1b anche Settings e Info erano nella finestra: da **M11.1c** hanno la loro (§4.10). Fino a M18.10 i report
+erano la disposizione ampia dello stesso frame: da **M18.11** hanno la loro finestra (§4.11), e la dimensione
+`char.ui.size.wide` resta nei dati salvati senza essere più letta.
 
-| | **Compatta** (scheda Monitor) | **Ampia** (Reports da M4) |
-|---|---|---|
-| Scopo | sovrapposta al gioco durante il combattimento | leggere e configurare fuori dal combattimento |
-| Dimensione predefinita | 300 × 220 pt (con l'altezza automatica, §4.7, l'altezza segue le righe) | 560 × 520 pt |
-| Minimo / massimo | 220 × 140 / 600 × 800 | 480 × 420 / 900 × 900 |
-| Barra del titolo | 28 pt: logo 18 pt, `THREATWARDEN` (Orbitron, 12 pt), stato del modulo, ingranaggio (M11.1c), blocco, chiusura | 52 pt (come il kit di M1.6): logo 24 pt, `AZEROTH THREATWARDEN` (Orbitron, font `Display`), stato del modulo come sottotitolo mono, ingranaggio, blocco, chiusura |
-| Schede | 24 pt, solo testo, indicatore da 2 pt | 36 pt, indicatore da 2 pt (come Accord) |
-| Contenuto | intestazione del mob, striscia del Coach da 18 pt (M3, [SPEC-04 §3](SPEC-04-alerts-coach.md#3-la-striscia-del-coach-e-leffetto-visivo-uicoachstriplua-uiwindowlua-m34)), righe da 20 pt, piede da 16 pt con la qualità dei dati (M2) | l'elenco delle registrazioni, il report e Analytics |
+| | **Monitor** |
+|---|---|
+| Scopo | sovrapposto al gioco durante il combattimento |
+| Dimensione predefinita | 300 × 220 pt (con l'altezza automatica, §4.7, l'altezza segue le righe) |
+| Minimo / massimo | 220 × 140 / 600 × 800 |
+| Barra del titolo | 28 pt: logo 18 pt, `THREATWARDEN` (Orbitron, 12 pt), stato del modulo, ingranaggio (M11.1c), blocco, chiusura |
+| Schede | 24 pt, solo testo, indicatore da 2 pt: la scheda *Monitor* e il pulsante *Reports* |
+| Contenuto | intestazione del mob, striscia del Coach da 18 pt (M3, [SPEC-04 §3](SPEC-04-alerts-coach.md#3-la-striscia-del-coach-e-leffetto-visivo-uicoachstriplua-uiwindowlua-m34)), righe da 20 pt, piede da 16 pt con la qualità dei dati (M2) |
 
-- Passando da una disposizione all'altra l'angolo in alto a sinistra resta fermo e la finestra resta nello schermo.
 - Se nella compatta nome e stato non ci stanno insieme (finestra stretta, parola lunga), sparisce il nome: resta il
   logo, e lo stato non perde la parola. Da **M11.1c**, con un pulsante in più, se la pastiglia coprirebbe il logo
   sparisce anche il logo; solo se neppure così ci sta (finestra al minimo, *Unsupported client* o simili, tutti i
@@ -477,17 +479,17 @@ bloccata.
 
 ### 4.4 Schede
 
-| Scheda | Disposizione | Contenuto | Da |
-|---|---|---|---|
-| **Monitor** | compatta | in M1 solo il testo *Threat monitoring arrives in v0.2.0* sotto il logo attenuato; da M2 il monitor (§1) | M1.7, M2 |
-| **Reports** | ampia | sessioni registrate e report; non compare finché l'interruttore `reports` è spento | M4 |
+| Voce | Che cos'è | Da |
+|---|---|---|
+| **Monitor** | la pagina della finestra: in M1 solo il testo *Threat monitoring arrives in v0.2.0* sotto il logo attenuato; da M2 il monitor (§1) | M1.7, M2 |
+| **Reports** | un **pulsante** che apre e chiude la finestra dei report (§4.11), con il tooltip *Open reports* o *Close reports*; non compare con l'interruttore `reports` spento. Non diventa mai la pagina attiva | M4, pulsante da M18.11 |
 
 La scheda **Settings** (M1.8) non c'è più da **M11.1c**: le sue pagine *Settings* e *Info* sono la finestra di §4.10.
 
-Il **replay** (M5) non è una scheda: ha una finestra sua, `AzerothThreatwardenReplay`, che si apre dalla scheda
-Reports e lascia la finestra principale com'è ([SPEC-05 §5.5](SPEC-05-recording-report-replay.md#55-la-finestra-del-replay-uireplaywindowlua-m55)).
-La scheda e la pagina di Settings aperte per ultime si ricordano per personaggio (`char.ui.lastTab`, `lastPage`); un
-`lastTab` salvato a `settings` vale come `monitor` (`Config:LastTab`) e non viene riscritto.
+Il **replay** (M5) non è una scheda: ha una finestra sua, `AzerothThreatwardenReplay`, che si apre dalla finestra dei
+report e lascia le altre come sono ([SPEC-05 §5.5](SPEC-05-recording-report-replay.md#55-la-finestra-del-replay-uireplaywindowlua-m55)).
+La pagina di Settings aperta per ultima si ricorda per personaggio (`char.ui.lastPage`). Un `char.ui.lastTab` salvato a
+`settings` o `reports` resta nei dati, non si riscrive e non si legge più: il Monitor ha una sola pagina.
 
 ### 4.5 Comportamento
 
@@ -495,17 +497,17 @@ La scheda e la pagina di Settings aperte per ultime si ricordano per personaggio
 |---|---|
 | Apertura al login | secondo `char.ui.shown` (vero la prima volta); da M2.6 con `settings.monitor.show` ([Q13](SPEC-09-risks-open-questions.md), §5.1); da M9 anche *In combat only* (§7.2) |
 | Spostamento | trascinando la barra del titolo; la finestra resta nello schermo (`SetClampedToScreen`) e torna dentro a `DISPLAY_SIZE_CHANGED` e `UI_SCALE_CHANGED` |
-| Ridimensionamento | dalla maniglia nell'angolo, entro i limiti della disposizione; la scheda aperta (Monitor, Reports) si ridispone mentre la misura cambia; la dimensione si salva al rilascio |
+| Ridimensionamento | dalla maniglia nell'angolo, entro i limiti della finestra; il contenuto si ridispone mentre la misura cambia; la dimensione si salva al rilascio |
 | Prima disposizione | la finestra si dispone una sola volta, quando è al suo posto (scala, misura, posizione): il client può chiamare `OnSizeChanged` dentro un `GetWidth` mentre la finestra viene piazzata, e allora non dispone nulla. Finché non riceve il primo stato la pillola dello stato ha la larghezza della sua icona: a `SetWidth` arriva sempre un numero |
-| Posizione | per personaggio (`char.ui.pos`), salvata al rilascio e quando il cambio di disposizione ancora l'angolo in alto a sinistra; `nil` = al centro. Il client non la salva per conto suo (`SetDontSavePosition`) |
+| Posizione | per personaggio (`char.ui.pos`), salvata al rilascio; `nil` = al centro. Il client non la salva per conto suo (`SetDontSavePosition`) |
 | Schermo più piccolo | la finestra torna dentro senza riscrivere la posizione salvata, che torna valida con lo schermo di prima |
 | Scala | `char.ui.scale` 50–200 % dalla card Finestra; si somma alla scala dell'interfaccia del gioco; al cambio gli scostamenti salvati sono convertiti, così la finestra resta dov'è, anche se la finestra (monitor, mob, replay, impostazioni) non è ancora stata costruita |
 | Blocco | `char.ui.locked`, dal lucchetto, da `/atw lock` e `/atw unlock`, dalla card Finestra |
-| Esc | chiude la finestra (frame in `UISpecialFrames` attraverso Compat), anche in combattimento |
+| Esc | una pressione chiude **una** finestra dell'addon, l'ultima aperta per prima (§4.11, [ADR 0040](../adr/0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)), anche in combattimento |
 | Livello | strato `MEDIUM`, sopra le finestre normali quando si clicca (`SetToplevel`) |
 | Altezza della compatta | automatica di predefinito (§4.7, M8.4b), anche in combattimento: è un frame normale dell'addon |
-| `/reload` | posizione, dimensioni, scala, blocco, scheda e apertura tornano come erano (DAT-23) |
-| Dati in sola lettura | la finestra si apre, si chiude, si sposta e cambia scheda, senza scrivere nulla; `lock`, `unlock` e `reset` dicono che nulla è cambiato |
+| `/reload` | posizione, dimensioni, scala, blocco e apertura tornano come erano (DAT-23); la finestra dei report non si riapre da sola |
+| Dati in sola lettura | la finestra si apre, si chiude e si sposta, senza scrivere nulla; `lock`, `unlock` e `reset` dicono che nulla è cambiato |
 
 ### 4.6 Minimappa e Addon Compartment
 
@@ -526,7 +528,7 @@ La scheda e la pagina di Settings aperte per ultime si ricordano per personaggio
   `EasyMenu`, `MenuUtil` o un altro menu del gioco, che porterebbero taint): *Monitor*, *Last report*, *Last replay*,
   *Settings*. Dalla minimappa si apre sotto il pulsante (il tooltip del pulsante si chiude), dal Compartment dove è il
   puntatore (`Compat.CursorPosition`; senza, al centro dello schermo). Un clic su una voce la apre e chiude il menu; un
-  clic altrove o Esc lo chiude. *Last report* apre la scheda Reports sull'ultima registrazione **finita** (quella più
+  clic altrove o Esc lo chiude. *Last report* apre la finestra dei report sull'ultima registrazione **finita** (quella più
   recente non aperta), *Last replay* la finestra del replay della stessa. Senza dati la voce è attenuata, un clic non fa
   nulla e il tooltip della voce dice perché: *This arrives in v0.4.0.* (o *v0.5.0*) con l'interruttore spento, *The
   fight being recorded is not finished yet.*, oppure *No finished fight recorded yet.* con, se c'è, il motivo per cui
@@ -541,7 +543,7 @@ Richiesta del proprietario (2026-11-28): la finestra del Monitor è piccola e de
 | Cosa | Regola |
 |---|---|
 | Impostazione | *Auto height* (`char.ui.autoHeight`, acceso) e *Rows at most* (`char.ui.maxRows`, 10, da 3 a 25), nella card Finestra, per personaggio come la dimensione della finestra ([Q33](SPEC-09-risks-open-questions.md)); i predefiniti in `Config.WINDOW_DEFAULTS`, l'intervallo in `Config.ROWS` |
-| Che cosa vale | solo la disposizione compatta (scheda Monitor); Reports e la finestra Settings (§4.10) tengono la loro dimensione |
+| Che cosa vale | solo la finestra del Monitor; la finestra dei report (§4.11) e quella delle Settings (§4.10) tengono la loro dimensione |
 | Altezza | barra del titolo e schede, margini, intestazione del mob (con il suo avviso), barra del pull e striscia del Coach se presenti, intestazione dell'elenco, le righe, il piede; le righe sono quelle dell'elenco (con il Dungeon Focus aperto i suoi mob, al posto anche dell'intestazione dell'elenco), **mai meno di 3** (c'è posto per i messaggi) né più di *Rows at most*; oltre il massimo l'ultima riga è *+N more* e la propria resta visibile (§3) |
 | Quando cambia | **cresce subito**; in combattimento (e in demo) **si abbassa dopo 2 s** (`Window.SHRINK_DELAY`, [Q34](SPEC-09-risks-open-questions.md)) al valore più alto chiesto nell'attesa, così un'unità che esce e rientra non fa saltare la finestra; fuori dal combattimento, a `COMBAT_ENDED`, quando il giocatore cambia un'impostazione e quando la finestra si mostra o torna sul Monitor, subito |
 | Posto | il bordo **in alto** resta dov'è il giocatore l'ha messo e la finestra cresce verso il basso; resta nello schermo (se il bordo in basso la spinge su, torna al suo posto appena si abbassa). La posizione salvata non cambia; quando il giocatore la trascina con l'altezza automatica, un ancoraggio non in alto si salva come `TOPLEFT` |
@@ -553,15 +555,15 @@ Richiesta del proprietario (2026-11-28): la finestra del Monitor è piccola e de
 ### 4.8 Aprire report e replay con i clic (M8.4b)
 
 - **Last fight** (*Ultimo scontro*), in fondo al piede del Monitor, a 12 pt dal bordo perché lasci libera la maniglia:
-  apre la scheda Reports sull'ultima registrazione finita. Dove il testo del piede e le parole del pulsante non stanno
+  apre la finestra dei report sull'ultima registrazione finita. Dove il testo del piede e le parole del pulsante non stanno
   insieme, il pulsante diventa l'icona `clock` (le parole tornano con 12 pt di margine, per non alternare); *Words
   only* tiene le parole, *Icons only* l'icona (SPEC-07 §5.3). Un testo del piede tagliato si legge nel suo tooltip.
   Senza una registrazione finita, o con `reports` spento, è attenuato, non fa nulla e il tooltip dice perché (gli stessi
   motivi del menu, §4.6). Lo stato si rilegge agli eventi delle registrazioni (`SESSIONS_CHANGED`, `SESSION_STARTED`,
   `SESSION_ENDED`, `CONFIG_LOADED`) e quando la vista si mostra, mai a ogni disegno (`Storage.Latest`).
 - Le altre strade senza comandi: il menu della minimappa e del Compartment (§4.6); l'avviso di fine scontro, acceso di
-  predefinito da M8.4b ([SPEC-05 §3.5](SPEC-05-recording-report-replay.md#35-avviso-di-fine-scontro)); la scheda
-  Reports, con *Replay*, la card Timeline e il selettore *Recordings · Analytics*.
+  predefinito da M8.4b ([SPEC-05 §3.5](SPEC-05-recording-report-replay.md#35-avviso-di-fine-scontro)); la finestra dei
+  report, con *Replay*, la card Timeline e il selettore *Recordings · Analytics*.
 - Nessun interruttore nuovo in `Core/Features.lua`: sono rifiniture di parti già accese e provate offline; seguono gli
   interruttori `monitor`, `reports`, `timeline` e `replay`.
 
@@ -583,15 +585,15 @@ scelte sono le risposte proposte di [Q51](SPEC-09-risks-open-questions.md). `UI/
 | Cosa | Regola |
 |---|---|
 | Frame | `AzerothThreatwardenSettings`, frame normale dell'addon nello strato `HIGH` (sopra il Monitor e la finestra dei mob; menu, dialoghi e tooltip più in alto), barra del titolo ampia con sottotitolo *Settings*, blocco e chiusura; il contenuto è `Settings.Build` (selettore *Settings · Info*, card) |
-| Come si apre | l'ingranaggio della finestra del Monitor (nelle due disposizioni, anche nella vista minima) e della finestra dei mob (apre e chiude), `/atw settings`, `/atw about`, `/atw view` senza nulla di nascosto, la voce *Settings* del menu della minimappa e del Compartment |
-| Monitor | resta com'è: stessa scheda, posto e dimensione, aggiornata mentre si cambiano le impostazioni; con la finestra Settings aperta il Monitor **non si chiude da solo** (§5.1), e aprirla annulla una chiusura in attesa |
+| Come si apre | l'ingranaggio della finestra del Monitor (anche nella vista minima), della finestra dei report e della finestra dei mob (apre e chiude), `/atw settings`, `/atw about`, `/atw view` senza nulla di nascosto, la voce *Settings* del menu della minimappa e del Compartment |
+| Monitor | resta com'è: stesso posto e dimensione, aggiornata mentre si cambiano le impostazioni; con la finestra Settings aperta il Monitor **non si chiude da solo** (§5.1), e aprirla annulla una chiusura in attesa |
 | Dimensione predefinita | il **55 %** della larghezza e il **70 %** dell'altezza di `UIParent` alla scala in uso (`Config.SETTINGS_SHARE`), fra **480 × 420** e **1092 × 1000** (`Config.SIZES.settings`: il minimo della disposizione ampia, il massimo per due colonne da 520), mai più alta dello schermo |
 | Posto predefinito | al centro |
 | A mano | spostata dalla barra del titolo e ridimensionata dalla maniglia (entro i limiti); posto e dimensione dati a mano si ricordano per personaggio (`char.ui.settings.pos`, `.size`, [SPEC-02 §3.15](SPEC-02-data-model-storage.md#315-le-chiavi-della-finestra-settings-m111c)) e vincono; un clic sulla maniglia senza muoverla non fissa la dimensione |
 | Reset | `/atw reset` e *Reset window* riportano la proporzione e il centro (senza aprirla se è chiusa) |
 | Schermo | senza una dimensione salvata segue lo schermo (`DISPLAY_SIZE_CHANGED`, `UI_SCALE_CHANGED`); una salvata più grande dello schermo si mostra ridotta senza riscriverla; resta nello schermo |
 | Blocco e scala | quelli della finestra del Monitor (`char.ui.locked`, `scale`) |
-| Esc | la chiude (`UISpecialFrames`); il client chiude insieme anche le altre finestre dell'addon **[da provare in gioco]** |
+| Esc | la chiude per prima, prima delle altre finestre dell'addon (§4.11) **[da provare in gioco]** |
 | `/reload` e login | non si apre da sola |
 | Combattimento | si apre, si chiude, si sposta e si ridimensiona: nulla di protetto |
 | Sola lettura | si apre e si muove senza scrivere |
@@ -603,6 +605,32 @@ punto che rende le due colonne più pari; ogni card tiene la sua colonna finché
 mostrate. L'avviso dei dati in sola lettura occupa tutta la larghezza. In una colonna stretta un controllo che non sta
 accanto alla sua etichetta va **sotto** (gli interruttori restano a destra e l'etichetta va a capo), i segmentati e i
 distintivi vanno su più righe. La stessa regola vale nel pannello del gioco e nella pagina Info.
+
+### 4.11 La finestra Reports (M18.11)
+
+Richiesta del proprietario (2026-12-28): *Reports* non deve trasformare il Monitor, ma aprire una finestra sua. Disegno
+approvato dal proprietario. `UI/ReportsWindow.lua` è solo il guscio; il contenuto è la vista di `UI/Reports.lua`.
+
+| Cosa | Regola |
+|---|---|
+| Frame | `AzerothThreatwardenReports`, strato `MEDIUM`, in primo piano quando si apre; barra del titolo ampia con sottotitolo *Reports*, ingranaggio, blocco, chiusura. Settings, i dialoghi e il riquadro di esportazione restano sopra |
+| Come si apre | ogni strada verso i report: la parola *Reports* nel Monitor (che la apre **e** la chiude), *Last fight*, l'avviso di fine scontro, il menu della minimappa e del Compartment, `/atw reports`, una riga di Analytics; con il Monitor spento, anche `/atw`, la minimappa e il Compartment |
+| Mai da sola | non si apre al login, dopo un `/reload`, né per una regola; `/atw reset` la rimette a posto senza aprirla |
+| Monitor | aprirla, chiuderla o spostarla non cambia il Monitor (posto, dimensione, visibilità, chiusura automatica) |
+| Primo posto | accanto al Monitor, sul lato con più posto, con i bordi in alto allineati e 12 pt in mezzo; stretta fino al posto libero se è almeno 480 pt, altrimenti al centro |
+| Posto e dimensione | per personaggio (`char.ui.reportsPos` e `char.ui.reportsSize`; chiavi facoltative, nessuno schema nuovo); predefinita 960 × 640, da 480 × 420 a 1600 × 1200, mai più grande dello schermo (quel che si taglia non si salva) |
+| Blocco e scala | quelli del Monitor (`char.ui.locked`, `scale`) |
+| Combattimento | resta aperta; nulla di protetto |
+| Report spenti | si chiude, e non si riapre da sola quando tornano |
+| Sola lettura | si apre e si muove senza scrivere |
+| Diagnostica | sezione *Reports window* di `/atw debug` |
+
+**Esc (ARC-04).** Il gioco nasconde insieme **tutti** i frame visibili nominati in `UISpecialFrames` (azeroth-kit, fatti
+del client I8). L'addon vi scrive quindi **un solo** nome, un frame di riserva (`UI/Widgets/Escape.lua`): quando il
+gioco lo nasconde, si chiude la finestra in cima e il frame si rimostra nel fotogramma dopo se ne restano. L'ordine:
+menu, poi dialoghi e riquadri, poi Settings, poi le finestre, l'ultima aperta per prima; una finestra aperta da una
+regola va sotto quelle del giocatore. Che il client si comporti così dopo la rimostra del frame **non si può provare
+offline** **[da provare in gioco]**. Il kit prenderà il posto di questo modulo ([ADR 0040](../adr/0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)).
 
 ## 5. Comandi e configurazione
 
@@ -624,7 +652,7 @@ inglese.
 | `help` | elenca i comandi disponibili, con una riga ciascuno | M1 |
 | `demo` | combattimento inventato per provare il monitor | M2 |
 | `mute` | silenzia gli avvisi fino alla fine del combattimento (fuori dal combattimento, del prossimo); di nuovo li riaccende ([SPEC-04 §1.5](SPEC-04-alerts-coach.md#15-opzioni-esclusioni-e-silenzio)) | M3 |
-| `reports` | apre la scheda Reports ([SPEC-05 §3.6](SPEC-05-recording-report-replay.md#36-la-scheda-reports-e-la-card-recording-m45)); con l'interruttore spento risponde *This arrives in v0.4.0.* | M4.5 |
+| `reports` | apre la finestra dei report ([SPEC-05 §3.6](SPEC-05-recording-report-replay.md#36-la-scheda-reports-e-la-card-recording-m45)); con l'interruttore spento risponde *This arrives in v0.4.0.* | M4.5 |
 | `view` | mostra fino alla fine del combattimento ciò che lo zero-clutter ha nascosto, come il pulsante `eye`; senza nulla di nascosto apre la card *Combat view* (§7.7); con l'interruttore spento risponde *This arrives in v1.1.0.* | M9.4 |
 | `pw` | `/atw pw`, `/atw pw on`, `/atw pw off`: accende o spegne *Plateswarden* e dice com'è ora ([SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando)); con l'interruttore `plates` spento risponde *This arrives in a later version.* (dalla `v0.14.0`, SPEC-09 Q79) | M14.7 |
 
@@ -683,7 +711,7 @@ Precisato in M2.6:
   combattimento arriva come `COMBAT_STARTED`). *Entrare in un gruppo* è il passaggio da fuori a dentro
   (`GROUP_ROSTER_UPDATE`, evento Bus `GROUP_CHANGED`).
 - La chiusura dopo 10 s si annulla se nel frattempo inizia un combattimento, il giocatore entra in un gruppo, riapre la
-  finestra a mano, passa a un'altra scheda o cambia l'opzione, e non chiude mai una demo in corso. Chiudere con Esc o la
+  finestra a mano o cambia l'opzione, e non chiude mai una demo in corso. Chiudere con Esc o la
   croce durante un combattimento vale come chiusura del giocatore. *M11.1c*: la annulla anche l'apertura della finestra
   Settings, e finché è aperta il Monitor non si chiude da solo (§4.10).
 - Un'apertura automatica mostra la scheda Monitor (se la finestra era chiusa).
@@ -810,7 +838,7 @@ scegliere:
   scontro. Una finestra aperta dal giocatore (comando, minimappa, Compartment, menu) resta aperta finché non la chiude
   lui, anche dopo uno scontro. `auto` resta com'è nella `v1.0.0`.
 - La chiusura si annulla come in §5.1: un nuovo combattimento durante l'attesa (in un campo di battaglia il
-  combattimento va e viene: la finestra resta aperta), il giocatore che riapre la finestra o passa a un'altra scheda,
+  combattimento va e viene: la finestra resta aperta), il giocatore che riapre la finestra,
   l'opzione cambiata. Durante una demo la regola non apre né chiude nulla.
 - Chiusa dal giocatore (Esc, croce) durante uno scontro, non si riapre da sola fino allo scontro successivo (§5.1).
 - Un'apertura automatica mostra la scheda Monitor, già nella vista minima (§7.3); non scrive `char.ui.shown`, la scheda
@@ -827,7 +855,7 @@ fine della demo).
 | Parte, dall'alto | Fuori dal combattimento | Vista minima | Perché |
 |---|---|---|---|
 | Barra del titolo (28 pt): logo, nome, pastiglia, `eye` (§7.5), blocco, chiusura | c'è | **c'è**: si trascina, si blocca, si chiude; senza posto sparisce prima il nome (§4.2) | spostare e chiudere servono sempre |
-| Schede (24 pt) | ci sono | **fuori** | in combattimento non si cambia scheda; tornano con `eye`; Settings o Reports aperti da un comando o dal menu sono la disposizione ampia di sempre, con le schede |
+| Schede (24 pt) | ci sono | **fuori** | in combattimento non si usano; tornano con `eye`; Settings e Reports si aprono da un comando o dal menu, in finestre loro |
 | Intestazione del mob (34 pt, più l'avviso da 12 pt) | c'è | **c'è** | ZC-01 |
 | Barra del pull (20 pt) | — (solo in combattimento, SPEC-07 §2.3) | §7.4 | |
 | Striscia del Coach (18 pt) | §7.4 | §7.4 | |
@@ -841,7 +869,7 @@ fine della demo).
   tooltip della pastiglia ha sempre anche la riga della qualità del piede.
 - La vista minima toglie fino a **54 pt** (schede 24, intestazione dell'elenco 14, piede 16; l'intestazione dell'elenco
   manca già in una finestra bassa, SPEC-04 §3.1).
-- Tornando sulla scheda Monitor durante uno scontro (dopo Settings o Reports) la vista minima riprende; le parti tornate
+- Aprire la finestra delle Settings o dei report durante uno scontro non cambia la vista minima; le parti tornate
   con `eye` restano tornate fino a `COMBAT_ENDED`.
 - Con `view.minimal` spento la finestra in combattimento è quella della `v1.0.0`; le regole di §7.4 valgono lo stesso.
 
@@ -1008,14 +1036,14 @@ Tutte per **account**, schema 9 ([SPEC-02 §3.13](SPEC-02-data-model-storage.md#
 - *Realizzato in M9.3* (2026-11-30), `UI/Window.lua`, `UI/ThreatList.lua`, `UI/FocusList.lua`, `UI/CoachStrip.lua`:
   - Ascolta `CLUTTER_CHANGED` solo `UI/Window.lua`, che ridisegna la vista; le altre tre chiedono a `Clutter` quando si
     dispongono.
-  - `combat`: la finestra aperta dalla regola resta *sua* finché si chiude, il giocatore la apre (`Open`), cambia scheda,
+  - `combat`: la finestra aperta dalla regola resta *sua* finché si chiude, il giocatore la apre (`Open`),
     parte una demo o cambia l'opzione; un combattimento che va e viene non lo cambia. Un nuovo `hideDelay` annulla
     soltanto la chiusura in attesa; con 0 si chiude dentro `COMBAT_ENDED`. Entrare in un gruppo non annulla la chiusura
     di `combat`.
   - Una parte che esce abbassa subito la finestra con l'altezza automatica; una che torna non cancella l'attesa di
     `SHRINK_DELAY` delle righe.
   - Il piede torna soltanto se le letture in `warn` sono fatte adesso (scanner attivo, o la lista del Dungeon Focus
-    aperta): letture vecchie perché la finestra era chiusa o su un'altra scheda non lo riportano.
+    aperta): letture vecchie perché la finestra era chiusa non lo riportano.
   - La striscia ha posto quando è mostrata da Clutter **o** ha qualcosa da dire (nota, avviso, avviso di fine scontro,
     consiglio): fuori dal combattimento il posto c'è solo finché il messaggio c'è; in combattimento la vista chiama
     `Clutter.Return("strip", "message")` prima di disporsi.
@@ -1135,7 +1163,7 @@ dicono. Dodici chiavi nuove, undici facoltative (tredici nuove con `news`, acces
 | 12 | `announce` | Avvisa il gruppo quando subisco un CC (`SET_ANNOUNCE_ENABLED`) | `settings.announce.enabled` | account | `ccannounce` | — | — | spenta (*facoltativa*) |
 | | | **Registrazione e analisi** | | | | | | |
 | 13 | `recording` | Registra gli scontri (`SET_RECORDING_ENABLED`) | `settings.recording.enabled` | account | `recording` | — | — | accesa |
-| 14 | `reports` | Scheda Report (`FEATURE_REPORTS`) | `settings.features.reports` (**nuova**) | account | `reports` | — | — | accesa |
+| 14 | `reports` | Finestra Report (`FEATURE_REPORTS`) | `settings.features.reports` (**nuova**) | account | `reports` | — | — | accesa |
 | 15 | `aggroLost` | Card Aggro perso (`FEATURE_AGGROLOST`) | `settings.features.aggroLost` (**nuova**) | account | `aggrolost` | — | `reports` | accesa |
 | 16 | `timeline` | Cronologia (`FEATURE_TIMELINE`) | `settings.features.timeline` (**nuova**) | account | `timeline` | — | `reports` | accesa |
 | 17 | `replay` | Replay della threat (`FEATURE_REPLAY`) | `settings.features.replay` (**nuova**) | account | `replay` | — | `reports`, `timeline` | accesa |
@@ -1211,7 +1239,7 @@ l'interruttore dello sviluppatore.
 
 | `id` | Spenta, si ferma | Oggi |
 |---|---|---|
-| `monitor` | la scheda Monitor non c'è; la finestra non si apre da sola; i consumatori `window` di `ThreatScanner` e `MobTracker` non chiedono letture. **Non** è `Features.monitor` spento: gli altri consumatori (Coach, registrazione, targhe, avvisi) leggono ancora | manca la chiave |
+| `monitor` | la finestra del Monitor non c'è; la finestra non si apre da sola; i consumatori `window` di `ThreatScanner` e `MobTracker` non chiedono letture. **Non** è `Features.monitor` spento: gli altri consumatori (Coach, registrazione, targhe, avvisi) leggono ancora | manca la chiave |
 | `minimal` | nessuna parte si toglie in combattimento per la vista minima; *Smart* delle altre due parti resta una scelta della card *Combat view* | già così |
 | `heatRows` | nessuna tinta calcolata né disegnata | già così |
 | `heatRaid` | il tick `raidoverlay`, gli eventi `GROUP_ROSTER_UPDATE` e `COMPACT_UNIT_FRAME_PROFILES_LOADED`, i segni nascosti | già così |
@@ -1282,7 +1310,7 @@ tick):
 threat**, non della finestra: spegnerla ferma anche registrazione, mob e fasce del gruppo (provato). La chiave
 `features.monitor` agisce solo su `UI/Window.lua`, `UI/ThreatList.lua` e sui due consumatori `window`:
 
-- `/atw`, la minimappa e il Compartment aprono la finestra sulla scheda *Reports*; se anche i report sono spenti, aprono le
+- `/atw`, la minimappa e il Compartment aprono la finestra dei report (§4.11); se anche i report sono spenti, aprono le
   Impostazioni sulla pagina *Funzioni*. Mai un clic che non fa nulla.
 - Nessuna regola (*In group or combat*, *Always*, *In combat only*) apre la finestra; l'impostazione resta salvata.
 - Il messaggio degli avvisi, la striscia del Coach e il segno sui riquadri del raid vivono lì o dalle sue letture: la riga
@@ -1302,8 +1330,7 @@ M23.4b qui sotto, i due moduli M23.5). Nulla è provato nel gioco.
   un'impostazione che lo riguarda (`FeatureToggles.Paths(ids)`: il percorso della funzione e quelli di ciò che le serve),
   **tiene la risposta** e non la chiede mai in un tick. Confrontare la risposta tenuta con quella nuova è idempotente, quindi
   in un lotto (`Config.more`) basta il primo evento che riguarda il modulo: tutti i valori sono già scritti, e gli eventi
-  dopo non fanno nulla. Il lavoro che costa (disegnare) lo fa **una volta**: la finestra non ridisegna la scheda *Reports*
-  quando il Monitor torna (`monitorChanged` disegna solo la pagina in vista), il tempo al pull avvisa il tracker (`MOBS_UPDATED`)
+  dopo non fanno nulla. Il lavoro che costa (disegnare) lo fa **una volta**: il Monitor, quando torna, non ridisegna i report (`monitorChanged` disegna solo la pagina in vista), il tempo al pull avvisa il tracker (`MOBS_UPDATED`)
   solo se sta contando. `FeatureToggles.Follow(ids)` è l'oggetto che tiene la risposta di `AnyOn` (le letture condivise).
 - **`featuretoggles` spento: com'è oggi.** `FeatureToggles.Active()` dice se la pagina c'è. Spenta, una funzione con una chiave
   nuova **e ciò che le serve** non contano: `signals` non ha bisogno del Coach (i cali si calcolano e il report li ha anche con il
@@ -1329,14 +1356,12 @@ M23.4b qui sotto, i due moduli M23.5). Nulla è provato nel gioco.
 - **Tempo al pull** (`timeToPull`): `MobRisk.TimeToPullOn()` chiede anche la scelta del giocatore (e gli altri mob, con la
   pagina); spento, gli anelli per unità e quelli del mob monitorato si lasciano, i numeri già fatti si cancellano dalle voci, la
   colonna *Pull in* non c'è e T8 non vale; riacceso, gli anelli si rifanno.
-- **La finestra del Monitor** (`monitor`) è **la finestra**, non la lettura. Tenuta in `Window.MonitorWanted()`: la scheda
-  *Monitor* non c'è nei due selettori; nessuna regola (*In group or combat*, *Always*, *In combat only*) la apre
-  (`ShowMode` torna `manual`); la vista del Monitor non si costruisce nemmeno. `/atw`, `/atw show`, il pulsante della
-  minimappa e il Compartment aprono la finestra sulla scheda ***Reports***, o le Impostazioni sulla pagina *Funzioni* se
-  anche i report sono spenti. La finestra che era sulla scheda *Monitor* passa a *Reports* (o si chiude, se non c'è altro:
-  `char.ui.shown` non si scrive) **senza scrivere la scheda ricordata**, e quando il Monitor torna riprende la scheda che
-  aveva lasciato; con il Monitor che torna in uno scontro vale subito la regola dello scontro. Al login la finestra lasciata
-  aperta torna sulla scheda *Reports*, mai le Impostazioni. Il menu del pulsante non ha la voce *Monitor*. `/atw demo`, `/atw view`
+- **La finestra del Monitor** (`monitor`) è **la finestra**, non la lettura. Tenuta in `Window.MonitorWanted()`: nessuna
+  regola (*In group or combat*, *Always*, *In combat only*) la apre (`ShowMode` torna `manual`); la vista del Monitor non
+  si costruisce nemmeno. `/atw`, `/atw show`, il pulsante della minimappa e il Compartment aprono la finestra dei report
+  (§4.11), o le Impostazioni sulla pagina *Funzioni* se anche i report sono spenti. La finestra del Monitor aperta si
+  nasconde (`char.ui.shown` non si scrive) e torna quando torna il Monitor; con il Monitor che torna in uno scontro vale
+  subito la regola dello scontro. Al login non si apre nulla al suo posto. Il menu del pulsante non ha la voce *Monitor*. `/atw demo`, `/atw view`
   e `/atw focus` (se la finestra dei mob non c'è) rispondono `CMD_FEATURE_OFF`; il pulsante della demo nelle Impostazioni lo
   dice; una demo in corso si ferma. La registrazione, il Coach sulle targhe, il suono degli avvisi e la finestra dei mob **non**
   dipendono dalla finestra: i consumatori `window` di `ThreatScanner` e `MobTracker` si tolgono, gli altri restano.
@@ -1368,12 +1393,11 @@ Nulla è provato nel gioco.
 - **Ciò che era in costruzione si annulla**: un report, un modello della timeline o delle metriche a fette risponde `off` al
   passo seguente; il confronto e l'esportazione in corso si annullano. Il report e le metriche in memoria e l'ultimo
   confronto si buttano (con *Aggro lost* cambiata hanno una misura in più o in meno).
-- **La scheda Reports** resta com'era, con lo stesso scontro aperto: si ricostruisce con le parti che ci sono **nel
+- **La finestra dei report** resta com'era, con lo stesso scontro aperto: si ricostruisce con le parti che ci sono **nel
   fotogramma dopo** il cambio, mai dentro l'ascoltatore di `CONFIG_CHANGED`, e solo se è in vista. I pulsanti che dipendono
   da un interruttore dello sviluppatore si creano con quello e si mostrano con la scelta del giocatore.
-- **La scheda Reports spenta**: se la finestra era su *Reports* passa al Monitor, senza scrivere la scheda ricordata, e torna
-  quando torna la scheda. Con anche il Monitor spento la finestra si nasconde (`char.ui.shown` non si scrive) e ricompare
-  con la prima delle due che si riaccende; `/atw`, la minimappa e il Compartment intanto aprono la pagina *Funzioni*.
+- **I report spenti**: la finestra dei report si chiude e non si riapre da sola quando tornano; il pulsante *Reports* del
+  Monitor non c'è. Con anche il Monitor spento, `/atw`, la minimappa e il Compartment aprono la pagina *Funzioni*.
 - **Comandi e menu**: `/atw reports` e `/atw replay` rispondono `CMD_FEATURE_OFF` con il nome della funzione spenta, o di
   quella che le serve (*Timeline* per il replay, per esempio). Le voci *ultimo report* e *ultimo replay* **escono dal menu**,
   come la voce *Monitor* (M23.4); un menu già aperto, o un collegamento rimasto, risponde lo stesso messaggio. *Corregge*
@@ -1547,7 +1571,7 @@ pagina in due colonne, in tre pezzi) e `settings-features-off` (gli interruttori
 | `FEATURE_SIGNALS` | *Role signals* | *Segnali di ruolo* |
 | `FEATURE_COACHPET` | *Pet signals* | *Segnali del famiglio* |
 | `FEATURE_COACHFLEE` | *Signal: may flee* | *Segnale: potrebbe fuggire* |
-| `FEATURE_REPORTS` | *Reports tab* | *Scheda Report* |
+| `FEATURE_REPORTS` | *Reports window* | *Finestra Report* |
 | `FEATURE_AGGROLOST` | *Aggro lost cards* | *Card Aggro perso* |
 | `FEATURE_TIMELINE` | *Timeline* | *Cronologia* |
 | `FEATURE_REPLAY` | *Threat Replay* | *Replay della threat* |

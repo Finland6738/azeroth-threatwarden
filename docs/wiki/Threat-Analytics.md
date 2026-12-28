@@ -25,8 +25,8 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
 
 ## Where it is
 
-In the **Reports** tab a *Recordings · Analytics* selector sits at the top. *Recordings* is the list and the reports;
-*Analytics* is the page below. The tab remembers your choice until the next `/reload`; `/atw reports` opens
+In the **Reports** window a *Recordings · Analytics* selector sits at the top. *Recordings* is the list and the reports;
+*Analytics* is the page below. The window remembers your choice until the next `/reload`; `/atw reports` opens
 *Recordings*.
 
 Analytics and the export have a switch each in the [[Features page|Settings#features]]. Off, their page, card and buttons are gone, and a comparison or an export under way stops.

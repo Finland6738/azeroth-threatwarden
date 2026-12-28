@@ -306,7 +306,6 @@ local function raidTick(rate)
 	truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
 	truthy(ns.Config:Set("account.settings.monitor.rate", rate))
 	ns.Window:Open()
-	ns.Window:SelectTab("monitor")
 	raid:advance(1)
 	ns.Scheduler.Stop("threat")
 	local Scan, dt = ns.ThreatScanner.Scan, 1 / rate

@@ -66,18 +66,16 @@ end
 function Shortcuts.OpenMonitor()
 	if not ns.Window then return false end
 	ns.Window:Open()
-	ns.Window:SelectTab("monitor")
 	return true
 end
 
--- The Reports tab on the recording `id` (nil: the latest finished one).
+-- The Reports window on the recording `id` (nil: the latest finished one).
 function Shortcuts.OpenReport(id)
 	if sayOff("reports") then return false end
 	id = id or Shortcuts.Report()
-	if not id or not on("reports") or not ns.Window then return false end
-	ns.Window:Open()
+	if not id or not on("reports") or not ns.ReportsWindow then return false end
 	if ns.Reports then ns.Reports.ShowPage("recordings") end
-	ns.Window:SelectTab("reports")
+	ns.ReportsWindow.Open()
 	if ns.Bus then ns.Bus.Emit("REPORT_REQUESTED", id) end
 	return true
 end
@@ -105,7 +103,7 @@ local function recorded(label, find, open)
 end
 
 -- The entry of a function the player turned off is not there (M23.4, M23.4b, SPEC-03 §8.5): with the Monitor window off a
--- click on the button itself opens Reports, or the Features page.
+-- click on the button itself opens the Reports window, or the Features page.
 function Shortcuts.MenuItems()
 	local W = ns.Window
 	local items = {}

@@ -146,7 +146,7 @@ local serial = 0              -- order of discovery
 local tokSerial = {}          -- token -> n of its "tok:" keys
 local goneKey, goneWhy = nil, nil     -- the last mob that left, and why ("dead", "lost")
 local maxMobs, plates, settingOn = Defaults.max, Defaults.nameplates, Defaults.enabled
-local window = { shown = false, tab = nil }
+local window = { shown = false }
 local discoveryOn, threatOn = false, false
 local rrSlot = 0              -- the rotation: the last slot read in turn
 
@@ -1409,9 +1409,7 @@ function MobTracker.Want(name, on)
 end
 
 local function windowWants()
-	local tab = window.tab
-	if tab == nil then tab = ns.Config and ns.Config.LastTab and ns.Config:LastTab() or "monitor" end
-	return window.shown and tab == "monitor"
+	return window.shown
 end
 
 local function resetFight()
@@ -1543,10 +1541,6 @@ if ns.Bus then
 	end)
 	Bus.On("WINDOW_SHOWN", function(shown)
 		window.shown = shown == true
-		if MobTracker.enabled then MobTracker.Want("window", windowWants()) end
-	end)
-	Bus.On("TAB_CHANGED", function(tabId)
-		window.tab = tabId
 		if MobTracker.enabled then MobTracker.Want("window", windowWants()) end
 	end)
 	Bus.On("CONFIG_LOADED", function()

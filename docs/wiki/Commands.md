@@ -18,7 +18,7 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw demo` | starts [demo mode](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#demo-mode), an invented fight (typed again, stops it). With the Threat Monitor window turned off in the [Features page](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#features)  it says so |
 | `/atw demo stop` | ends demo mode (`/atw demo off` too) |
 | `/atw mute` | mutes the [alerts](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach#muting) until the end of this fight, or of the next one; typed again, unmutes them |
-| `/atw reports` | opens the [Reports tab](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports). With the reports turned off in the Features page it says so |
+| `/atw reports` | opens the [Reports window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports). With the reports turned off in the Features page it says so |
 | `/atw replay` | opens the [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) of the latest finished fight. With the replay, the timeline or the reports turned off in the Features page it says which one |
 | `/atw replay 2` | the replay of the second fight of the list (1 is the newest) |
 | `/atw focus` | opens the list of the [Dungeon Focus](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus) (typed again, closes it); it says so when there is no other mob or the part is off in Settings. With the [mob window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus#a-window-of-its-own) on it opens that window, or brings it to the front |
@@ -46,15 +46,17 @@ with no key set: it does the same as `/atw mute`. Its name is in the language of
   can also open and close by itself ([[when the window shows|Settings#monitor]]; on the [[Combat view card|Settings#combat-view]]).
 - **Move** it by dragging its title bar, **resize** it from the dashed corner at the bottom right. The lock button in
   the title bar stops both.
-- The **Monitor** tab is small, to sit over the game, and by default [[as high as its rows|Threat-Monitor#the-height-of-the-window]]
-  (resizing it by the corner turns that off); **Reports** is larger. Each layout remembers its own size.
+- The **Monitor** window is small, to sit over the game, and by default [[as high as its rows|Threat-Monitor#the-height-of-the-window]]
+  (resizing it by the corner turns that off). The word **Reports** beside *Monitor* opens and closes the
+  [[Reports window|Combat-Reports#the-reports-window]], which is larger and leaves the Monitor as it is.
 - The **gear** in the title bar opens the [[Settings window|Settings#the-settings-window]],
   beside this one.
 - Reports and the replay open **without commands** too: the *Last fight* button of the Monitor, the menu below and the
-  *Reports* tab ([[Interface tour|Interface-Tour#reports-replay-and-analytics-with-clicks-only]]).
+  *Reports* button ([[Interface tour|Interface-Tour#reports-replay-and-analytics-with-clicks-only]]).
 - The pill in the title bar says what the [[threat monitor|Threat-Monitor#the-footer-and-the-title-bar]] is doing:
   *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
-- `Esc` closes it, together with the addon's other windows. It can be shown, hidden, moved and resized in combat too.
+- `Esc` closes one window of the addon at each press, the last opened first. A window can be shown, hidden, moved and
+  resized in combat too.
 - The **Mobs button** in its title bar opens the list of the
   [[Dungeon Focus|Dungeon-Focus]], or shows and hides the [[mob window|Dungeon-Focus#a-window-of-its-own]]. `Esc` closes
   that window too, and the lock and `/atw reset` apply to both.

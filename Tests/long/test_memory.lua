@@ -133,11 +133,11 @@ describe("the memory of the addon (SPEC-08 §8)", function()
 		local before = T.memoryKB()
 		local ns = Mock.ns
 		ns.Window:Open()
-		for _, tab in ipairs({ "monitor", "reports" }) do truthy(ns.Window:SelectTab(tab)) end
+		notNil(ns.ReportsWindow.Open())
 		ns.SettingsWindow.Open("settings")
 		ns.SettingsWindow.Open("features")
 		settle()
-		local view = ns.Window:Frame().pages.reports.view
+		local view = ns.ReportsWindow.View()
 		local id = ns.Storage.Latest()
 		view:Select(id)
 		settle()
@@ -221,7 +221,6 @@ describe("the memory of the time to pull (M11.4, SPEC-07 §8.2, §8.10)", functi
 		truthy(ns.Config:Set("account.settings.mobs.max", MOBS))
 		truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
 		ns.Window:Open()
-		ns.Window:SelectTab("monitor")
 		local pull = pullOf()
 		play(pull, 1, 5)
 		truthy(ns.FocusList.SetOpen(true))

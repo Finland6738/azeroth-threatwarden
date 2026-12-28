@@ -5,7 +5,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- M18.11: **the reports have a window of their own** ([ADR 0040](docs/adr/0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)).
+  *Reports* opens it beside the Monitor, which is left as it is. It has its own place and size, kept for each character, and never opens by
+  itself. **Delete all...** is at its top. Not tried in the game.
+
+### Fixed
+
+- M18.11: a recording still being made no longer counts towards the limits of the saved recordings, so a fight too short to keep cannot
+  cost an old recording. Not tried in the game.
+
 ### Changed
+
+- M18.11: **`Esc` closes one window of the addon at each press**, the last opened first, after any menu, question or export box. Before, one
+  press closed them all. Not tried in the game.
+- M18.11: every delete asks the same question, which says how many recordings and about how much space: *Delete recording*, *Delete all...*
+  and *Delete all recordings* in Settings. The button that deletes wakes after half a second, so a double click deletes nothing. It replaces the
+  second click.
+- M18.11: with the Monitor window turned off in the Features page, the window that was open closes and no longer turns into the reports.
 
 - M26.10: the checklist of the one session in the game that M26 asks for, [`docs/checklists/M26.md`](docs/checklists/M26.md), for the
   owner to run on a build of `main`. It is written and not run.

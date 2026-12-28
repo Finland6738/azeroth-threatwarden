@@ -12,7 +12,7 @@
 --   monitor          threat reading, threat list, states, demo      M2.R
 --   alerts, coach    alerts; Threat Coach                            M3.R
 --   recording        recording of fights                             M4.R
---   reports          combat report and the Reports tab               M4.R
+--   reports          combat report and the Reports window               M4.R
 --   timeline, replay threat timeline; replay                         M5.R
 --   analytics, export metrics and comparison; text and CSV export    M6.R (the export needs analytics and reports)
 --   multitarget      several mobs and dungeon focus (only if the probe allows it)   M7.R

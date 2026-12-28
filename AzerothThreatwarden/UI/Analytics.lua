@@ -1,4 +1,4 @@
--- Analytics: the *Analytics* page of the Reports tab and the *Analytics* card of a report (SPEC-06 §3; ui-style §3.6;
+-- Analytics: the *Analytics* page of the Reports window and the *Analytics* card of a report (SPEC-06 §3; ui-style §3.6;
 -- ADR 0003, 0018). Lua 5.1; no game API (ARC-02): CreateFrame, and the data modules for the rest. Behind the
 -- `analytics` switch (ADR 0014): while it is off nothing is built and no listener is registered. Threatwarden's own.
 --

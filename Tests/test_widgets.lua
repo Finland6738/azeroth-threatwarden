@@ -158,8 +158,10 @@ describe("dialog", function()
 		local d = W().Dialog(nil, "AzerothThreatwardenTestDialog")
 		truthy(d.veil); ne(d.card, d); falsy(d:IsShown())
 		d:Open(); truthy(d:IsShown())
-		contains(UISpecialFrames, "AzerothThreatwardenTestDialog")
 		d:Close(); falsy(d:IsShown())
+		d:Open()
+		Mock.PressEscape()
+		falsy(d:IsShown())
 	end)
 
 	it("without a veil it is the card itself, which can be moved", function()
@@ -486,7 +488,7 @@ describe("the icon buttons of the windows", function()
 
 	it("say what they do in the addon's tooltip", function()
 		local ns = Mock.ns
-		A().Window:Open(); A().Window:SelectTab("reports"); A().Window:SelectTab("monitor")
+		A().Window:Open(); A().ReportsWindow.Open()
 		ns.SettingsWindow.Open("settings")
 		truthy(ns.ReplayWindow.Open("none"))   -- no such recording: the window and its controls are there all the same
 		local tip, seen = W().Tooltip, 0
@@ -500,9 +502,9 @@ describe("the icon buttons of the windows", function()
 			falsy(tip.IsShown(), where)
 			seen = seen + 1
 		end
-		local window = A().Window.frame
-		for layout, bar in pairs(window.titles) do
-			for _, name in ipairs({ "close", "lock", "gear" }) do check(bar[name], layout .. " " .. name) end
+		for _, name in ipairs({ "close", "lock", "gear" }) do
+			check(A().Window.frame.titles.compact[name], "monitor " .. name)
+			check(ns.ReportsWindow.frame.title[name], "reports " .. name)
 		end
 		local settings, replay = ns.SettingsWindow.frame, ns.ReplayWindow.frame
 		check(settings.title.close, "settings close"); check(settings.title.lock, "settings lock")

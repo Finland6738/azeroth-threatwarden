@@ -129,6 +129,7 @@ UI\Assets.lua
 UI\Theme.lua
 UI\Motion.lua
 UI\Widgets\Core.lua
+UI\Widgets\Escape.lua
 UI\Widgets\Controls.lua
 UI\Widgets\ThinBar.lua
 UI\Widgets\Tooltip.lua
@@ -146,9 +147,11 @@ UI\Launcher.lua
 UI\Settings.lua
 UI\FeaturesPage.lua
 UI\SettingsWindow.lua
+UI\ReportsWindow.lua
 UI\Timeline.lua
 UI\Reports.lua
 UI\Analytics.lua
 UI\ExportBox.lua
+UI\DeleteBox.lua
 UI\ReplayWindow.lua
 UI\About.lua

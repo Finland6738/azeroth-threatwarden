@@ -55,8 +55,8 @@ end
 
 local function report(s)
 	W():Open()
-	truthy(W():SelectTab("reports"))
-	local view = W():Frame().pages.reports.view
+	notNil(Mock.ns.ReportsWindow.Open())
+	local view = Mock.ns.ReportsWindow.View()
 	view:Layout(900, 600)
 	view:Select(s.id)
 	frames()
@@ -65,8 +65,8 @@ end
 
 local function comparison()
 	W():Open()
-	truthy(W():SelectTab("reports"))
-	local view = W():Frame().pages.reports.view
+	notNil(Mock.ns.ReportsWindow.Open())
+	local view = Mock.ns.ReportsWindow.View()
 	view:Layout(900, 600)
 	view.segmented.buttons.analytics:Click()
 	view.analyticsPage.rows[1]:Click()
@@ -86,7 +86,6 @@ describe("the box (SPEC-06 §4.6)", function()
 		local s = session()
 		local f = openBox("fight", s.id)
 		truthy(B():IsShown())
-		contains(UISpecialFrames, "AzerothThreatwardenExport")
 		eq(f:GetWidth(), 640)
 		eq(f:GetHeight(), 460)
 		eq(f.title:GetText(), "Export · This fight · Gorrak")
@@ -103,6 +102,8 @@ describe("the box (SPEC-06 §4.6)", function()
 		eq(f.formats:Active(), "text")
 		eq(#Mock.output, 0)
 		eq(#Mock.errors, 0)
+		Mock.PressEscape()
+		falsy(B():IsShown(), "Escape closes the box first")
 	end)
 
 	it("is read-only, selects all when it gets the keyboard and closes with Close or Esc, forgetting the text", function()
