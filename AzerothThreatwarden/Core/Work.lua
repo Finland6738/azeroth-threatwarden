@@ -14,8 +14,9 @@
 -- The limit is time, the library's: 4 ms a frame, 1 ms in a fight, where a build goes on more slowly. So the units must be
 -- small: `step` looks at the clock every STEPS calls, and nothing between two looks costs over 150 000 instructions
 -- (Tests/long/test_timeline_budget.lua). A recording of at most Report.AT_ONCE rows and events is done in the caller's
--- frame when there is room. For a larger one nothing is done there, and the result comes in a frame where the addon
--- did no other long work, free for what shows it.
+-- frame when there is room, and its `done` is called outside the job, so a build it asks for can run there too. For a
+-- larger one nothing is done there, and the result comes in a frame where the addon did no other long work, free for
+-- what shows it.
 -- No job has a key: with one, a second request would take the place of the first, whose `done` would never be called.
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -141,11 +142,20 @@ function Work.Build(id, build)
 		if result and large then
 			repeat pause(nil, 0) until worked ~= frame
 		end
-		answer(build, result, why)
+		-- done in the caller's frame: answered outside the job, so that a build `done` asks for can run at once too
+		if result and build.asking then
+			build.result = result
+		else
+			answer(build, result, why)
+		end
 	end
-	build.ms, build.frames = 0, 0
+	build.ms, build.frames, build.asking = 0, 0, true
 	handle = Work.Jobs() and jobs:Run(build.run, nil, OPTIONS)
-	if not handle then              -- a client without frames: now, whole
+	build.asking = false
+	if build.result then
+		build.since = Compat.ProfileMs()      -- the library has measured the slice: it counts once
+		answer(build, build.result)
+	elseif not handle then              -- a client without frames: now, whole
 		worked = nil
 		local ok, err = pcall(build.run, noop)
 		if not ok then failed(err) end

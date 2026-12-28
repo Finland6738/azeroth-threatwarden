@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **A long report is ready sooner** (M26.5, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the report of a
+  recording, with its *Aggro lost* cards and its percentage drops, is built as a job of *Jobs*, with a limit of time for each frame and no longer a
+  number of rows. Recordings at the limits take 13 to 23 frames in place of 44 to 61 in the offline tests, and the heaviest frame goes from 1 358 000
+  instructions to 848 000. During a fight it takes a little longer than before, because the limit is smaller there. The report itself is the same
+  as in `1.1.0`, with the two parts on or off. Not tried in the game. Memory after loading: 5 205 KB (four lists that nothing read are gone).
 - **A long timeline is ready sooner** (M26.4, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the timeline of a
   recording, in a report and in the replay, is built as a job of *Jobs*, with a limit of time for each frame and no longer a number of rows.
   Recordings at the limits take 15 or 16 frames in place of 32 to 36 in the offline tests, and none of them fills a frame alone any more. During a fight it takes a little longer than before, because the limit

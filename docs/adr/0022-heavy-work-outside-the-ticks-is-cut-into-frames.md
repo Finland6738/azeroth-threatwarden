@@ -80,8 +80,8 @@ for a reason that is gone: *nothing could be tested offline*. The tests now have
 ([ADR 0010](0010-offline-tests-with-lupa-and-a-mock-client.md), `M.WorkClock()`, 200 000 for 1 ms), so a build is cut in the
 same places at every run. That a cut can fall anywhere is checked too: a test cuts a build at every pause and compares.
 
-Points 1 and 2 change, for the builds that have become jobs; **the timeline is the first**, and M26.5 to M26.9 move the
-others:
+Points 1 and 2 change, for the builds that have become jobs; **the timeline is the first**, the report the second (M26.5,
+below), and M26.6 to M26.9 move the others:
 
 1. **One set of jobs in place of the queue of slices.** `Core/Work.lua` holds the addon's one *Jobs* object and the shape of
    every build: is it still wanted, decode, compute, a frame of its own for the result, `done` called once in every case.
@@ -99,3 +99,16 @@ Measured on three recordings at the limits: 15 or 16 frames in place of 32 to 36
 before, on the one of one unit alone). A report, its timeline and its
 metrics together: 89 frames in place of 95, the worst 906 000 (905 000). In a fight a build takes longer than before: 1 ms
 is less than the old slice. What 4 ms are worth in the game is not measured yet (M26.10).
+
+## Update (2026-12-28, M26.5): the report is a job
+
+`Report.Build` goes through `Core/Work.lua`. The rows of a frame are no longer a number (`Report.SLICE` stays for the
+summaries), and they are no longer halved with the role signals on: the time decides. Two things had to change under it.
+The report's own pass joins the intervals of each unit, and *Aggro lost* looks at every period, band, gap and watched
+period for each loss: both now call `step`, so no piece goes unnoticed. The gaps that every unit shares are joined once
+and no longer once for each unit.
+
+Measured on the recordings at the limits (raid, broken at every tick, one unit alone, 188 losses, 2 058 drops): 13 to 23
+frames in place of 44 to 61, the worst 848 000 instructions (1 358 000 before, over the budget of this ADR, on the one
+broken at every tick), the largest piece 58 900. The report is the same as `v1.1.0`, with the card and the role signals
+on and off.

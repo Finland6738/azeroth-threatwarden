@@ -60,7 +60,6 @@ AbilityBook.BANK = nil
 AbilityBook.REBUILD_EVENTS = { "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "LEARNED_SPELL_IN_SKILL_LINE",
 	"PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE" }
 AbilityBook.READY_EVENTS = { "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "UPDATE_SHAPESHIFT_FORM" }
-AbilityBook.READY_STATES = { "ready", "not-ready", "not-readable" }
 AbilityBook.COACH_SETTING = "account.settings.coach.enabled"
 AbilityBook.ADVICE_SETTING = "account.settings.advice.enabled"
 AbilityBook.TACTICS_SETTING = "account.settings.tactics.enabled"

@@ -70,6 +70,17 @@ describe("a build over a recording (Work.Build)", function()
 		eq(Mock.ns.Timeline.stats.frames, 1)
 	end)
 
+	it("lets `done` of a small one ask for a build that runs at once", function()
+		local s, other = add("first", 5), add("second", 5)
+		nextFrame()
+		local second
+		Work().Build(s.id, { on = function() return true end, compute = function() return {} end,
+			done = function() second = ask(other) end })
+		notNil(second, "the first ends in the frame that asks")
+		eq(second.n, 1)
+		notNil(second.model)
+	end)
+
 	it("goes on in a fight, with less for each frame", function()
 		local quiet = ask(add("quiet", 200))
 		finish(quiet)

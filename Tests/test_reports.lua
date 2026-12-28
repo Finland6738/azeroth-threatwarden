@@ -217,7 +217,7 @@ describe("the report", function()
 		local rows = {}
 		for i = 1, 40 do rows[i] = { i * 10, 1, 1, 500, "0" } end
 		local s = add{ rows = rows }
-		Mock.ns.Report.SLICE = 5
+		Mock.ns.Report.AT_ONCE = 1      -- the build does not end in the frame that asks for it
 		local view = openTab()
 		AzerothThreatwarden.inCombat = true
 		view:Select(s.id)
@@ -235,7 +235,7 @@ describe("the report", function()
 		for i = 1, 40 do rows[i] = { i * 10, 1, 1, 500, "0" } end
 		local slow = add{ rows = rows }
 		local quick = add{ mob = "Pup", rows = { { 10, 1, 1, 500, "0" } } }
-		Mock.ns.Report.SLICE = 30
+		Mock.ns.Report.AT_ONCE = 1      -- no build ends in the frame that asks for it
 		local view = openTab()
 		view:Select(slow.id)
 		view:Select(quick.id)
@@ -1134,7 +1134,6 @@ describe("the parts turned off in the Features page", function()
 
 	it("cancels a build of the report that is running", function()
 		lost("one")
-		Mock.ns.Report.SLICE = 1
 		local AT = Mock.ns.Report.AT_ONCE
 		Mock.ns.Report.AT_ONCE = 1
 		local done, why

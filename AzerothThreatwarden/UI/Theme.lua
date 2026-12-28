@@ -120,7 +120,6 @@ Theme.DEFAULT = "nebula"
 -- and green look alike; teal, pink and red where blue and yellow do. Nebula and Aurora have Accord's (be42a07a), Warden
 -- its own. `standard` is the theme as written above.
 local function outcomes(ok, warn, err) return { ok = hex(ok), warn = hex(warn), err = hex(err) } end
-Theme.OUTCOME_TOKENS = { "ok", "warn", "err" }
 Theme.OUTCOME_PALETTES = {
 	standard = {},   -- filled below from the themes
 	redgreen = {
@@ -142,7 +141,6 @@ end
 -- switch that is on, the ring of the field with the keyboard and the fill of a slider, `active-end` the end of that fill,
 -- `on-active` the thumb of the switch; `segment` and `on-segment` the chosen segment and its word. What lies on the teal
 -- is surface-1.
-Theme.ACTIVE_ORDER = { "theme", "teal" }
 Theme.ACTIVE_TOKENS = { "active", "active-end", "on-active", "segment", "on-segment" }
 Theme.ACTIVE_COLOURS = {
 	theme = { active = "accent", ["active-end"] = "accent-2", ["on-active"] = "on-accent", segment = "raised",

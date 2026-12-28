@@ -1,23 +1,23 @@
 -- What the export of a session at the limits may cost (run_tests.py --long, SPEC-06 §4.6-§4.7, M6.5): the readings of a
 -- session at the row limit (30 000 rows: 40 units for 750 recording ticks) and the events of one at the event limit
--- (6 000), built with Export.Build in slices. Every frame is measured against the worst frame of the report built in
--- slices on the same kind of session (Report.Build: the report's budget, SPEC-05 §3.4); the text keeps whole rows under
+-- (6 000), built with Export.Build in slices. Every frame is measured against SLICED; the text keeps whole rows under
 -- 256 KB and says what was left out; once the build is done and the text dropped, the memory goes back.
 --
 -- Work is counted in Lua VM instructions (T.instructions), the same on every machine.
 
 local UNITS, TICKS, STEP = 40, 750, 5
 
--- A frame of the export may cost at most this much more than the report's worst frame (both are slices of the decoding
--- or of a pass over the rows). Since M8.6 the work of the coroutines counts, and no frame costs more than FRAME
--- (SPEC-08 §8).
-local FRAME_FACTOR = 1.5
+-- A frame of the export may cost at most SLICED: 1.5 times the worst frame of the report of the same kind of session
+-- while it was cut by rows too (390 000, until M26.5; a job fills the time of its frame, so it is no measure any more).
+-- Since M8.6 the work of the coroutines counts, and no frame costs more than FRAME (SPEC-08 §8).
+local SLICED = 585000
 local FRAME = 1000000
 -- What the first export may leave (the client's string table and buffers, which grew with the text, not the text
 -- itself: measured about 380 KB), and what three more of it may add.
 local LEFT_KB, REPEAT_KB = 768, 64
 
 before_boot(function(M)
+	M.WorkClock()      -- the report is a job of AzerothLib-Jobs-1.0, cut by its work (M26.5)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		analytics = true, export = true }
 end)
@@ -75,12 +75,12 @@ local function eventsSession()
 	return s
 end
 
--- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame), each measured; returns the worst
--- frame and how many frames there were.
+-- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame) or a job runs (the report, M26.5),
+-- each measured; returns the worst frame and how many frames there were.
 local function pump(start)
-	local Scheduler = Mock.ns.Scheduler
+	local Scheduler, Jobs = Mock.ns.Scheduler, Mock.ns.Work.Jobs()
 	local worst, count = T.instructions(start, 1000), 1
-	while Scheduler.Waiting() > 0 do
+	while Scheduler.Waiting() > 0 or Jobs:Count() > 0 do
 		local work = T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000)
 		count = count + 1
 		if work > worst then worst = work end
@@ -104,7 +104,10 @@ describe("the cost of the export of a session at the limits (SPEC-06 §4.7)", fu
 		local readings = readingsSession(2)
 		local events = eventsSession()
 
-		local reportWorst = pump(function() Report.Build(report.id, function(r) truthy(r) end) end)
+		local built
+		local reportWorst = pump(function() Report.Build(report.id, function(r) built = r end) end)
+		notNil(built)
+		truthy(reportWorst <= FRAME, "report worst frame " .. reportWorst)
 
 		for _, case in ipairs({ { "readings", readings, readings.n }, { "events", events, events.ne } }) do
 			local kind, s, total = case[1], case[2], case[3]
@@ -136,7 +139,7 @@ describe("the cost of the export of a session at the limits (SPEC-06 §4.7)", fu
 				.. "text and decoded session %.0f KB, left %.0f KB, %.0f KB more after three more"):format(kind, info.rows,
 				total, count, worst, reportWorst, worst / reportWorst, peak, left, again))
 			truthy(count >= 2, kind .. " in slices: " .. count)
-			truthy(worst <= reportWorst * FRAME_FACTOR, kind .. " worst frame " .. worst)
+			truthy(worst <= SLICED, kind .. " worst frame " .. worst)
 			truthy(worst <= FRAME, kind .. " worst frame " .. worst)
 			truthy(left <= LEFT_KB, kind .. " left " .. left .. " KB")
 			truthy(again <= REPEAT_KB, kind .. " kept " .. again .. " KB more")

@@ -134,6 +134,9 @@ describe("the fixtures", function()
 		C.Load(saved)
 		add("limits", C.Limits())
 
+		add("report_parts", C.ReportParts(saved))
+		add("limits_report", C.LimitReports(saved))
+
 		C.Load(saved)
 		C.ResetSettings()
 		local reset = C.Logout()

@@ -418,7 +418,7 @@ describe("Build (SPEC-05 §3.4)", function()
 	it("gives the same report in slices as in one pass, over several frames", function()
 		local s = add(build(known()))
 		local whole = compute(s)
-		R().SLICE = 3
+		R().AT_ONCE = 1      -- the build does not end in the frame that asks for it
 		local got, calls = nil, 0
 		R().Build(s.id, function(report) got, calls = report, calls + 1 end)
 		isNil(got, "more frames to go")
@@ -438,12 +438,14 @@ describe("Build (SPEC-05 §3.4)", function()
 		eq(why, "unknown")
 		local s = add(build(known()))
 		R().Build(s.id, done)
+		Mock.Advance(0.05)
 		eq(R().Cached().id, s.id)
 		truthy(St().Delete(s.id))
 		isNil(R().Cached())
 		local bad = add(build(known()))
 		bad.cols.s = string.rep("?", bad.n)
 		R().Build(bad.id, done)
+		Mock.Advance(0.05)
 		eq(why, "damaged")
 		local open = build(known())
 		open.state = "open"
@@ -454,7 +456,7 @@ describe("Build (SPEC-05 §3.4)", function()
 
 	it("stops when the session goes while it is being built", function()
 		local s = add(build(known()))
-		R().SLICE = 3
+		R().AT_ONCE = 1      -- the build does not end in the frame that asks for it
 		local why
 		R().Build(s.id, function(_, reason) why = reason end)
 		truthy(St().Delete(s.id))
@@ -752,9 +754,10 @@ describe("the threat drops of the recorded rows (M12.2, SPEC-04 §8.7)", functio
 	it("come with Report.Build, in slices as in one pass; nothing is saved", function()
 		local s = add(build(dropSpec(fallAt(65))))
 		local sum = Mock.ns.Config.Copy(s.sum)
-		R().SLICE = 7
+		R().AT_ONCE = 1      -- the build does not end in the frame that asks for it
 		local got
 		R().Build(s.id, function(report) got = report end)
+		isNil(got, "over several frames")
 		for _ = 1, 60 do Mock.Advance(0.05) end
 		notNil(got)
 		notNil(got.drops)
@@ -764,7 +767,6 @@ describe("the threat drops of the recorded rows (M12.2, SPEC-04 §8.7)", functio
 		for k, v in pairs(got) do if k ~= "drops" then rest[k] = v end end
 		deepEq(rest, plain)
 		deepEq(s.sum, sum, "the summary does not change")
-		R().SLICE = 5000
 	end)
 end)
 

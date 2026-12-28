@@ -481,7 +481,7 @@ end
 -- report.drops from the accumulator of Report.Compute and the hooks of ReportHooks: { key = "drops", status,
 -- category, reason, value (how many), lower, list (every drop, in time order), units = { [unit index] = cell } }. A
 -- unit cell is { key = "drops", status, category, value, lower, list } or Not available / Insufficient data.
-function ThreatDrop.ReportDrops(acc, hooks)
+function ThreatDrop.ReportDrops(acc, hooks, step)
 	local st = hooks and hooks.drops
 	if not st or not acc then return nil end
 	local Report = ns.Report
@@ -512,6 +512,7 @@ function ThreatDrop.ReportDrops(acc, hooks)
 			out.units[drop.unit].value = out.units[drop.unit].value + 1
 			total = total + 1
 		end
+		if step then step() end
 	end
 	out.status, out.value = "ok", total
 	out.category, out.lower = lower and "estimated" or "calculated", lower or nil

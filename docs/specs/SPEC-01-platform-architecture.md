@@ -293,7 +293,8 @@ aggiornamento di M1.1; §10).
   1 in combattimento) condiviso da ogni lavoro; un errore di una funzione va al gestore del gioco e le altre proseguono;
   senza il frame del modulo `Frame` risponde `false` e il lavoro prosegue subito. Il messaggio di un CC e il nuovo
   tentativo delle targhe non stanno più nella coda (`Compat.After(0, …)`): in combattimento non devono aspettare un
-  report. *M26.4*: le costruzioni diventano lavori con la stessa forma (`Work.Build`), la timeline per prima: ancora
+  report. *M26.4*: le costruzioni diventano lavori con la stessa forma (`Work.Build`), la timeline per prima e il report
+  con la M26.5: ancora
   richiesta?, decodifica, calcolo, un frame suo per il risultato (uno in cui l'addon non ha fatto altro lavoro lungo),
   `done` chiamato **una volta** in ogni caso (`unknown` se la registrazione si elimina intanto, `off`, `error`…). Il limite
   è il tempo, non un numero di righe; al più **150 000** istruzioni fra due sguardi all'orologio; anche in combattimento

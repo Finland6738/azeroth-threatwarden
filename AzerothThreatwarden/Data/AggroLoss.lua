@@ -28,7 +28,7 @@
 --                                          trend, the cause
 --   AggroLoss.DebugLines(lines)            the line of /atw debug (switch on): counts and costs, never a name
 --
--- Report.Build calls both with the switch on, in its own slices (ADR 0022); the result lives and dies with the report.
+-- Report.Build calls both with the switch on, in the same job (ADR 0022); the result lives and dies with the report.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -190,29 +190,32 @@ local function scan(s, d, last, step)
 end
 
 -- The combat period of the event at position i (the last one started before it).
-local function periodOf(ctx, i)
+local function periodOf(ctx, i, step)
 	local found
 	for _, p in ipairs(ctx.periods) do
 		if p.i < i then found = p else break end
+		step()
 	end
 	return found
 end
 
 -- The last change of the monitored mob to m before the event at position i.
-local function mobStartOf(ctx, m, i)
+local function mobStartOf(ctx, m, i, step)
 	local found
 	for _, st in ipairs(ctx.mobStarts) do
 		if st.i >= i then break end
 		if st.m == m then found = st end
+		step()
 	end
 	return found
 end
 
 -- What could be read in the window [a, b] (§11.8): the modes in it (the mode at a for an empty window); and the reason
 -- of its last time with nothing readable.
-local function windowOutcome(s, ctx, a, b)
+local function windowOutcome(s, ctx, a, b, step)
 	local hasV, hasS, hasN, reason = false, false, false, nil
 	for _, band in ipairs(ctx.bands) do
+		step()
 		local inside
 		if b > a then inside = band[2] > a and band[1] < b else inside = band[1] <= a and band[2] >= a end
 		if inside then
@@ -260,8 +263,9 @@ local function unitGaps(d, unit, u, m, a, b, out, step)
 end
 
 -- The gaps of the whole chart inside [a, b]: mode none, state only, recording paused, samples stopped.
-local function wholeGaps(s, ctx, a, b, out)
+local function wholeGaps(s, ctx, a, b, out, step)
 	for _, band in ipairs(ctx.bands) do
+		step()
 		local from, to = max(band[1], a), min(band[2], b)
 		if to > from then
 			if band[3] == "none" then
@@ -272,6 +276,7 @@ local function wholeGaps(s, ctx, a, b, out)
 		end
 	end
 	for _, g in ipairs(ctx.ticks) do
+		step()
 		local from, to = max(g[1], a), min(g[2], b)
 		if to > from then out[#out + 1] = { kind = "tick", from = from, to = to } end
 	end
@@ -529,7 +534,7 @@ local function windowEvents(d, a, b, step)
 end
 
 -- What came after: the next A of the mob in the period, or the end of the period, of the mob's watch or of the session.
-local function afterCell(s, ctx, hooks, acc, h, nextA, period)
+local function afterCell(s, ctx, hooks, acc, h, nextA, period, step)
 	local t, m = h.t, h.m
 	local periodEnd = period and period.to or acc.last
 	if nextA and nextA.t <= periodEnd then
@@ -539,6 +544,7 @@ local function afterCell(s, ctx, hooks, acc, h, nextA, period)
 	end
 	local watchEnd
 	for _, w in ipairs(hooks.watched) do
+		step()
 		if w[3] == m and w[1] <= t and w[2] >= t then watchEnd = w[2] end
 	end
 	local value, lower = { held = nil }, false
@@ -566,13 +572,13 @@ end
 
 -- Where the window of the holder event `h` starts and what cut it (§11.4): the start of the combat `period`, of the
 -- watch of the mob or of the holder before, `prevA`; the latest of them, and the first named of equal times.
-local function windowOf(ctx, h, i, period, prevA)
+local function windowOf(ctx, h, i, period, prevA, step)
 	local start, cut = h.t - AggroLoss.WINDOW, nil
 	local function cutAt(from, name)
 		if from and from.t > start then start, cut = from.t, name end
 	end
 	cutAt(period, "combat")
-	cutAt(mobStartOf(ctx, h.m, i), "target")
+	cutAt(mobStartOf(ctx, h.m, i, step), "target")
 	cutAt(prevA, "holder")
 	return max(start, 0), cut
 end
@@ -581,9 +587,9 @@ local function entry(s, d, ctx, acc, h, prevA, nextA, step)
 	local hooks = acc.hooks
 	local t, m, e = h.t, h.m, h.e
 	local i = ctx.pos[e] or 0
-	local period = periodOf(ctx, i)
+	local period = periodOf(ctx, i, step)
 	local from = acc.units[e.v] and e.v or nil
-	local start, cut = windowOf(ctx, h, i, period, prevA)
+	local start, cut = windowOf(ctx, h, i, period, prevA, step)
 
 	local kind = "first"
 	if from then kind = "from"
@@ -600,10 +606,10 @@ local function entry(s, d, ctx, acc, h, prevA, nextA, step)
 
 	-- what is missing in the window, and the outcome (§11.7, §11.8)
 	local gaps = loss.missing
-	wholeGaps(s, ctx, start, t, gaps)
+	wholeGaps(s, ctx, start, t, gaps, step)
 	unitGaps(d, acc.units[h.u], h.u, m, start, t, gaps, step)
 	if from then unitGaps(d, acc.units[from], from, m, start, t, gaps, step) end
-	local outcome, noneReason = windowOutcome(s, ctx, start, t)
+	local outcome, noneReason = windowOutcome(s, ctx, start, t, step)
 	loss.outcome = outcome
 
 	local taker = {}
@@ -650,7 +656,7 @@ local function entry(s, d, ctx, acc, h, prevA, nextA, step)
 	cells.alerts = cell("alerts", "detected", alerts)
 	cells.tips = cell("tips", "detected", tips)
 	cells.deaths = cell("deaths", "detected", deaths)
-	cells.after = afterCell(s, ctx, hooks, acc, h, nextA, period)
+	cells.after = afterCell(s, ctx, hooks, acc, h, nextA, period, step)
 	cells.cause = cause()
 	return loss
 end
@@ -673,7 +679,7 @@ function AggroLoss.Compute(s, d, report, step, acc)
 	for k, h in ipairs(holders) do
 		local before = lastOf[h.m]
 		if before then
-			local pb, ph = periodOf(ctx, ctx.pos[before.e] or 0), periodOf(ctx, ctx.pos[h.e] or 0)
+			local pb, ph = periodOf(ctx, ctx.pos[before.e] or 0, step), periodOf(ctx, ctx.pos[h.e] or 0, step)
 			if pb == ph then
 				prev[k] = before
 				nextOf[before] = h

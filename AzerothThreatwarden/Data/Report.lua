@@ -1,6 +1,6 @@
 -- Report: the combat report of a recorded session (SPEC-05 §3; REC-10, REC-11; ADR 0003, 0016). Lua 5.1, no game API
--- (the next frame through Core/Scheduler.lua) and nothing saved but the summary `sum` of Data/Storage.lua. Behind the
--- `reports` switch (ADR 0014). Threatwarden's own.
+-- (its build is a job, Core/Work.lua) and nothing saved but the summary `sum` of Data/Storage.lua. Behind the `reports`
+-- switch (ADR 0014). Threatwarden's own.
 --
 -- Everything comes from the rows and the events of the session only, so the same data give the same report. A metric
 -- that cannot be said is not invented: it is "na" (Not available: the client never gave it in this session),
@@ -11,7 +11,7 @@
 --   Report.Compute(session, decoded, step, hooks)  the report table (one pass; `step` is called once per row and
 --                                           event) and the pass's accumulator; `hooks` as Walk's, and hooks.rows = true
 --                                           keeps each unit's rows without a number too (unit.others, M10.2)
---   Report.Build(id, done)                  Storage.Decode, then Compute in slices of SLICE rows or events per frame;
+--   Report.Build(id, done)                  Storage.Decode, then Compute, as a job (Core/Work.lua);
 --                                           done(report) or done(nil, "off" / "unknown" / "recording" / "damaged" /
 --                                           "error"); the last report is kept in memory; with the switch `aggrolost`
 --                                           the report carries report.aggroLost (Data/AggroLoss.lua, SPEC-05 §11.10),
@@ -42,11 +42,11 @@ ns.modules = ns.modules or {}
 local Report = {}
 ns.Report, ns.modules.Report = Report, Report
 
-local Session, Storage, Scheduler = ns.Session, ns.Storage, ns.Scheduler
+local Session, Storage = ns.Session, ns.Storage
 local type, pairs, ipairs, tostring, floor, max, min, sort = type, pairs, ipairs, tostring, math.floor, math.max, math.min, table.sort
 local concat = table.concat
 
-Report.SLICE = 2500                 -- rows or events per frame (§3.4)
+Report.SLICE = 2500                 -- rows or events per frame of a summary (§3.4, Report.SummaryTask)
 Report.AT_ONCE = 500                -- rows and events a build takes in the caller's frame; more take their own (M8.6)
 Report.MIN_ROWS = 3                 -- useful readings below which a unit metric is "Insufficient data" (REC-10)
 Report.MIN_KNOWN = 10               -- tenths of known state below which a state metric is "Insufficient data"
@@ -82,8 +82,11 @@ local function add(list, from, to)
 	if to > from then list[#list + 1] = { from, to } end
 end
 
-local function merge(list)
-	sort(list, function(a, b) return a[1] < b[1] end)
+local function byStart(a, b) return a[1] < b[1] end
+
+-- The intervals of `list` joined. `step` (may be nil) lets a long list be sorted and joined in pieces (Work.Sort).
+local function merge(list, step)
+	if step then list = ns.Work.Sort(list, byStart, step) else sort(list, byStart) end
 	local out = {}
 	for _, i in ipairs(list) do
 		local last = out[#out]
@@ -92,6 +95,7 @@ local function merge(list)
 		else
 			out[#out + 1] = { i[1], i[2] }
 		end
+		if step then step() end
 	end
 	return out
 end
@@ -392,18 +396,19 @@ local function samples(s, first, last)
 	return v, st, x
 end
 
-local function unitCells(s, d, acc, unit, readable)
+-- `gaps`: the time of every unit without a reading (mode none, gaps), merged.
+local function unitCells(s, d, acc, unit, readable, gaps, step)
 	local qv, qs, qx = samples(s, unit.index, unit.index)
 	local cells = {}
 	unit.cells = cells
 	cells.quality = quality(qv, qs, qx, acc.reason)
 
-	local gaps = {}
-	for _, i in ipairs(acc.none) do gaps[#gaps + 1] = { i[1], i[2] } end
-	for _, i in ipairs(acc.gaps) do gaps[#gaps + 1] = { i[1], i[2] } end
-	local unknown = intersect(merge(unit.inList), merge(gaps))
-	for _, i in ipairs(unit.unknownState) do unknown[#unknown + 1] = { i[1], i[2] } end
-	local unknownTime = length(merge(unknown))
+	local unknown = intersect(merge(unit.inList, step), gaps, step)
+	for _, i in ipairs(unit.unknownState) do
+		unknown[#unknown + 1] = { i[1], i[2] }
+		step()
+	end
+	local unknownTime = length(merge(unknown, step))
 	local known = length(unit.warning) + length(unit.danger) + length(unit.safe)
 	local partial = unknownTime > 0 or unit.unknownRows > 0
 	unit.unknownTime, unit.partial = unknownTime, partial
@@ -538,7 +543,7 @@ local function heldBy(acc)
 end
 
 -- The cells of the session, in the order of Report.SESSION_ROWS. `sq` is the quality cell of all the samples.
-local function sessionRows(s, acc, mob, readable, sq)
+local function sessionRows(s, acc, mob, readable, sq, step)
 	local rows = {}
 	local function row(c) rows[#rows + 1] = c rows[c.key] = c end
 	-- the metrics of the threat: Not available with nothing readable
@@ -566,9 +571,9 @@ local function sessionRows(s, acc, mob, readable, sq)
 	threatRow("aggroLosses", acc.losses)
 	if sq.status == "ok" then
 		local value = sq.value
-		value.noneTime = length(merge(acc.none))
+		value.noneTime = length(merge(acc.none, step))
 		value.noMobTime = max(length(acc.combat) - acc.monitored, 0)
-		value.gapTime = length(merge(acc.gaps))
+		value.gapTime = length(merge(acc.gaps, step))
 		sq.truncated = s.trunc and true or nil
 	end
 	row(sq)
@@ -596,10 +601,19 @@ function Report.Compute(s, d, step, hooks)
 
 	for _, loss in ipairs(acc.losses) do
 		loss.points = pointsBefore(d, units[loss.to], loss)
+		step()
 	end
+	local gaps = {}
+	for _, list in ipairs({ acc.none, acc.gaps }) do
+		for _, i in ipairs(list) do
+			gaps[#gaps + 1] = { i[1], i[2] }
+			step()
+		end
+	end
+	gaps = merge(gaps, step)
 	local cross, worst = 0, nil
 	for _, unit in ipairs(units) do
-		unitCells(s, d, acc, unit, readable)
+		unitCells(s, d, acc, unit, readable, gaps, step)
 		cross = cross + unit.warningCross + unit.dangerCross
 		if unit.me and unit.worst and (not worst or WORST[unit.worst] > WORST[worst]) then worst = unit.worst end
 	end
@@ -611,7 +625,8 @@ function Report.Compute(s, d, step, hooks)
 		truncated = s.trunc, eventsCut = acc.eventsCut, recordedUntil = interrupted and last or nil, dur = last,
 		pulls = acc.pulls, zone = s.zone, group = s.group, inst = s.inst, diff = s.diff, rec = s.rec or {},
 		readable = { values = values, state = state, any = readable },
-		units = {}, mobs = acc.mobs, rows = sessionRows(s, acc, mob, readable, quality(sv, ss, sx, acc.reason)),
+		units = {}, mobs = acc.mobs,
+		rows = sessionRows(s, acc, mob, readable, quality(sv, ss, sx, acc.reason), step),
 	}
 
 	-- The units: the player first, then the designated tanks, then by the number of crossings.
@@ -634,8 +649,8 @@ end
 -- event, yields every `slice` of them; `pause` yields at once, or with a `part` of a frame (the decoding gives it) once the
 -- parts make a whole one; `edge` is `pause` for a recording of more than AT_ONCE rows and events (or than one slice) and
 -- does nothing for a smaller one. A large recording is built with nothing of it in the caller's frame, and its end is a
--- frame of its own, free for what shows the result. The timeline is a job instead (Core/Work.lua, M26.4), and the
--- other builds follow; this goes away with the last of them.
+-- frame of its own, free for what shows the result. The report and the timeline are jobs instead (Core/Work.lua,
+-- M26.4, M26.5), and the other builds follow; this goes away with the last of them.
 function Report.Slicer(s, slice)
 	local count, done = 0, 0
 	local function pause(part)
@@ -672,72 +687,38 @@ function Report.SummaryTask(s)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
--- Building in slices (§3.4)
+-- Building as a job (§3.4, Core/Work.lua)
 ---------------------------------------------------------------------------------------------------------------------
 function Report.Build(id, done)
 	if not on() then done(nil, "off") return end
 	local s = Storage.Get(id)
-	if not s then done(nil, "unknown") return end
-	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then done(nil, "recording") return end
-	if cache.s == s then done(cache.report) return end
+	if s and cache.s == s then done(cache.report) return end
 
-	-- with the drops of the role signals each row costs more (the hooks of ThreatDrop): half the rows per frame keep a
-	-- frame inside its budget (M12.R)
-	local ThreatDrop = ns.ThreatDrop
-	local slice = Report.SLICE
-	if ThreatDrop ~= nil and ThreatDrop.On() then slice = math.max(1, math.floor(slice / 2)) end
-	local step, pause, edge = Report.Slicer(s, slice)
-	local frames = 0
-	-- the losses' work for /atw debug: the clock at its start and end, the resumes it spans, the time inside them
-	local started, ended, first, last
-	local ms = 0
-	local co = coroutine.create(function()
-		edge()
-		local d, why = Storage.Decode(id, pause)
-		if not d then return nil, why end
-		edge()
+	local card      -- what /atw debug says of the *Aggro lost* card, kept when the report is given
+	ns.Work.Build(id, { on = on, compute = function(session, d, step)
 		local AggroLoss, ThreatDrop = ns.AggroLoss, ns.ThreatDrop
 		local losses = AggroLoss ~= nil and AggroLoss.On()
 		local hooks = losses and AggroLoss.Hooks() or nil
 		local drops = ThreatDrop ~= nil and ThreatDrop.On()
-		if drops then hooks = ThreatDrop.ReportHooks(hooks, s) end
-		local result, acc = Report.Compute(s, d, step, hooks)
-		if drops then result.drops = ThreatDrop.ReportDrops(acc, hooks) end
+		if drops then hooks = ThreatDrop.ReportHooks(hooks, session) end
+		local result, acc = Report.Compute(session, d, step, hooks)
+		if drops then result.drops = ThreatDrop.ReportDrops(acc, hooks, step) end
 		if losses then
-			edge()
-			started, first = ns.Compat.ProfileMs(), frames
-			result.aggroLost = AggroLoss.Compute(s, d, result, step, acc)   -- the same decoding and walk (§11.10)
-			ended, last = ns.Compat.ProfileMs(), frames
+			local from, first = ns.Work.Spent()
+			result.aggroLost = AggroLoss.Compute(session, d, result, step, acc)   -- the same decoding and walk (§11.10)
+			local to, last = ns.Work.Spent()
+			card = { losses = #result.aggroLost.list, ms = from and to - from, frames = last - first + 1 }
 		end
-		edge()
 		return result
-	end)
-	local function resume()
-		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
-		if not on() then done(nil, "off") return end                    -- turned off while building (M23.4b)
-		frames = frames + 1
-		local before = first and not last and ns.Compat.ProfileMs() or nil
-		local ok, result, why = coroutine.resume(co)
-		if first and (not last or last == frames) then       -- this frame's part of the losses' work
-			local a, b = before or started, ended or ns.Compat.ProfileMs()
-			if a and b then ms = ms + b - a end
+	end, done = function(report, why, text)
+		if report then
+			if card then ns.AggroLoss.stats = card end
+			cache.s, cache.report = s, report
+		elseif text then
+			Report.lastError = text
 		end
-		if not ok then
-			Report.lastError = tostring(result)
-			done(nil, "error")
-		elseif coroutine.status(co) == "dead" then
-			if not result then done(nil, why) return end
-			if result.aggroLost then
-				ns.AggroLoss.stats = { losses = #result.aggroLost.list, ms = started and ms or nil,
-					frames = last - first + 1 }
-			end
-			cache.s, cache.report = s, result
-			done(result)
-		elseif not Scheduler.Frame(resume) then
-			resume()
-		end
-	end
-	resume()
+		done(report, why)
+	end })
 end
 
 function Report.Cached() return cache.report end

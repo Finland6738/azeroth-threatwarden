@@ -10,7 +10,7 @@ give the same results as `v1.1.0`; no limit is raised, that of the memory includ
 went from 8 to 8.5 % in M26.2 by the owner's decision, [ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)); one short session in the
 game finds nothing different.
 
-*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); the timeline is its first build (M26.4), the others follow. The owner decided that `v1.1.1` does not
+*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); the timeline is its first build (M26.4), the report the second (M26.5), the others follow. The owner decided that `v1.1.1` does not
 come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.1.2`; its tag is a separate word.*
 
 | Step | What it replaces | Memory after loading (limit 5 210 KB) | Model | Effort |
@@ -19,7 +19,7 @@ come out alone and that the tests in the game are not waited for ([SPEC-09 Q166]
 | M26.2 Room in the memory | three tables of ours | 5 172, measured | Sonnet | medium |
 | M26.3 *Jobs*, and the whole way to a library module | the timer of `Scheduler.Frame` | 5 205, measured | Sonnet | high |
 | M26.4 The timeline | the hand-made loop of `Timeline.Build` | 5 205, measured | Opus | medium |
-| M26.5 The report | the loop of `Report.Build` | at most 5 210 | Sonnet | high |
+| M26.5 The report | the loop of `Report.Build` | 5 205, measured | Sonnet | high |
 | M26.6 The metrics and the comparison | the loops of `Metrics.Build` and `Compare` | at most 5 210 | Sonnet | medium |
 | M26.7 The export | the loop of `Data/Export.lua` | at most 5 210 | Sonnet | medium |
 | M26.8 The summaries of the recordings | the loop of `Data/Storage.lua` | at most 5 210 | Sonnet | high |
@@ -190,11 +190,29 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
 - Spec: SPEC-05 §3.4, §11; ADR 0022
 - Scope: `Report.Build` through `Core/Work.lua`. The time of the *Aggro lost* card for `/atw debug` comes from `onMeasure`. Half the rows when the role signals are on is no longer needed: the time decides. `Report.Slicer` stays for the steps that still use it.
 - Done when:
-  - [ ] The same report as `v1.1.0` for every fixture, with the *Aggro lost* card and the role signals on and off.
-  - [ ] No unit over 150 000 instructions; the frame budget holds with 188 losses in one recording; at most 5 210 KB after loading.
+  - [x] The same report as `v1.1.0` for every fixture, with the *Aggro lost* card and the role signals on and off.
+  - [x] No unit over 150 000 instructions; the frame budget holds with 188 losses in one recording; at most 5 210 KB after loading.
 - Tests: `test_report.lua`, `test_reports.lua`, `test_aggro_loss.lua`, `test_frame_budget.lua`.
 - Real client: in M26.10.
 - *What the player could notice:* a large report ready sooner.
+- *Done (2026-12-28):* `Report.Build` goes through `Work.Build`: its own loop of resumes and the halved rows with the role
+  signals on are gone, and the job measures the time of the *Aggro lost* card for `/atw debug` (`Work.Spent`). The loops that had
+  no pause take one (the gaps, the chart of each unit, the card, the drops), and the gaps of the whole chart are merged once,
+  no longer once for each unit. Five recordings at the limits (the three of M26.4, one with 188 losses and one with 2 058
+  drops): 61, 53, 55, 61 and 44 → **23, 13, 14, 21 and 19** frames, the worst frame 1 358 000 → 848 000 instructions, the
+  largest piece **58 900**. A frame now takes its whole time, so in the last two the worst frame goes from 390 000 to about
+  840 000, still under the limit. The same report as `v1.1.0` for every fixture and for the five, with the card and the
+  signals on and off (`limits_report.txt` and `report_parts.txt`, made by the code of the tag). Memory after loading
+  **5 205 KB** (5 207 on `main`, same computer): four lists that nothing read are gone (`Theme.OUTCOME_TOKENS`,
+  `Theme.ACTIVE_ORDER`, `AbilityBook.READY_STATES`, `CastWatch.INTERRUPTIBLE`). `Core/Work.lua` changed once: a build done in
+  the frame that asks calls `done` outside the job, so that the build `done` asks for can run at once (the timeline behind
+  the report of a short fight). Tests changed: those that set `Report.SLICE` to cut a build now set `Report.AT_ONCE`; one of
+  `test_jobs.lua` asks the module whether the report runs, no longer the old queue; one of `test_report.lua` lets a frame
+  pass while a summary waits; the long tests of the comparison and of the export ask for the work clock and wait for the jobs
+  too, and their limit, 1.5 times the report's worst frame, is now written as the number it was (585 000): a job fills the
+  time of its frame, so it would have let them grow. The builds that still use `Report.Slicer` share the new pauses, so some
+  take a few frames more (the summaries in the frame budget 75 → 81, the comparison of 20 fights there 761 → 781), with the
+  same heaviest frame or a lower one. Nothing was tried in the game.
 
 ### M26.6 — The metrics and the comparison
 - Branch: `step/m26-6-metrics`

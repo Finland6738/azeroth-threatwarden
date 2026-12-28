@@ -1,7 +1,7 @@
 # 0039. Of azeroth-lib only Jobs is taken now
 
 - Status: Accepted; built by [M26](../roadmap/M26-azeroth-lib.md) (*Jobs* is embedded and runs the queue of
-  `Scheduler.Frame` since M26.3, the timeline is a job since M26.4, the other builds follow). Applies [ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) and makes its point 6 precise. M26.4 amends points 1 and 2 of [ADR 0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)
+  `Scheduler.Frame` since M26.3, the timeline is a job since M26.4, the report since M26.5, the other builds follow). Applies [ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) and makes its point 6 precise. M26.4 amends points 1 and 2 of [ADR 0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)
 - Date: 2026-12-27
 
 ## Context
@@ -83,6 +83,8 @@ So the adoption makes sense here for **one module of eight**. The other seven wo
   `Scheduler.Frame` runs in one job: the frames of work are the same as before, the worst of each within 1 000 instructions.
 - **The timeline (M26.4, 2026-12-28):** the shape of every build is in `Core/Work.lua`. 15 or 16 frames instead of 32 to 36 for
   recordings at the limits, no piece over 62 000 instructions, and still 5 205 KB after loading.
+- **The report (M26.5, 2026-12-28):** 13 to 23 frames instead of 44 to 61 for recordings at the limits, no piece over
+  59 000 instructions, and 5 205 KB after loading.
 - **Risk:** what 4 ms are worth in the game has never been measured. ADR 0022 refused a time limit because offline tests could not repeat it. A clock that counts instructions removes that reason.
 
 ### Timers

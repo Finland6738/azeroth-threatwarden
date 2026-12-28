@@ -73,7 +73,7 @@ describe("light work does not wait behind a long build (M26.3)", function()
 		local built = false
 		ns.Report.Build(s.id, function(report) built = report ~= nil end)
 		falsy(built)
-		truthy(S().Waiting() > 0, "the report waits in the queue")
+		truthy(ns.Work.Jobs():Count() > 0, "the report is being built")
 
 		Mock.control.Add()
 		Mock.Advance(0.02, 0.02)

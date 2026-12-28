@@ -80,6 +80,12 @@ describe("the data saved by v1.1.0 (M26.2)", function()
 		eq(Mock.ns.Bus.errorCount, 0)
 	end)
 
+	it("gives the same report with the Aggro lost card or the role signals off", function()
+		local C = common()
+		same(C, "report_parts", C.ReportParts(saved(C)))
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
 	it("resets the settings as v1.1.0 did", function()
 		local C = common()
 		C.Load(saved(C))

@@ -345,11 +345,14 @@ con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le 
 
 ### 3.4 Costruzione, riepilogo e cache
 
-- `Report.Build(id, done)` decodifica la sessione (`Storage.Decode`, con il controllo profondo di §2.2) e calcola a
-  **fette** di `Report.SLICE` = 2 500 righe (5 000 fino alla v0.11.0: il calo di M12.2 pesa sul passo del report, 2026-12-02) o eventi per frame (`Scheduler.Frame` dalla M8.6, una fetta di un solo
-  lavoro per frame), dentro o fuori dal combattimento;
+- `Report.Build(id, done)` decodifica la sessione (`Storage.Decode`, con il controllo profondo di §2.2) e calcola
+  **come lavoro di *Jobs*** (`Core/Work.lua`, M26.5, [ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)),
+  dentro o fuori dal combattimento: il limite è il tempo di ogni frame (4 ms, 1 in combattimento) e non un numero di
+  righe, con al più 150 000 istruzioni fra due sguardi all'orologio (fino alla M26.4, a fette di `Report.SLICE` = 2 500
+  righe o eventi per frame, la metà con i segnali di ruolo accesi). Con le carte *Aggro lost* e i cali accesi il report
+  è lo stesso di `v1.1.0` (test);
   `done(report)` riceve una tabella di righe `{ key, value, category, reason, args }` per l'interfaccia; il risultato
-  di un'unica passata e quello a fette sono uguali (test). Il report si tiene in memoria per l'ultima sessione aperta
+  di un'unica passata e quello spezzato sono uguali (test). Il report si tiene in memoria per l'ultima sessione aperta
   nella scheda, mai salvato; si butta a `SESSIONS_CHANGED` se quella sessione non c'è più.
 - `Report.Summary(session)` calcola `sum` (SPEC-02 §4.1) alla chiusura e al completamento di una sessione interrotta,
   sempre fuori dal combattimento, con le stesse funzioni del report.
@@ -359,9 +362,9 @@ con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le 
   M26.4 4 000, 2 500 e 4 000). Un lavoro di *Jobs* a ogni pausa guarda l'orologio; `Report.Slicer`, per le costruzioni che
   non lo sono ancora, somma la parte di frame che la pausa gli dice (`Session.FRAME_ROWS`, `FRAME_EVENTS`: i numeri di
   prima) e cede quando fa un frame intero, come prima.
-  Una registrazione di al più `Report.AT_ONCE` = **500** righe ed eventi si costruisce nel frame che la chiede; una più
-  lunga non fa nulla di pesante in quel frame e finisce in un frame suo, libero per il disegno (`Report.Slicer`, usato
-  anche da timeline, metriche ed esportazione). Il riepilogo `sum` di una registrazione lunga si fa a fette
+  Una registrazione di al più `Report.AT_ONCE` = **500** righe ed eventi si costruisce nel frame che la chiede, se quel
+  frame ha ancora tempo; una più lunga non fa nulla di pesante in quel frame e finisce in un frame suo, libero per il
+  disegno (`Core/Work.lua` per report e timeline, `Report.Slicer` per metriche ed esportazione). Il riepilogo `sum` di una registrazione lunga si fa a fette
   (`Report.SummaryTask`): la prima nel frame dopo la chiusura, nessuna in combattimento (riprende a `COMBAT_ENDED`),
   al più una registrazione lunga per frame; l'elenco la mostra quando c'è (`SESSIONS_CHANGED`), e al `PLAYER_LOGOUT`
   quello non finito si rifà al caricamento seguente. Nella scheda Reports la scelta di un report disegna **una volta**
@@ -1367,8 +1370,9 @@ Nessun frame, nessuna funzione del gioco. Si calcola **con il report**: `Report.
 chiama `AggroLoss.Compute(s, d, report, step)` sulla **stessa** decodifica `d` (nessuna seconda `Storage.Decode`),
 con i richiami `state` e `holder` di `Report.Walk` (i risultati del report non cambiano, come in M5.2 e M6.2), le righe
 numerate del preso già raccolte dal report (`unit.numbered`, con le ricerche binarie di `pointsBefore`) e al più un
-passaggio breve sugli eventi per i tagli, gli avvisi, i consigli e le morti di ogni finestra. A fette come il report
-(ADR 0022, `Scheduler.Frame`, `Report.SLICE`); il risultato sta in `report.aggroLost`, in memoria, si butta con il
+passaggio breve sugli eventi per i tagli, gli avvisi, i consigli e le morti di ogni finestra. Nello stesso lavoro del
+report (ADR 0022, M26.5), con `step` chiamato anche per ogni periodo, banda, buco e periodo osservato che guarda; il
+tempo delle carte in `/atw debug` è quello misurato dal lavoro (`Work.Spent`). Il risultato sta in `report.aggroLost`, in memoria, si butta con il
 report (§3.4): mai salvato.
 
 ```lua
@@ -1502,7 +1506,7 @@ colore `warn`, sconosciuto `text-3`) e il tooltip con categoria, base, motivo e 
 - **Card chiuse**: *and N more aggro losses* conta tutte quelle non aperte; il clic costruisce le card mancanti
   `Reports.LOSS_PER_FRAME` = 4 per frame e ricorda la registrazione aperta fino al `/reload`. Le prime tre card si
   preparano in anticipo con quelle delle unità (ADR 0022).
-- **Replay**: con l'interruttore la finestra chiede `Report.Build` della sua sessione (a fette, in cache) per il tooltip
+- **Replay**: con l'interruttore la finestra chiede `Report.Build` della sua sessione (un lavoro, in cache) per il tooltip
   del marcatore e il dettaglio dell'evento; `Replay.Include` mette il preso e il vecchio detentore fra le serie (al posto
   delle ultime scelte in automatico, di quelle del giocatore solo se sono tutte sue, mai l'uno dell'altro); il filtro
   *Alerts & tips* passa a *Key events*; nella finestra stretta si mostra il dettaglio.

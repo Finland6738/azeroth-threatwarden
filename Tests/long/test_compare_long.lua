@@ -1,7 +1,6 @@
 -- What a comparison of twenty fights may cost (run_tests.py --long, SPEC-06 §2.4, M6.3): twenty sessions of the same
 -- enemy at the row limit (30 000 rows: 40 units for 750 recording ticks), compared with Compare.Build. The queue builds
--- one session at a time with Metrics.Build in slices; every frame of it is measured against the worst frame of the
--- report built in slices on the same kind of session (Report.Build: the report's budget, SPEC-05 §3.4), and the memory
+-- one session at a time with Metrics.Build in slices; every frame of it is measured against SLICED, and the memory
 -- after the comparison must not grow past what the cache of the metrics holds. Offline numbers on the mock client: the
 -- cost in the game is the probe's P10.
 --
@@ -9,15 +8,17 @@
 
 local UNITS, TICKS, STEP, FIGHTS = 40, 750, 5, 20
 
--- A frame of the queue may cost at most this much more than the report's worst frame: the metrics' passes over the
--- events and the rows do a little more per row than the report's. Since M8.6 the decoding is cut over frames too and
--- the work of the coroutines counts; no frame costs more than FRAME (SPEC-08 §8).
-local FRAME_FACTOR = 1.5
+-- A frame of the queue may cost at most SLICED: 1.5 times the worst frame of the report of the same kind of session
+-- while it was cut by rows too (390 000, until M26.5; a job fills the time of its frame, so it is no measure any more).
+-- Since M8.6 the decoding is cut over frames too and the work of the coroutines counts; no frame, the report's neither,
+-- costs more than FRAME (SPEC-08 §8).
+local SLICED = 585000
 local FRAME = 1000000
 -- What a second comparison of the same twenty fights (all from the cache) may leave in memory.
 local REPEAT_KB = 256
 
 before_boot(function(M)
+	M.WorkClock()      -- the report is a job of AzerothLib-Jobs-1.0, cut by its work (M26.5)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		analytics = true }
 end)
@@ -59,12 +60,12 @@ local function fullSession(k)
 	return s
 end
 
--- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame), each measured; returns the worst
--- frame and how many frames there were.
+-- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame) or a job runs (the report, M26.5),
+-- each measured; returns the worst frame and how many frames there were.
 local function pump(start)
-	local Scheduler = Mock.ns.Scheduler
+	local Scheduler, Jobs = Mock.ns.Scheduler, Mock.ns.Work.Jobs()
 	local worst, count = T.instructions(start, 1000), 1
-	while Scheduler.Waiting() > 0 do
+	while Scheduler.Waiting() > 0 or Jobs:Count() > 0 do
 		local work = T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000)
 		count = count + 1
 		if work > worst then worst = work end
@@ -107,7 +108,7 @@ describe("the cost of a comparison of twenty fights at the row limit (SPEC-06 §
 		eq(Metrics.CacheSize(), 5)
 		T.log(("comparison: worst frame %d instructions over %d frames (%.2f of the report's)"):format(worst, count,
 			worst / reportWorst))
-		truthy(worst <= reportWorst * FRAME_FACTOR, ("worst frame %d, report %d"):format(worst, reportWorst))
+		truthy(worst <= SLICED, ("worst frame %d, at most %d"):format(worst, SLICED))
 		truthy(worst <= FRAME and reportWorst <= FRAME, ("a frame of %d instructions"):format(math.max(worst, reportWorst)))
 		truthy(count >= FIGHTS, "one session at a time")
 		small = nil

@@ -63,7 +63,6 @@ CastWatch.ADVICE_SETTING = "account.settings.advice.enabled"
 CastWatch.SETTING = "account.settings.tactics.enabled"
 CastWatch.EVENTS = { "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_INDOORS" }
 CastWatch.AURA_EVENTS = { "UNIT_AURA", "UNIT_AURA_BLOCKED" }
-CastWatch.INTERRUPTIBLE = { "yes", "no", "unknown" }
 
 CastWatch.enabled = false     -- the Bus listeners are there (switch on, PLAYER_LOGIN)
 CastWatch.active = false      -- the watch reads (switch, Coach and settings on)

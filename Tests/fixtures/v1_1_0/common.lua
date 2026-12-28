@@ -197,11 +197,11 @@ local function digest(value)
 	return table.concat(out, "\n")
 end
 
--- The recording at the limits number `i`, stored in the client as it is.
-function C.AddLimit(i)
+-- The recording at the limits number `i` (of `list`, by default C.LIMITS), stored in the client as it is.
+function C.AddLimit(i, list)
 	local ns = Mock.ns
 	truthy(ns.Config:Set("account.settings.recording.maxKB", ns.Config.RECORDING.maxKB.max))
-	local s = limitSession(C.LIMITS[i])
+	local s = limitSession((list or C.LIMITS)[i])
 	truthy(ns.Storage.Add(s))
 	return s
 end
@@ -214,6 +214,89 @@ function C.Limits()
 		local model = build("timeline", function(done) Mock.ns.Timeline.Build(s.id, done) end)
 		out[#out + 1] = ("[%s] %d rows, %d events\n%s\n"):format(case.name, model.rows, model.ne, digest(model))
 		truthy(Mock.ns.Storage.Delete(s.id))
+	end
+	return table.concat(out)
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The reports with their parts on and off (M26.5): the *Aggro lost* card and the role signals
+---------------------------------------------------------------------------------------------------------------------
+C.PARTS = {
+	{ name = "all", off = {} },
+	{ name = "no-aggrolost", off = { "aggroLost" } },
+	{ name = "no-signals", off = { "signals" } },
+	{ name = "neither", off = { "aggroLost", "signals" } },
+}
+
+-- The recordings at the limits, one with an aggro loss every 2 s (188 of them) as Tests/long/test_frame_budget.lua
+-- makes it, and one full of percentage drops: the same unit holds the mob all along (a drop is counted only when the
+-- holder has held for 3 s).
+C.REPORT_LIMITS = { C.LIMITS[1], C.LIMITS[2], C.LIMITS[3],
+	{ name = "losses", units = 40, ticks = 750, tick = function(S, s, i, t)
+		for u = 1, 40 do
+			local p = u == 2 and 1000 or (i * 7 + u * 13) % 1100
+			S.AddRow(s, t, 1, u, p, p >= 1000 and "3" or "0")
+		end
+		for u = 3, 12 do
+			local now = (i + u) % 4 == 0 and "W" or ((i + u) % 11 == 0 and "D" or "S")
+			if i % 3 == 0 and s.ne < 5900 then S.AddEvent(s, t, "S", 1, u, 0, now, "S") end
+		end
+		if s.ne < 5950 then
+			if i % 4 == 1 then S.AddEvent(s, t, "A", 1, 3 + i % 38, 2, "0", "1")
+			elseif i % 4 == 3 then S.AddEvent(s, t, "A", 1, 2, 3 + (i - 2) % 38, "1", "0") end
+		end
+	end },
+	{ name = "drops", units = 40, ticks = 750, tick = function(S, s, i, t)
+		if i == 1 then S.AddEvent(s, t, "A", 1, 2, 0, "0", "1") end
+		for u = 1, 40 do
+			local p = u == 2 and 1000 or (i * 70 + u * 130) % 990
+			S.AddRow(s, t, 1, u, p, u == 2 and "3" or "0")
+		end
+	end } }
+
+local function turnOff(part)
+	for _, id in ipairs(part.off) do
+		truthy(Mock.ns.Config:Set("account.settings.features." .. id, false), id)
+	end
+	Mock.Advance(1)
+end
+
+local function report(id)
+	return build("report", function(done) Mock.ns.Report.Build(id, done) end)
+end
+
+-- The reports of the three saved fights with a part off, one digest of each part of the report. (With every part on
+-- they are the files fight1_report.txt and its two sisters.)
+function C.ReportParts(saved)
+	local out = {}
+	for _, part in ipairs(C.PARTS) do
+		if #part.off > 0 then
+			C.Load(saved)
+			turnOff(part)
+			local ids = {}
+			for _, s in ipairs(AzerothThreatwardenDB.sessions) do ids[#ids + 1] = s.id end
+			for i, id in ipairs(ids) do
+				out[#out + 1] = ("[fight%d %s]\n%s\n"):format(i, part.name, digest(report(id)))
+			end
+		end
+	end
+	return table.concat(out)
+end
+
+-- The report of each recording at the limits with each choice of parts: one digest of each part of the report, and
+-- how many losses and drops it holds. `note` (may be nil) is called after each recording is stored.
+function C.LimitReports(saved)
+	local out = {}
+	for i = 1, #C.REPORT_LIMITS do
+		for _, part in ipairs(C.PARTS) do
+			C.Load(saved)
+			turnOff(part)
+			local s = C.AddLimit(i, C.REPORT_LIMITS)
+			local r = report(s.id)
+			local losses = r.rows.aggroLosses.value
+			out[#out + 1] = ("[%s %s] %s losses, %s drops\n%s\n"):format(C.REPORT_LIMITS[i].name, part.name,
+				tostring(losses and #losses), tostring(r.drops and r.drops.value), digest(r))
+		end
 	end
 	return table.concat(out)
 end
