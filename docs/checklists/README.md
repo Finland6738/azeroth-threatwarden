@@ -34,5 +34,6 @@ reported with the *In-game test report* issue form.
 | [M23.md](M23.md) | M23 The player chooses the features | written, **not run yet** (the `featuretoggles` switch is on from `v0.23.0`; on `v0.23.0`) |
 | [M24.md](M24.md) | M24 Crowd control announcement and ground pool alert | written, **not run yet** (two switches, on from `v0.23.0`; the announcement needs a second player; on `v0.23.0`) |
 | [M25.md](M25.md) | M25 The What's new popup | written, **not run yet** (the `news` switch is on and the folder in the package from `v0.24.0`: run it on that release; one step edits a line of the saved file) |
+| [M26.md](M26.md) | M26 The shared library | written, **not run yet** (no switch; one client and one character, about 20 minutes; on a build of `main`, before `v1.1.2`) |
 | [abilities.md](abilities.md) | M16 The ability table, class by class | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
 | [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (`v1.0.0` came out before it, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md); it runs on the latest published version, now `v1.1.0`) |

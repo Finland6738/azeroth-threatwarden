@@ -10,7 +10,7 @@ give the same results as `v1.1.0`; no limit is raised, that of the memory includ
 went from 8 to 8.5 % in M26.2 by the owner's decision, [ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)); one short session in the
 game finds nothing different.
 
-*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); every build is its job since M26.8, and the long chart since M26.9, which removed the addon's own queue. What is left is the session in the game (M26.10). The owner decided that `v1.1.1` does not
+*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); every build is its job since M26.8, and the long chart since M26.9, which removed the addon's own queue. What is left is the session in the game, with [its checklist](../checklists/M26.md), and the release (M26.R). The owner decided that `v1.1.1` does not
 come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.1.2`; its tag is a separate word.*
 
 | Step | What it replaces | Memory after loading (limit 5 210 KB) | Model | Effort |
@@ -329,8 +329,10 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
   9. Another addon that embeds the library, if the owner has one installed: both work.
   10. Only if a point fails: the same point with the published `v1.1.0`, then with a build of `a7c6ebd` (`v1.1.1`), to know which work brought the defect (Q166, Q167).
 - Done when:
-  - [ ] The checklist has every *Real client* line of M26.2 to M26.9, and is in the index of the checklists.
+  - [x] The checklist has every *Real client* line of M26.2 to M26.9, and is in the index of the checklists.
 - Real client: the owner runs it once.
+- *Done (2026-12-28):* [`docs/checklists/M26.md`](../checklists/M26.md), six sections and a table that says where each *Real client* line is
+  checked. **The session itself is not done**: it is the owner's, and M26.R waits for it.
 
 ### M26.R — Release preparation
 - Branch: `chore/release-v1-1-2`

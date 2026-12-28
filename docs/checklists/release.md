@@ -156,6 +156,9 @@ version; on this one:
 | [M25](M25.md) | the What's new popup: the *What's new* button, the switch, the window | `news` is on from `v0.24.0`; one step edits a line of your saved file; best run first on a character that has not seen it | | |
 | [abilities.md](abilities.md) | the ability table, class by class (M16) | one character per class you have; with check P15 | | |
 
+[M26](M26.md), the shared library, is not in this table: it changes only how the long work runs and is run on a build of
+`main`, before `v1.1.2`.
+
 ## 5. Definition of Done, item by item
 
 The twelve items of [SPEC-08 §5](../specs/SPEC-08-quality-probe-release.md#5-definition-of-done-dellmvp-fonte-18). An

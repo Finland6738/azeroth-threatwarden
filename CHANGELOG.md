@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- M26.10: the checklist of the one session in the game that M26 asks for, [`docs/checklists/M26.md`](docs/checklists/M26.md), for the
+  owner to run on a build of `main`. It is written and not run.
 - **A long chart is filled in sooner** (M26.9, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the timeline of a
   long recording, in a report and in the replay, is drawn as a job of *Jobs*, with a limit of time for each frame and no longer a number of
   regions. In the offline tests recordings at the limits take 3 to 9 frames in place of 4 to 24; the heaviest frame goes from 634 000
