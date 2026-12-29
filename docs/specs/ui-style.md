@@ -38,8 +38,8 @@ barre della threat e quattro **token di stato** uguali in ogni tema (§4.2).
 
 I file media hanno i nomi di Accord (`rr_fill_8`, `rr_ring_12`, `shadow`, `glow_s`, `logo_256`, `logo_64`, `icons`…)
 più i loghi NEBULA e, dal M1.6, `rr_fill_4` e `rr_ring_4` (la barra della threat) e `dash` (il tratteggio dello stato
-sconosciuto, ripetuto in orizzontale); il foglio di icone aggiunge le icone di §3.4. `logo_256` è il logo intero,
-`logo_64` il riquadro intorno allo scudo, perché a 18 pt si legga. `UI/Assets.lua` resta la tabella unica di texture e
+sconosciuto, ripetuto in orizzontale); il foglio di icone aggiunge le icone di §3.4. `logo_256` e
+`logo_64` sono il riquadro intorno allo scudo del logo disegnato per le misure piccole (`assets/logo-icon.jpg`), perché a 18 pt si legga. `UI/Assets.lua` resta la tabella unica di texture e
 font.
 
 ## 2. Impostazioni dell'aspetto
@@ -401,22 +401,22 @@ Cinque oggetti font nuovi, creati **solo** quando la finestra si costruisce per 
 `NewsLabel` (12); il resto usa `H1`, `H2` e `Body`. I punti chiusi del modello erano in `outline`, che sul logo scende fino a 2,1:1: sono in
 `text-3`, più piccoli di quello aperto, così non si distinguono solo dal colore.
 
-**Contrasto del testo sul logo**, misurato il 2026-12-20 su ogni pixel della texture (`python -X utf8 tools/mockup_news.py`): il testo
+**Contrasto del testo sul logo**, misurato il 2026-12-29, con il logo disegnato per le misure piccole, su ogni pixel della texture (`python -X utf8 tools/mockup_news.py`): il testo
 sulla finestra senza logo → il pixel **peggiore** del logo al 18 %, con il suo canale alfa.
 
 | Testo | Minimo | Nebula | Warden | Aurora |
 |---|---|---|---|---|
-| `text-1` (titoli, passi) | 4,5:1 | 16,99 → **10,25** | 14,18 → **8,08** | 17,41 → **11,45** |
-| `text-2` (righe, che cos'è, croce) | 4,5:1 | 10,25 → **6,19** | 10,10 → **5,75** | 8,57 → **5,64** |
-| `accent-text` (versione, numeri, frecce) | 4,5:1 | 8,30 → **5,01** | 8,94 → **5,09** | 7,13 → **4,69** |
-| `text-3` (i punti, non testo) | 3:1 | 6,37 → 3,84 | 6,72 → 3,83 | 6,10 → 4,01 |
+| `text-1` (titoli, passi) | 4,5:1 | 16,99 → **10,34** | 14,18 → **8,14** | 17,41 → **11,63** |
+| `text-2` (righe, che cos'è, croce) | 4,5:1 | 10,25 → **6,24** | 10,10 → **5,80** | 8,57 → **5,72** |
+| `accent-text` (versione, numeri, frecce) | 4,5:1 | 8,30 → **5,05** | 8,94 → **5,13** | 7,13 → **4,77** |
+| `text-3` (i punti, non testo) | 3:1 | 6,37 → 3,88 | 6,72 → 3,86 | 6,10 → 4,07 |
 | `accent-text` nei cerchi `secondary-container` | 4,5:1 | 5,48 | 5,46 | 5,01 |
 | `on-accent` su `accent` | 4,5:1 | 7,59 | 6,99 | 7,13 |
 
-Al **20 %** `accent-text` scende a 4,46 in Aurora, al 22 % sotto 4,5 in tutti e tre (4,31, 4,41, 4,24): il 18 % approvato regge, con poco margine, e un
+Al **20 %** `accent-text` scende a 4,53 in Aurora, al 22 % sotto 4,5 in tutti e tre (4,36, 4,46, 4,32): il 18 % approvato regge, con poco margine, e un
 cambio di `accent-text` in un tema va rimisurato. **Dal M25.5** il conto si rifà da solo sulla texture che si spedisce (`logo_news_256.tga`, 256 × 256),
 con ogni colore arrotondato a 8 bit come lo schermo: `Tests/test_theme.lua` per ogni pixel e ogni tema, `python -X utf8 tools/mockup_news.py` per le altre opacità. I numeri
-della tabella sono quelli misurati sulla texture, uguali a quelli del 2026-12-20.
+della tabella sono quelli misurati sulla texture; con il logo di prima (2026-12-20) erano un poco più bassi.
 
 ![Il riepilogo in Aurora (anteprima di progetto)](mockups/previews/news-summary-aurora-it.webp)
 ![Il dettaglio in Warden (anteprima di progetto)](mockups/previews/news-detail-warden-it.webp)
@@ -726,7 +726,7 @@ pomello o con il riempimento del segmento. L'eccezione è scritta, con il valore
 
 | Elemento | Dove |
 |---|---|
-| Logo dell'addon (`assets/logo-source.webp`, lo scudo runico) | barra del titolo (18 pt nella compatta, 24 pt nella ampia), pulsante della minimappa, voce dell'Addon Compartment (`## IconTexture`), pagina Info; texture `logo_256` e `logo_64` generate da `tools/make_media.py` (M1.6); attenuato al 20 % dietro il testo della scheda Monitor vuota; senza il suo sfondo scuro e al 18 % dietro il popup delle novità (§3.16, `logo_news_256`, M25) |
+| Logo dell'addon in gioco (`assets/logo-icon.jpg`, lo scudo runico disegnato per le misure piccole; `assets/logo-source.webp` resta quello delle pagine) | barra del titolo (18 pt nella compatta, 24 pt nella ampia), pulsante della minimappa, voce dell'Addon Compartment (`## IconTexture`), pagina Info; texture `logo_256` e `logo_64` generate da `tools/make_media.py` (M1.6); attenuato al 20 % dietro il testo della scheda Monitor vuota; senza il suo sfondo scuro e al 18 % dietro il popup delle novità (§3.16, `logo_news_256`, M25) |
 | Loghi NEBULA (`assets/nebula-logo-dark.png`, `assets/nebula-logo-light.png`) | solo nei crediti (Info, M1.8): quello scuro in Nebula e Warden, quello chiaro in Aurora; usati con il permesso della gilda |
 | Crediti | *Created and designed by Finland. Made with the Italian guild NEBULA.*, repository (codice, manuale, segnalazioni) e Ko-fi (caselle da copiare), licenza GPL-3.0, `docs/third-party.md`, avviso di fan-made non affiliato a Blizzard |
 

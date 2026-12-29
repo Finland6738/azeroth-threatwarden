@@ -416,7 +416,7 @@ targa, quindi nulla nasce dopo il riscaldamento, come prima.
 
 ## 8. Il logo e l'accessibilità
 
-La figura è `logo_news_256` (256 × 256, 256 KB), fatta da `tools/make_media.py` (`news_logo`) da `assets/logo-source.webp`: lo scudo
+La figura è `logo_news_256` (256 × 256, 256 KB), fatta da `tools/make_media.py` (`news_logo`) da `assets/logo-icon.jpg`: lo scudo
 intero, il fumo, le rune e le scintille secondo la loro luce, lo sfondo scuro tolto con il canale alfa, il bordo che svanisce
 dopo il 72 % del raggio. Già oggi lo strumento ne scrive una copia in `assets/logo-news.webp`, usata dalle anteprime. A 512 pixel
 la differenza al 18 % quasi non si vede e il file pesa quattro volte tanto.

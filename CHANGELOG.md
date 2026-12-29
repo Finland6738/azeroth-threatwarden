@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **A clearer logo in the game**: the shield is drawn again for small sizes, with a plain background and less empty margin. You see it on the
+  minimap button, in the list of addons, in the title bars, on the *Info* page and, faintly, behind the *What's new* window, where every text keeps
+  4.5:1 or more in the three themes, a little more than before. Not tried in the game.
+
 ## [1.2.0] - 2026-12-28
 
 ### What you get

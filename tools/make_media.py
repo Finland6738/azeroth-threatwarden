@@ -24,8 +24,8 @@ file belongs to a theme. All files are 32-bit uncompressed TGA with power-of-two
   direction         256x64   the two arcs of an enemy behind the camera (M22.3, SPEC-11 §11.4), one per 128x64 cell:
                              behind-careful a thin open arc, behind-may a thick one with a full dot under it; each arc
                              fills the top 40 rows of its cell (the frame shows it 160x40). Our own drawing
-  logo_256                   the addon logo from assets/logo-source.webp, the whole picture
-  logo_64                    the same, cut to the square around the shield so that it reads at 18-64 px
+  logo_256, logo_64          the addon logo drawn for small sizes, from assets/logo-icon.jpg, cut to the square around the
+                             shield so that it reads at 18-64 px (assets/logo-source.webp is the logo of the pages)
   nebula_dark_256, nebula_light_256
                              the NEBULA guild logos for the credits (assets/nebula-logo-dark.png / -light.png, used with
                              the guild's permission): 256 wide, aspect ratio kept by padding with transparency
@@ -51,8 +51,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "AzerothThreatwarden", "Media")
 NEWS_OUT = os.path.join(ROOT, "AzerothThreatwarden_News", "Media")   # the folder loaded on demand has its own (ADR 0036)
 SS = 4   # supersampling
-# The square of the logo source (left, top, right, bottom) that logo_64 shows: the shield and most of the flame.
-LOGO_CROP = (112, 100, 912, 900)
+# The square of assets/logo-icon.jpg (left, top, right, bottom) that the logo textures show: the picture without its empty
+# margin, wide enough that a round mask cuts nothing that matters.
+LOGO_CROP = (84, 60, 968, 944)
 # The logo behind the What's new popup (SPEC-13 section 8): its size, the outline of the shield in points of the 1024 px
 # source (what is inside it stays whole, the dark wood too), the light a pixel needs to start to show and to show whole
 # outside it (smoke, runes and sparks), and the part of the radius after which the picture fades to nothing.
@@ -662,7 +663,7 @@ def fit_width(img, width):
 def news_logo(size=NEWS_LOGO_SIZE):
     """The addon's logo with its dark backdrop removed through the alpha channel: the shield whole, the smoke, the runes
     and the sparks by their own light, and a round edge that fades out. An RGBA picture in its own colours."""
-    img = Image.open(os.path.join(ROOT, "assets", "logo-source.webp")).convert("RGB")
+    img = Image.open(os.path.join(ROOT, "assets", "logo-icon.jpg")).convert("RGB")
     red, green, blue = img.split()
     light = ImageChops.lighter(ImageChops.lighter(red, green), blue).filter(ImageFilter.GaussianBlur(1.5))
     low, high = NEWS_LIGHT
@@ -715,8 +716,8 @@ def main():
     made.append(save(white(sheet), "icons"))
     made.append(save(white(call_sheet()), "call_icons"))
     made.append(save(white(behind_sheet()), "direction"))
-    logo = Image.open(os.path.join(ROOT, "assets", "logo-source.webp")).convert("RGBA")
-    made.append(save(logo.resize((256, 256), Image.LANCZOS), "logo_256"))
+    logo = Image.open(os.path.join(ROOT, "assets", "logo-icon.jpg")).convert("RGBA")
+    made.append(save(logo.crop(LOGO_CROP).resize((256, 256), Image.LANCZOS), "logo_256"))
     made.append(save(logo.crop(LOGO_CROP).resize((64, 64), Image.LANCZOS), "logo_64"))
     for theme in ("dark", "light"):
         made.append(save(fit_width(Image.open(os.path.join(ROOT, "assets", f"nebula-logo-{theme}.png")), 256),

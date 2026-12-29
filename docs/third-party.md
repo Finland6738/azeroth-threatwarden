@@ -85,14 +85,14 @@ covered by the GPL-3.0.
 
 | Files | Source | Rights |
 |---|---|---|
-| `logo_256.tga` (the whole picture), `logo_64.tga` (cut to the square around the shield) | `assets/logo-source.webp`, the addon's logo, **supplied by the repository owner** | the owner's picture, shipped as the addon's logo |
+| `logo_256.tga`, `logo_64.tga` (cut to the square around the shield) | `assets/logo-icon.jpg`, the addon's logo drawn for small sizes, **supplied by the repository owner** | the owner's picture, shipped as the addon's logo |
 | `nebula_dark_256.tga`, `nebula_light_256.tga` | `assets/nebula-logo-dark.png`, `assets/nebula-logo-light.png`, the logos of the Italian guild NEBULA | **used with the guild's permission** for the credits; not covered by the GPL-3.0 grant for any other use |
 
 ### The What's new popup's logo (`AzerothThreatwarden_News/Media/`)
 
 | Files | Source | Rights |
 |---|---|---|
-| `logo_news_256.tga` (256 × 256, shown at 18 % behind the text of the popup) | `assets/logo-source.webp`, the same picture as `logo_256.tga`, **supplied by the repository owner**, with its dark backdrop taken away through the alpha channel and a round edge that fades out (`news_logo` of `tools/make_media.py`) | the owner's picture, shipped as the addon's logo; no other source is mixed in |
+| `logo_news_256.tga` (256 × 256, shown at 18 % behind the text of the popup) | `assets/logo-icon.jpg`, the same picture as `logo_256.tga`, **supplied by the repository owner**, with its dark backdrop taken away through the alpha channel and a round edge that fades out (`news_logo` of `tools/make_media.py`) | the owner's picture, shipped as the addon's logo; no other source is mixed in |
 
 The folder that holds it is loaded on demand ([ADR 0036](adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)); it carries
 this one texture of its own and uses the fonts and shapes of the addon.

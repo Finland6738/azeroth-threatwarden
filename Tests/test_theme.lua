@@ -1607,9 +1607,9 @@ describe("the text over the logo of the What's new popup (ui-style §3.16)", fun
 
 	-- ui-style §3.16, "Contrasto del testo sul logo": the pixel that is worst for each ink, in each theme
 	local TABLE = {
-		nebula = { ["text-1"] = 10.25, ["text-2"] = 6.19, ["accent-text"] = 5.01, ["text-3"] = 3.84 },
-		warden = { ["text-1"] = 8.08, ["text-2"] = 5.75, ["accent-text"] = 5.09, ["text-3"] = 3.83 },
-		aurora = { ["text-1"] = 11.45, ["text-2"] = 5.64, ["accent-text"] = 4.69, ["text-3"] = 4.01 },
+		nebula = { ["text-1"] = 10.34, ["text-2"] = 6.24, ["accent-text"] = 5.05, ["text-3"] = 3.88 },
+		warden = { ["text-1"] = 8.14, ["text-2"] = 5.80, ["accent-text"] = 5.13, ["text-3"] = 3.86 },
+		aurora = { ["text-1"] = 11.63, ["text-2"] = 5.72, ["accent-text"] = 4.77, ["text-3"] = 4.07 },
 	}
 
 	for _, theme in ipairs(THEMES) do
