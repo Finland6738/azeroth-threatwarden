@@ -19,6 +19,21 @@ News.Register("enUS", {
 	NEWS_TIP_NEXT = "Next",
 	NEWS_TIP_DONE = "Done",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "A legend in the game",
+	N1_3_0_LEGEND_L = "What every colour, icon and mark means.",
+	N1_3_0_LEGEND_W = "A page of Settings shows each one with a picture, only for what you have switched on. Not tried in the game yet.",
+	N1_3_0_LEGEND_1 = "Open Settings, then the Legend page.",
+	N1_3_0_LEGEND_2 = "Or type /atw legend in the chat.",
+	N1_3_0_WARD_T = "Ward, the tank's state",
+	N1_3_0_WARD_L = "Holding an enemy without being a tank is now Danger.",
+	N1_3_0_WARD_W = "A tank who holds an enemy with room reads Ward, not Safe, with a magnet and its own colour. Not tried in the game yet.",
+	N1_3_0_WARD_1 = "Set the tank role, or holding an enemy reads Danger.",
+	N1_3_0_WARD_2 = "Alone, holding an enemy is Danger, tank or not.",
+	N1_3_0_WARD_3 = "Your pet holding it stays Safe, if the group has no tank.",
+	N1_3_0_PLATES_T = "Nameplates stay the addon's",
+	N1_3_0_PLATES_L = "The game's should not come back in a fight. Not tried yet.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Reports have their own window",
 	N1_2_0_REPORTS_L = "The Monitor stays open beside it. Every fight is a row.",
@@ -42,15 +57,5 @@ News.Register("enUS", {
 	N1_1_0_COACHMAY_L = "The Coach no longer says you can when it is not known.",
 	N1_1_0_TOOLTIPS_T = "Tooltips in the theme's colours",
 	N1_1_0_TOOLTIPS_L = "Every tooltip of the addon, the minimap button's too.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Version 1.0.0: all the functions",
-	N1_0_0_V1_L = "Every function is in. Some are not tried in the game yet.",
-	N1_0_0_TIMETOPULL_T = "Time to pull, in Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "A prediction: when a mob may change hands, up to 10 s.",
-	N1_0_0_PREAGGRO_T = "Count enemies before a pull",
-	N1_0_0_PREAGGRO_L = "A guess, off until you turn it on in Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Signal: may flee",
-	N1_0_0_COACHFLEE_L = "Quiet for now: it waits for a check in the game.",
 
 } end)

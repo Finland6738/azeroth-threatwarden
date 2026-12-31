@@ -1,6 +1,6 @@
 -- Italian news texts (M25.4, SPEC-13 §5): exactly the keys of enUS.lua (tools/check_news.py refuses anything else).
--- Read and approved by the owner on 2026-12-21, those of 1.1.0 on 2026-12-26 (SPEC-08 LOC-08), so LANGUAGE_REVIEW is "reviewed"; a correction is welcome in a pull
--- request. The names of the pages and options are the ones of this language's file in
+-- Read and approved by the owner on 2026-12-21, those of 1.1.0 on 2026-12-26, of 1.2.0 on 2026-12-28 and of
+-- 1.3.0 on 2026-12-31 (SPEC-08 LOC-08), so LANGUAGE_REVIEW is "reviewed"; a correction is welcome in a pull request. The names of the pages and options are the ones of this language's file in
 -- the core (AzerothThreatwarden/Locales/); the fixed words are in docs/translations/glossary.md.
 local _, News = ...
 local ns = News.ns
@@ -19,6 +19,21 @@ News.Register("itIT", {
 	NEWS_TIP_BACK = "Indietro",
 	NEWS_TIP_NEXT = "Avanti",
 	NEWS_TIP_DONE = "Fine",
+
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Una legenda nel gioco",
+	N1_3_0_LEGEND_L = "Che cosa vuol dire ogni colore, icona e segno.",
+	N1_3_0_LEGEND_W = "Una pagina delle Impostazioni li mostra con un disegno, solo per ciò che hai acceso. Non ancora provata nel gioco.",
+	N1_3_0_LEGEND_1 = "Apri le Impostazioni, poi la pagina Legenda.",
+	N1_3_0_LEGEND_2 = "Oppure scrivi /atw legend in chat.",
+	N1_3_0_WARD_T = "Guardia, lo stato del tank",
+	N1_3_0_WARD_L = "Chi tiene un nemico senza essere tank ora vede Pericolo.",
+	N1_3_0_WARD_W = "Un tank che tiene un nemico con margine vede Guardia e non Sicuro, con una calamita e un colore suo. Non ancora provato nel gioco.",
+	N1_3_0_WARD_1 = "Imposta il ruolo di tank: senza, tenere un nemico è Pericolo.",
+	N1_3_0_WARD_2 = "Da solo, tenere un nemico è Pericolo, tank o no.",
+	N1_3_0_WARD_3 = "Se lo tiene il tuo famiglio e nel gruppo non c'è un tank, resta Sicuro.",
+	N1_3_0_PLATES_T = "Le targhe restano quelle dell'addon",
+	N1_3_0_PLATES_L = "In combattimento non dovrebbero tornare quelle del gioco. Non ancora provato.",
 
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "I report hanno la loro finestra",
@@ -43,15 +58,5 @@ News.Register("itIT", {
 	N1_1_0_COACHMAY_L = "Il Coach non dice più che puoi interrompere quando non si sa.",
 	N1_1_0_TOOLTIPS_T = "I tooltip nei colori del tema",
 	N1_1_0_TOOLTIPS_L = "Tutti quelli dell'addon, anche quello del pulsante sulla minimappa.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versione 1.0.0: tutte le funzioni",
-	N1_0_0_V1_L = "Ogni funzione è nell'addon. Alcune non sono ancora provate nel gioco.",
-	N1_0_0_TIMETOPULL_T = "Tempo al pull, in Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Una previsione: quando un mob potrebbe cambiare mani, fino a 10 s.",
-	N1_0_0_PREAGGRO_T = "Contare i nemici prima di un pull",
-	N1_0_0_PREAGGRO_L = "Un'ipotesi, spenta finché non la accendi in Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Segnale: potrebbe fuggire",
-	N1_0_0_COACHFLEE_L = "Per ora tace: aspetta una prova nel gioco.",
 
 } end)

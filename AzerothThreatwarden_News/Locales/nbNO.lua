@@ -20,6 +20,21 @@ News.Register("nbNO", {
 	NEWS_TIP_NEXT = "Neste",
 	NEWS_TIP_DONE = "Ferdig",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "En forklaring i spillet",
+	N1_3_0_LEGEND_L = "Hva hver farge, hvert ikon og tegn betyr.",
+	N1_3_0_LEGEND_W = "En side i Innstillinger viser hver med et bilde, bare for det du har slått på. Ikke prøvd i spillet ennå.",
+	N1_3_0_LEGEND_1 = "Åpne Innstillinger og deretter siden Forklaring.",
+	N1_3_0_LEGEND_2 = "Eller skriv /atw legend i chatten.",
+	N1_3_0_WARD_T = "Vakt, tankens tilstand",
+	N1_3_0_WARD_L = "Å holde en fiende uten å være tank er nå Fare.",
+	N1_3_0_WARD_W = "En tank som holder en fiende med spillerom, ser Vakt i stedet for Trygg, med en magnet og egen farge. Ikke prøvd i spillet ennå.",
+	N1_3_0_WARD_1 = "Velg tankrollen, ellers er det Fare å holde en fiende.",
+	N1_3_0_WARD_2 = "Alene er det Fare å holde en fiende, tank eller ikke.",
+	N1_3_0_WARD_3 = "Holder kjæledyret ditt den og gruppen mangler tank, er det Trygg.",
+	N1_3_0_PLATES_T = "Tilleggets navneplater blir",
+	N1_3_0_PLATES_L = "Spillets bør ikke komme tilbake i kamp. Ikke prøvd ennå.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Rapporter har sitt eget vindu",
 	N1_2_0_REPORTS_L = "Monitor blir stående åpen ved siden av. Hver kamp er en rad.",
@@ -43,15 +58,5 @@ News.Register("nbNO", {
 	N1_1_0_COACHMAY_L = "Coach sier ikke lenger at du kan avbryte når det ikke er kjent.",
 	N1_1_0_TOOLTIPS_T = "Verktøytips i temaets farger",
 	N1_1_0_TOOLTIPS_L = "Alle tilleggets verktøytips, også minikartknappens.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versjon 1.0.0: alle funksjoner",
-	N1_0_0_V1_L = "Hver funksjon er i addonet. Noen er ennå ikke prøvd i spillet.",
-	N1_0_0_TIMETOPULL_T = "Tid til pull, i Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "En forutsigelse: når en mob kan bytte holder, opptil 10 s.",
-	N1_0_0_PREAGGRO_T = "Tell fiender før en pull",
-	N1_0_0_PREAGGRO_L = "En gjetning, av til du slår den på i Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Signal: kan flykte",
-	N1_0_0_COACHFLEE_L = "Stille inntil videre: den venter på en sjekk i spillet.",
 
 } end)

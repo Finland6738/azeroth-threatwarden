@@ -10,6 +10,7 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   `v0.13.0`); M20 and M21 came out together as `v0.21.0`, with Vigilwarden and the pet's Coach tips; M22 as
   `v0.22.0`; M23 and M24 as `v0.23.0`; M25 as `v0.24.0` (2026-12-21), the *What's new* window; the MVP is `v0.4.0`. The latest
   release is
+  [`v1.3.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.3.0) (2026-12-31), the retouches M18.14 and M18.15 (*Danger* for whoever holds an enemy without being the tank, *Ward* for the tank, the legend in the game) and the fix of the enemy nameplates; before it
   [`v1.2.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.2.0) (2026-12-28), the Reports window (M18.11 to M18.13) and the module *Jobs* of the shared library (M26), with the changes prepared as `v1.1.1`,
   never published; before it [`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0) (2026-12-26), the retouches M18.8 and M18.9: tooltips in the colours of the theme, a cast bar that says whether the cast can
   be interrupted; before it [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0) (2026-12-22), every
@@ -28,9 +29,9 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   answers until the owner decides.
 - **Waiting for the real client:** the in-game checklists and the probe checks P1–P20
   ([docs/checklists/](docs/checklists/README.md), [full release check](docs/checklists/release.md)). They run on
-  the latest published version, now `v1.2.0`; no release up to it waited for them (the owner's decision of 2026-12-22,
+  the latest published version, now `v1.3.0`; no release up to it waited for them (the owner's decision of 2026-12-22,
   [SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md)), and every release says what is not verified in the game.
-- **After those checks:** fixes as `v1.2.x`.
+- **After those checks:** fixes as `v1.3.x`.
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
 
@@ -97,6 +98,9 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-31 (`v1.3.0`):** the owner said yes to preparing the next version, with what had reached `main` since `v1.2.0`; the number is
+`v1.3.0` because the legend is a new function. The in-game checks move to it; the tag is a separate word.
 
 **2026-12-28 (`v1.2.0`):** the owner used `main` with M26 in the game, found nothing wrong, and asked for the reports in a window of their own that does not
 close the Monitor, with a table, icons and a button that deletes every recording (M18.11 to M18.13), then for a new release. As it adds something a player sees,

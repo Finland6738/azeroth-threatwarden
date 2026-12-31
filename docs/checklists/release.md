@@ -2,7 +2,7 @@
 
 The last check before `v1.0.0` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) point 3,
 [SPEC-08 §10](../specs/SPEC-08-quality-probe-release.md#10-checklist-m8-e-checklist-di-rilascio-completa-m88),
-Italian). The owner runs it in WoW Forever **on the latest published version**, now `v1.2.0` (`v1.0.0` was released before this check, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)). It gathers everything: the package, the
+Italian). The owner runs it in WoW Forever **on the latest published version**, now `v1.3.0` (`v1.0.0` was released before this check, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)). It gathers everything: the package, the
 saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M25](M25.md) and the
 [ability table](abilities.md)), the twelve items of the Definition of Done, and it ends with the
 [go / no-go](#11-go--no-go-for-v100) of `v1.0.0`, which you plan after these tests
@@ -13,7 +13,7 @@ saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M2
 > **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. **Nothing is verified in the
 > game**: no item of section 5 that needs the client, none of the probe questions P1–P20, not the default thresholds
 > (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames,
-> nameplates), not the taint. `v1.0.0` came out **before** this check: what it finds goes into `v1.2.x` fixes.
+> nameplates), not the taint. `v1.0.0` came out **before** this check: what it finds goes into `v1.3.x` fixes.
 
 It takes several sessions: [plan them](#plan-the-sessions). Report problems with the
 [*In-game test report* form](https://github.com/Finland6738/azeroth-threatwarden/issues/new?template=ingame_test.yml)
@@ -40,8 +40,8 @@ End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
   version; a party with a tank and a healer or damage dealer, a group from the finder, a dungeon with a boss, and a raid
   (ideally 40 players).
 - The **version under test**: the zip of the
-  [`v1.2.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.2.0), or of the latest one
-  after it. It holds four folders: the addon and its three modules, *Plateswarden*, *Vigilwarden* and *News*. Every switch is on in it,
+  [`v1.3.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.3.0), or of the latest one
+  after it. It holds five folders: the addon and its four modules, *Plateswarden*, *Vigilwarden*, *News* and *Legend*. Every switch is on in it,
   `coachflee`, `timetopull` and `preaggro` too: do **not** edit `Features.lua`, and skip the steps of the older checklists
   that turn one of those three on in the installed copy.
 - A **backup** of your saved data, with the game closed, as in the
@@ -58,14 +58,14 @@ End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
 ## 1. The package, in a clean folder
 
 With the game closed, delete from `<WoW folder>/_forever_/Interface/AddOns/` the folders `AzerothThreatwarden`,
-`AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden` and `AzerothThreatwarden_News` (your saved data stays in `WTF`).
+`AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden`, `AzerothThreatwarden_News` and `AzerothThreatwarden_Legend` (your saved data stays in `WTF`).
 
 | # | Check | Result |
 |---|---|---|
-| 1.1 | Download the zip. It holds **four** folders, `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/`, `AzerothThreatwarden_Vigilwarden/` and `AzerothThreatwarden_News/` (with `Media/logo_news_256.tga`), each with its TOC inside | |
+| 1.1 | Download the zip. It holds **five** folders, `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/`, `AzerothThreatwarden_Vigilwarden/`, `AzerothThreatwarden_Legend/` and `AzerothThreatwarden_News/` (with `Media/logo_news_256.tga`), each with its TOC inside | |
 | 1.2 | No development material: no `Tests`, `docs`, `tools`, `assets`, probe or Markdown files; `LICENSE` and the libraries are in `AzerothThreatwarden/` | |
-| 1.3 | In the four TOC files `## Version` is the version of the release, not `@project-version@`, and `## Interface: 16001` | |
-| 1.4 | Extract them into `AddOns` and start the game: the AddOns list shows the four with name, logo and description (Italian in an Italian client), not *out of date* (if one is, write down the client's interface number) | |
+| 1.3 | In the five TOC files `## Version` is the version of the release, not `@project-version@`, and `## Interface: 16001` | |
+| 1.4 | Extract them into `AddOns` and start the game: the AddOns list shows the five with name, logo and description (Italian in an Italian client), not *out of date* (if one is, write down the client's interface number) | |
 | 1.5 | `/atw debug`: the version; in *Features*, `off: none` and every switch after `on:`; a section *Features (player)* | |
 
 ## 2. New data and old data
@@ -123,7 +123,7 @@ version; on this one:
 - skip the *Install* and *switch* instructions: the release zip replaces them, and every switch is on in it (`coachflee`,
   `timetopull` and `preaggro` too, from `v1.0.0`);
 - the saved data is schema 9 (account) and 3 (character), whatever number an older checklist gives;
-- the addon is four folders, not one;
+- the addon is five folders, not one;
 - every checklist: the Monitor window follows its rows (*Auto height*); resizing it by the corner turns that off. A
   right click on the minimap button opens the addon's menu. The *Notice after a fight* is on by default.
 
@@ -146,7 +146,7 @@ version; on this one:
 | [M15](M15.md) | threat on the nameplates | the switches are already on | | |
 | [M16](M16.md) | class-aware advice | the switch is already on | | |
 | [M17](M17.md) | tactical advice | the switch is already on | | |
-| [M18](M18.md) | call icons, tooltips in the colours of the theme, the Reports window | the switch is already on; needs a second player; the tooltips are new in `v1.1.0`, the Reports window (section 10) in `v1.2.0` | | |
+| [M18](M18.md) | call icons, tooltips in the colours of the theme, the Reports window, *Ward*, *Danger* and the legend | the switch is already on; needs a second player; the tooltips are new in `v1.1.0`, the Reports window (section 10) in `v1.2.0`, section 11 (run it first) in `v1.3.0` | | |
 | [M19](M19.md) | interface translations |  | | |
 | [M20](M20.md) | Coach signals and Vigilwarden | *may flee* (`coachflee`) is on from `v1.0.0` but silent until check P16 gives the number of a humanoid | | |
 | [M21](M21.md) | distance bands and aggro proximity | the panel is off until you turn it on | | |
@@ -157,7 +157,7 @@ version; on this one:
 | [abilities.md](abilities.md) | the ability table, class by class (M16) | one character per class you have; with check P15 | | |
 
 [M26](M26.md), the shared library, is not in this table: it changes only how the long work runs. Run it on this version too; the Reports
-window, new in `v1.2.0`, is in [M18](M18.md).
+window, new in `v1.2.0`, and what is new in `v1.3.0` (section 11, the first thing to run) are in [M18](M18.md).
 
 ## 5. Definition of Done, item by item
 

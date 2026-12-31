@@ -254,3 +254,11 @@ in-game checks run on the latest published version. The tag of `v1.1.2` waits fo
 Asked for by the owner after using `main` with M26 in the game. It holds the Reports window, the table of the recordings and *By place* (M18.11 to M18.13,
 [ADR 0040](0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)), M26 and the changes of `v1.1.1`. It is a minor version, as it adds something a
 player sees; `v1.1.2`, planned for M26 alone, does not exist. No switch is added or changed. The in-game checks move to it. The owner gave the word for the tag on 2026-12-28.
+
+## Update 2026-12-31: `v1.3.0` prepared
+
+The owner said yes to preparing the next version. It holds what reached `main` after `v1.2.0`: M18.14 (*Danger* for whoever holds an enemy
+without the tank role, *Ward* for the tank), M18.15 (the legend in the game, in the folder `AzerothThreatwarden_Legend`,
+[ADR 0041](0041-the-legend-is-a-folder-loaded-when-its-page-is-opened.md)), the fixes of the enemy nameplates, of the Dungeon Focus tooltip and of
+*predicted* and *hypothesis* written as *unknown*, and a clearer logo. It is a minor version, as the legend is a new function. No switch of an
+earlier version changes. The in-game checks move to it. The tag waits for the owner's word.

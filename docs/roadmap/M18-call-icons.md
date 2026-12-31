@@ -57,7 +57,7 @@ colours of the theme).*
 | M18.R Release preparation `v0.18.0` | Sonnet | medium |
 | M18.8 Tooltips in the colours of the theme (a retouch, after `v1.0.0`) | Opus | medium |
 | M18.9 The cast bar says whether you can interrupt it (a retouch, after `v1.0.0`) | Opus | high |
-| M18.14 Holding without being the tank is Danger; *Ward* for the tank (a retouch, after `v1.2.0`) | Sonnet | high |
+| M18.14 Holding without being the tank is Danger; *Ward* for the tank (a retouch, after `v1.2.0`, out in `v1.3.0`) | Sonnet | high |
 
 **Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R, **on** from `v0.18.0`. Off, the plates
 are those of the release before and nothing more is read.

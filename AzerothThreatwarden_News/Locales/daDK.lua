@@ -20,6 +20,21 @@ News.Register("daDK", {
 	NEWS_TIP_NEXT = "Næste",
 	NEWS_TIP_DONE = "Færdig",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "En forklaring i spillet",
+	N1_3_0_LEGEND_L = "Hvad hver farve, hvert ikon og tegn betyder.",
+	N1_3_0_LEGEND_W = "En side i Indstillinger viser hver med et billede, kun for det, du har slået til. Endnu ikke prøvet i spillet.",
+	N1_3_0_LEGEND_1 = "Åbn Indstillinger og derefter siden Forklaring.",
+	N1_3_0_LEGEND_2 = "Eller skriv /atw legend i chatten.",
+	N1_3_0_WARD_T = "Vagt, tankens tilstand",
+	N1_3_0_WARD_L = "At holde en fjende uden at være tank er nu Fare.",
+	N1_3_0_WARD_W = "En tank, der holder en fjende med plads, ser Vagt i stedet for Sikker, med en magnet og egen farve. Endnu ikke prøvet i spillet.",
+	N1_3_0_WARD_1 = "Vælg tankrollen, ellers er det Fare at holde en fjende.",
+	N1_3_0_WARD_2 = "Alene er det Fare at holde en fjende, tank eller ej.",
+	N1_3_0_WARD_3 = "Holder dit kæledyr den, og gruppen ingen tank har, er det Sikker.",
+	N1_3_0_PLATES_T = "Tilføjelsens navneplader bliver",
+	N1_3_0_PLATES_L = "Spillets bør ikke vende tilbage i kamp. Endnu ikke prøvet.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Rapporter har deres eget vindue",
 	N1_2_0_REPORTS_L = "Monitor forbliver åben ved siden af. Hver kamp er en række.",
@@ -43,15 +58,5 @@ News.Register("daDK", {
 	N1_1_0_COACHMAY_L = "Coach siger ikke længere, at du kan afbryde, når det ikke er kendt.",
 	N1_1_0_TOOLTIPS_T = "Værktøjstip i temaets farver",
 	N1_1_0_TOOLTIPS_L = "Alle tilføjelsens værktøjstip, også minikortknappens.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Version 1.0.0: alle funktioner",
-	N1_0_0_V1_L = "Hver funktion er i addonet. Nogle er endnu ikke prøvet i spillet.",
-	N1_0_0_TIMETOPULL_T = "Tid til pull, i Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "En forudsigelse: hvornår en mob kan skifte holder, op til 10 s.",
-	N1_0_0_PREAGGRO_T = "Tæl fjender før et pull",
-	N1_0_0_PREAGGRO_L = "Et gæt, slået fra, til du slår det til i Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Signal: kan flygte",
-	N1_0_0_COACHFLEE_L = "Stille indtil videre: den venter på et tjek i spillet.",
 
 } end)

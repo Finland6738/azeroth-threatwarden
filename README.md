@@ -25,7 +25,7 @@ controlled.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v1.2.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v1.3.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -54,7 +54,7 @@ controlled.
 ![The threat monitor: tank, percentage, margin, trend and state for every group member (design preview)](docs/curseforge/02-threat-monitor.jpg)
 
 **Threat Monitor.** Everyone's threat on your target: the tank, the scaled percentage (100 % pulls aggro), the margin,
-the trend and a clear state, **Safe**, **Warning**, **Danger** or **Unknown**, with the reason when the game gives no
+the trend and a clear state, **Safe** (**Ward** for the tank that holds the mob with room), **Warning**, **Danger** or **Unknown**, with the reason when the game gives no
 number. `/atw demo` plays an invented fight. [More](docs/wiki/Threat-Monitor.md)
 
 </td>
@@ -198,8 +198,11 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v1.2.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.2.0)** (2026-12-28):
-the reports [have a window of their own](docs/wiki/Combat-Reports.md), beside the Monitor, with every fight in a table and a button that
+**Latest release: [`v1.3.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.3.0)** (2026-12-31):
+a [legend in the game](docs/wiki/Settings.md#legend) explains every colour, icon and mark (`/atw legend`, a fifth folder in the zip);
+whoever holds an enemy without being the tank now reads **Danger**, and a tank holding it with room reads *Ward*; the enemy
+nameplates should no longer turn back into the game's in a fight; and the logo is clearer. Copy all five folders.
+[`v1.2.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.2.0) (2026-12-28): the reports [have a window of their own](docs/wiki/Combat-Reports.md), beside the Monitor, with every fight in a table and a button that
 deletes them all; `Esc` closes one window at a time; long reports and exports are built with the first module of the shared library `azeroth-lib`.
 [`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0) (2026-12-26): the cast bar of the nameplates [says whether a cast can be interrupted](docs/wiki/Plateswarden.md#can-you-interrupt-it),
 with a colour and a symbol; the Coach says *you may be able to interrupt it* when nobody knows; and every tooltip of the addon has
@@ -221,7 +224,7 @@ and two new things that stay off until you turn them on: a
 [chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
 players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
 It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M25 are built and released, and the M0
-probe is written. The in-game checks run on the latest published version, now `v1.2.0` (the owner's decision of 2026-12-22).
+probe is written. The in-game checks run on the latest published version, now `v1.3.0` (the owner's decision of 2026-12-22).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The

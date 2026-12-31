@@ -20,6 +20,21 @@ News.Register("idID", {
 	NEWS_TIP_NEXT = "Lanjut",
 	NEWS_TIP_DONE = "Selesai",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Legenda di dalam game",
+	N1_3_0_LEGEND_L = "Arti setiap warna, ikon, dan tanda.",
+	N1_3_0_LEGEND_W = "Satu halaman di Setelan menampilkan tiap tanda dengan gambar, hanya untuk yang kamu nyalakan. Belum dicoba di dalam game.",
+	N1_3_0_LEGEND_1 = "Buka Setelan, lalu halaman Legenda.",
+	N1_3_0_LEGEND_2 = "Atau ketik /atw legend di chat.",
+	N1_3_0_WARD_T = "Jaga, status milik tank",
+	N1_3_0_WARD_L = "Memegang musuh padahal bukan tank kini berarti Bahaya.",
+	N1_3_0_WARD_W = "Tank yang memegang musuh dengan selisih aman membaca Jaga, bukan Aman, dengan magnet dan warna sendiri. Belum dicoba di dalam game.",
+	N1_3_0_WARD_1 = "Atur peran tank, kalau tidak memegang musuh berarti Bahaya.",
+	N1_3_0_WARD_2 = "Sendirian, memegang musuh itu Bahaya, tank atau bukan.",
+	N1_3_0_WARD_3 = "Jika pet-mu memegangnya dan grup tanpa tank, tetap Aman.",
+	N1_3_0_PLATES_T = "Papan nama addon tetap ada",
+	N1_3_0_PLATES_L = "Milik game seharusnya tidak kembali saat bertarung. Belum dicoba.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Laporan punya jendela sendiri",
 	N1_2_0_REPORTS_L = "Monitor tetap terbuka di sampingnya. Tiap pertarungan satu baris.",
@@ -43,15 +58,5 @@ News.Register("idID", {
 	N1_1_0_COACHMAY_L = "Coach tidak lagi bilang kamu bisa saat hal itu tidak diketahui.",
 	N1_1_0_TOOLTIPS_T = "Tooltip dalam warna tema",
 	N1_1_0_TOOLTIPS_L = "Semua tooltip addon, juga milik tombol minimap.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versi 1.0.0: semua fungsi",
-	N1_0_0_V1_L = "Setiap fungsi ada di addon. Beberapa belum dicoba di dalam game.",
-	N1_0_0_TIMETOPULL_T = "Waktu ke pull, di Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Prediksi: kapan sebuah mob bisa berpindah tangan, hingga 10 dtk.",
-	N1_0_0_PREAGGRO_T = "Hitung musuh sebelum pull",
-	N1_0_0_PREAGGRO_L = "Tebakan, mati sampai kamu menyalakannya di Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Sinyal: mungkin kabur",
-	N1_0_0_COACHFLEE_L = "Diam untuk sekarang: menunggu pemeriksaan di dalam game.",
 
 } end)

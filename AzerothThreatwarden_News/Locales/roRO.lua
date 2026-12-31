@@ -20,6 +20,21 @@ News.Register("roRO", {
 	NEWS_TIP_NEXT = "Înainte",
 	NEWS_TIP_DONE = "Gata",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "O legendă în joc",
+	N1_3_0_LEGEND_L = "Ce înseamnă fiecare culoare, pictogramă și semn.",
+	N1_3_0_LEGEND_W = "O pagină din Setări le arată cu o imagine, doar pentru ce ai pornit. Încă neîncercat în joc.",
+	N1_3_0_LEGEND_1 = "Deschide Setări, apoi pagina Legendă.",
+	N1_3_0_LEGEND_2 = "Sau scrie /atw legend în chat.",
+	N1_3_0_WARD_T = "Gardă, starea tankului",
+	N1_3_0_WARD_L = "A ține un inamic fără să fii tank înseamnă acum Pericol.",
+	N1_3_0_WARD_W = "Un tank care ține un inamic cu marjă vede Gardă în loc de Sigur, cu un magnet și o culoare proprie. Încă neîncercat în joc.",
+	N1_3_0_WARD_1 = "Alege rolul de tank, altfel a ține un inamic e Pericol.",
+	N1_3_0_WARD_2 = "Singur, a ține un inamic e Pericol, tank sau nu.",
+	N1_3_0_WARD_3 = "Dacă îl ține animalul tău și grupul nu are tank, e Sigur.",
+	N1_3_0_PLATES_T = "Rămân barele addonului",
+	N1_3_0_PLATES_L = "Cele ale jocului n-ar trebui să revină în luptă. Neîncercat.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Rapoartele au fereastra lor",
 	N1_2_0_REPORTS_L = "Monitorul rămâne deschis alături. Fiecare luptă e un rând.",
@@ -43,15 +58,5 @@ News.Register("roRO", {
 	N1_1_0_COACHMAY_L = "Coach nu mai spune că poți întrerupe când nu se știe.",
 	N1_1_0_TOOLTIPS_T = "Tooltip-uri în culorile temei",
 	N1_1_0_TOOLTIPS_L = "Toate tooltip-urile addonului, și al butonului de lângă minihartă.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versiunea 1.0.0: toate funcțiile",
-	N1_0_0_V1_L = "Fiecare funcție e în addon. Unele nu au fost încă încercate în joc.",
-	N1_0_0_TIMETOPULL_T = "Timp până la preluare, în Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "O predicție: când își poate schimba un mob stăpânul, până la 10 s.",
-	N1_0_0_PREAGGRO_T = "Numără inamicii înainte de un pull",
-	N1_0_0_PREAGGRO_L = "O presupunere, oprită până o pornești în Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Semnal: poate fugi",
-	N1_0_0_COACHFLEE_L = "Tace deocamdată: așteaptă o verificare în joc.",
 
 } end)

@@ -20,6 +20,21 @@ News.Register("ptBR", {
 	NEWS_TIP_NEXT = "Avançar",
 	NEWS_TIP_DONE = "Concluir",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Uma legenda no jogo",
+	N1_3_0_LEGEND_L = "O que significa cada cor, ícone e marca.",
+	N1_3_0_LEGEND_W = "Uma página dos Ajustes mostra cada um com um desenho, só para o que você ligou. Ainda não testado no jogo.",
+	N1_3_0_LEGEND_1 = "Abra os Ajustes e depois a página Legenda.",
+	N1_3_0_LEGEND_2 = "Ou digite /atw legend no chat.",
+	N1_3_0_WARD_T = "Guarda, o estado do tanque",
+	N1_3_0_WARD_L = "Segurar um inimigo sem ser tanque agora é Perigo.",
+	N1_3_0_WARD_W = "Um tanque que segura um inimigo com margem lê Guarda em vez de Seguro, com um ímã e uma cor própria. Ainda não testado no jogo.",
+	N1_3_0_WARD_1 = "Defina a função de tanque, ou segurar um inimigo é Perigo.",
+	N1_3_0_WARD_2 = "Sozinho, segurar um inimigo é Perigo, sendo tanque ou não.",
+	N1_3_0_WARD_3 = "Se o seu mascote o segura e o grupo não tem tanque, fica Seguro.",
+	N1_3_0_PLATES_T = "As placas do addon continuam",
+	N1_3_0_PLATES_L = "As do jogo não devem voltar no combate. Ainda não testado.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Os relatórios têm janela própria",
 	N1_2_0_REPORTS_L = "O Monitor continua aberto ao lado. Cada luta é uma linha.",
@@ -43,15 +58,5 @@ News.Register("ptBR", {
 	N1_1_0_COACHMAY_L = "O Coach não diz mais que você pode quando não se sabe.",
 	N1_1_0_TOOLTIPS_T = "Dicas nas cores do tema",
 	N1_1_0_TOOLTIPS_L = "Todas as dicas do addon, também a do botão do minimapa.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versão 1.0.0: todas as funções",
-	N1_0_0_V1_L = "Cada função está no addon. Algumas ainda não foram testadas no jogo.",
-	N1_0_0_TIMETOPULL_T = "Tempo até o pull, no Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Uma previsão: quando um mob pode trocar de mãos, até 10 s.",
-	N1_0_0_PREAGGRO_T = "Contar inimigos antes de um pull",
-	N1_0_0_PREAGGRO_L = "Um palpite, desligado até você ligar no Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Sinal: pode fugir",
-	N1_0_0_COACHFLEE_L = "Em silêncio por enquanto: espera um teste no jogo.",
 
 } end)

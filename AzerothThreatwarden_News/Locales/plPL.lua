@@ -20,6 +20,21 @@ News.Register("plPL", {
 	NEWS_TIP_NEXT = "Dalej",
 	NEWS_TIP_DONE = "Gotowe",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Legenda w grze",
+	N1_3_0_LEGEND_L = "Co oznacza każdy kolor, ikona i znak.",
+	N1_3_0_LEGEND_W = "Strona w Ustawieniach pokazuje je z obrazkiem, tylko dla tego, co masz włączone. Jeszcze nie sprawdzone w grze.",
+	N1_3_0_LEGEND_1 = "Otwórz Ustawienia, potem stronę Legenda.",
+	N1_3_0_LEGEND_2 = "Albo wpisz /atw legend na czacie.",
+	N1_3_0_WARD_T = "Straż, stan tanka",
+	N1_3_0_WARD_L = "Trzymanie wroga bez roli tanka to teraz Zagrożenie.",
+	N1_3_0_WARD_W = "Tank, który trzyma wroga z zapasem, widzi Straż zamiast Bezpiecznie, z magnesem i własnym kolorem. Jeszcze nie sprawdzone w grze.",
+	N1_3_0_WARD_1 = "Ustaw rolę tanka, inaczej trzymanie wroga to Zagrożenie.",
+	N1_3_0_WARD_2 = "W pojedynkę trzymanie wroga to Zagrożenie, tank czy nie.",
+	N1_3_0_WARD_3 = "Gdy trzyma go twój pupil, a w grupie nie ma tanka, jest Bezpiecznie.",
+	N1_3_0_PLATES_T = "Zostają paski addonu",
+	N1_3_0_PLATES_L = "Paski gry nie powinny wracać w walce. Jeszcze niesprawdzone.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Raporty mają własne okno",
 	N1_2_0_REPORTS_L = "Monitor zostaje otwarty obok. Każda walka to wiersz.",
@@ -43,15 +58,5 @@ News.Register("plPL", {
 	N1_1_0_COACHMAY_L = "Coach nie mówi już, że możesz przerwać, gdy tego nie wiadomo.",
 	N1_1_0_TOOLTIPS_T = "Podpowiedzi w kolorach motywu",
 	N1_1_0_TOOLTIPS_L = "Wszystkie podpowiedzi addonu, także przycisku przy minimapie.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Wersja 1.0.0: wszystkie funkcje",
-	N1_0_0_V1_L = "Każda funkcja jest w addonie. Niektóre nie były jeszcze testowane w grze.",
-	N1_0_0_TIMETOPULL_T = "Czas do przejęcia, w Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Przewidywanie: kiedy mob może zmienić właściciela, do 10 s.",
-	N1_0_0_PREAGGRO_T = "Licz wrogów przed pullem",
-	N1_0_0_PREAGGRO_L = "Przypuszczenie, wyłączone, dopóki go nie włączysz w Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Sygnał: może uciec",
-	N1_0_0_COACHFLEE_L = "Na razie milczy: czeka na sprawdzenie w grze.",
 
 } end)

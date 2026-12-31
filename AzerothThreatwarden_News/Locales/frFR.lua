@@ -20,6 +20,21 @@ News.Register("frFR", {
 	NEWS_TIP_NEXT = "Suivant",
 	NEWS_TIP_DONE = "Terminé",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Une légende dans le jeu",
+	N1_3_0_LEGEND_L = "Ce que veut dire chaque couleur, icône et marque.",
+	N1_3_0_LEGEND_W = "Une page des Réglages les montre avec une image, seulement pour ce que tu as activé. Pas encore essayé en jeu.",
+	N1_3_0_LEGEND_1 = "Ouvre les Réglages, puis la page Légende.",
+	N1_3_0_LEGEND_2 = "Ou écris /atw legend dans la discussion.",
+	N1_3_0_WARD_T = "Garde, l'état du tank",
+	N1_3_0_WARD_L = "Tenir un ennemi sans être tank affiche désormais Danger.",
+	N1_3_0_WARD_W = "Un tank qui tient un ennemi avec de la marge lit Garde et non Sûr, avec un aimant et sa propre couleur. Pas encore essayé en jeu.",
+	N1_3_0_WARD_1 = "Choisis le rôle de tank, sinon tenir un ennemi affiche Danger.",
+	N1_3_0_WARD_2 = "En solo, tenir un ennemi est un Danger, tank ou non.",
+	N1_3_0_WARD_3 = "Si ton familier le tient et que le groupe n'a pas de tank, c'est Sûr.",
+	N1_3_0_PLATES_T = "Les barres de l'addon restent",
+	N1_3_0_PLATES_L = "Celles du jeu ne devraient plus revenir en combat. Pas encore essayé.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Les rapports ont leur propre fenêtre",
 	N1_2_0_REPORTS_L = "Le Moniteur reste ouvert à côté. Chaque combat est une ligne.",
@@ -43,15 +58,5 @@ News.Register("frFR", {
 	N1_1_0_COACHMAY_L = "Le Coach ne dit plus que tu peux le faire quand on ne le sait pas.",
 	N1_1_0_TOOLTIPS_T = "Les infobulles aux couleurs du thème",
 	N1_1_0_TOOLTIPS_L = "Toutes celles de l'addon, même celle du bouton de la minicarte.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Version 1.0.0 : toutes les fonctions",
-	N1_0_0_V1_L = "Chaque fonction est dans l'addon. Certaines ne sont pas encore testées en jeu.",
-	N1_0_0_TIMETOPULL_T = "Temps avant le pull, dans Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Une prédiction : quand un mob peut changer de porteur, jusqu'à 10 s.",
-	N1_0_0_PREAGGRO_T = "Compter les ennemis avant un pull",
-	N1_0_0_PREAGGRO_L = "Une supposition, désactivée tant que tu ne l'actives pas dans Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Signal : peut fuir",
-	N1_0_0_COACHFLEE_L = "Silencieux pour l'instant : il attend une vérification en jeu.",
 
 } end)

@@ -20,6 +20,21 @@ News.Register("viVN", {
 	NEWS_TIP_NEXT = "Tiếp",
 	NEWS_TIP_DONE = "Xong",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Chú giải ngay trong trò chơi",
+	N1_3_0_LEGEND_L = "Ý nghĩa của từng màu, biểu tượng và dấu.",
+	N1_3_0_LEGEND_W = "Một trang trong Cài đặt cho thấy từng cái kèm hình, chỉ với những gì bạn đang bật. Chưa thử trong trò chơi.",
+	N1_3_0_LEGEND_1 = "Mở Cài đặt, rồi trang Chú giải.",
+	N1_3_0_LEGEND_2 = "Hoặc gõ /atw legend vào khung chat.",
+	N1_3_0_WARD_T = "Canh giữ, trạng thái của tank",
+	N1_3_0_WARD_L = "Giữ kẻ địch mà không phải tank giờ là Nguy hiểm.",
+	N1_3_0_WARD_W = "Tank giữ kẻ địch còn dư khoảng cách sẽ thấy Canh giữ thay vì An toàn, với nam châm và màu riêng. Chưa thử trong trò chơi.",
+	N1_3_0_WARD_1 = "Đặt vai trò tank, nếu không giữ kẻ địch là Nguy hiểm.",
+	N1_3_0_WARD_2 = "Khi một mình, giữ kẻ địch là Nguy hiểm, dù là tank.",
+	N1_3_0_WARD_3 = "Thú cưng giữ nó và nhóm không có tank thì vẫn An toàn.",
+	N1_3_0_PLATES_T = "Thanh tên của addon được giữ",
+	N1_3_0_PLATES_L = "Thanh của trò chơi không nên trở lại khi giao chiến. Chưa thử.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Báo cáo có cửa sổ riêng",
 	N1_2_0_REPORTS_L = "Theo dõi vẫn mở bên cạnh. Mỗi trận là một dòng.",
@@ -43,15 +58,5 @@ News.Register("viVN", {
 	N1_1_0_COACHMAY_L = "Coach không còn nói bạn có thể ngắt khi điều đó không rõ.",
 	N1_1_0_TOOLTIPS_T = "Chú giải theo màu của chủ đề",
 	N1_1_0_TOOLTIPS_L = "Mọi chú giải của addon, cả của nút bản đồ nhỏ.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Phiên bản 1.0.0: mọi chức năng",
-	N1_0_0_V1_L = "Mọi chức năng đều có trong addon. Một số chưa được thử trong trò chơi.",
-	N1_0_0_TIMETOPULL_T = "Thời gian đến pull, trong Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Dự đoán: khi nào một quái có thể đổi người giữ, tối đa 10 giây.",
-	N1_0_0_PREAGGRO_T = "Đếm kẻ địch trước pull",
-	N1_0_0_PREAGGRO_L = "Phỏng đoán, tắt cho đến khi bạn bật trong Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Tín hiệu: có thể bỏ chạy",
-	N1_0_0_COACHFLEE_L = "Tạm thời im lặng: chờ kiểm tra trong trò chơi.",
 
 } end)

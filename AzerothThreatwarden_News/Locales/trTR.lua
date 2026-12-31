@@ -20,6 +20,21 @@ News.Register("trTR", {
 	NEWS_TIP_NEXT = "İleri",
 	NEWS_TIP_DONE = "Bitti",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Oyun içinde açıklamalar",
+	N1_3_0_LEGEND_L = "Her renk, simge ve işaretin anlamı.",
+	N1_3_0_LEGEND_W = "Ayarlar'daki bir sayfa her birini resimle gösterir, yalnızca açtığın özellikler için. Oyunda henüz denenmedi.",
+	N1_3_0_LEGEND_1 = "Ayarlar'ı aç, sonra Açıklamalar sayfasını seç.",
+	N1_3_0_LEGEND_2 = "Ya da sohbete /atw legend yaz.",
+	N1_3_0_WARD_T = "Nöbet, tankın durumu",
+	N1_3_0_WARD_L = "Tank değilken düşmanı tutmak artık Tehlike.",
+	N1_3_0_WARD_W = "Düşmanı payla tutan tank, Güvenli yerine Nöbet görür; bir mıknatıs ve kendi rengiyle. Oyunda henüz denenmedi.",
+	N1_3_0_WARD_1 = "Tank rolünü seç, yoksa düşmanı tutmak Tehlike sayılır.",
+	N1_3_0_WARD_2 = "Tek başınayken düşmanı tutmak, tank olsan da Tehlike.",
+	N1_3_0_WARD_3 = "Grupta tank yokken evcil hayvanın tutuyorsa Güvenli kalır.",
+	N1_3_0_PLATES_T = "Eklentinin çubukları kalır",
+	N1_3_0_PLATES_L = "Oyununkiler savaşta geri gelmemeli. Henüz denenmedi.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Raporların kendi penceresi var",
 	N1_2_0_REPORTS_L = "Monitör yanında açık kalır. Her savaş bir satır.",
@@ -43,15 +58,5 @@ News.Register("trTR", {
 	N1_1_0_COACHMAY_L = "Coach, bilinmediğinde artık kesebileceğini söylemiyor.",
 	N1_1_0_TOOLTIPS_T = "Temanın renklerinde ipuçları",
 	N1_1_0_TOOLTIPS_L = "Eklentinin tüm ipuçları, mini harita düğmesininki de.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Sürüm 1.0.0: tüm işlevler",
-	N1_0_0_V1_L = "Her işlev eklentide. Bazıları oyunda henüz denenmedi.",
-	N1_0_0_TIMETOPULL_T = "Devralma süresi, Dungeon Focus'ta",
-	N1_0_0_TIMETOPULL_L = "Bir öngörü: bir mob ne zaman el değiştirebilir, 10 sn'ye kadar.",
-	N1_0_0_PREAGGRO_T = "Pull öncesi düşmanları say",
-	N1_0_0_PREAGGRO_L = "Bir tahmin, Dungeon Focus'ta sen açana kadar kapalı.",
-	N1_0_0_COACHFLEE_T = "Sinyal: kaçabilir",
-	N1_0_0_COACHFLEE_L = "Şimdilik sessiz: oyunda bir kontrol bekliyor.",
 
 } end)

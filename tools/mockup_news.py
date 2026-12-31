@@ -96,12 +96,13 @@ def card(body):
             f'{body}</div></div>')
 
 
-def summary(release=0, word="skipped"):
+def summary(release=0, word="skipped", items=None):
     """The summary of releases()[release]; `word`: "skipped" or "others" before the other versions of this opening, None for none.
-    A version without pieces is never offered (Data/Offer.lua), so it is not among them."""
+    A version without pieces is never offered (Data/Offer.lua), so it is not among them. `items`: draw only those pieces."""
     k, rel = m(), releases()[release]
+    items = rel["items"] if items is None else items
     rows = ""
-    for item in rel["items"]:
+    for item in items:
         arrow = (f'<span style="color:var(--accent-text);display:grid;margin-left:{k["arrowGap"]}px">{icon("chevron", k["arrow"])}</span>'
                  if item["steps"] else f'<span style="width:{k["arrow"] + k["arrowGap"]}px;flex:none"></span>')
         rows += (f'<div style="display:flex;align-items:center;gap:{k["pieceGap"]}px;padding:{k["piecePad"]}px 0;'
@@ -121,7 +122,7 @@ def summary(release=0, word="skipped"):
             f' · {rel["version"]}</div>'
             f'<div style="font:600 28px/{k["title"]}px Outfit,sans-serif;color:var(--text-1)">{esc(text("NEWS_TITLE"))}</div></div>'
             f'{cross()}</div>')
-    pages = 1 + sum(1 for item in rel["items"] if item["steps"])
+    pages = 1 + sum(1 for item in items if item["steps"])
     return card(head + f'<div style="margin-top:{k["headGap"]}px">{rows}</div>' + more + foot(pages, 0))
 
 
@@ -166,9 +167,14 @@ def last_detail(release):
     return sum(1 for item in releases()[release]["items"] if item["steps"])
 
 
+def plain_items(release):
+    return [item for item in releases()[release]["items"] if not item["steps"]]
+
+
 def plainest():
-    """The newest version that has pieces and none of them a detail."""
-    return next(i for i, r in enumerate(releases()) if r["items"] and not any(item["steps"] for item in r["items"]))
+    """A summary with no detail: the pieces without one of the version that has most of them (no kept version is all plain)."""
+    release = max(range(len(releases())), key=lambda i: len(plain_items(i)))
+    return summary(release, "others", plain_items(release))
 
 
 def longest(release, kind):
@@ -183,17 +189,17 @@ def longest(release, kind):
 THEMES = ["nebula", "aurora", "warden"]
 BUILT, COSTRUITA = "drawn from the folder's own data, not a screenshot", "dai dati della cartella, non uno screenshot"
 def full():
-    """The kept version with the most pieces that have a detail, the newest of them (1.1.0; 1.0.0 has none)."""
+    """The kept version with the most pieces that have a detail, the newest of them (1.3.0, with two)."""
     return max(range(len(releases())), key=last_detail)
 
 
 def newest():
-    """The newest version that has pieces (1.2.0): the one an opening shows first."""
+    """The newest version that has pieces (1.3.0): the one an opening shows first."""
     return next(i for i, r in enumerate(releases()) if r["items"])
 
 
 def older():
-    """An older version than the newest one, with pieces, and with a detail if one has it (1.0.0, which has none)."""
+    """An older version than the newest one, with pieces, and with a detail if one has it (1.2.0)."""
     return max((i for i, r in enumerate(releases()) if r["items"] and i > newest()), key=last_detail)
 
 
@@ -204,9 +210,9 @@ NEWS_KINDS = [
     ("news-detail", lambda theme: middle(detail(last_detail(full()), full())), THEMES,
      f"The detail of a piece: what it is, three steps, the button that opens its setting ({BUILT})",
      f"Il dettaglio di un pezzo: che cos'è, tre passi, il pulsante che apre la sua impostazione ({COSTRUITA})"),
-    ("news-plain", lambda theme: middle(summary(plainest(), "others")), ["nebula"],
-     f"A version with no details, 1.0.0: four pieces, no arrows in the rows, no dots, one tick to finish ({BUILT})",
-     f"Una versione senza dettagli, la 1.0.0: quattro pezzi, nessuna freccia nelle righe, nessun punto, una spunta per finire ({COSTRUITA})"),
+    ("news-plain", lambda theme: middle(plainest()), ["nebula"],
+     f"A summary with no details, the plain pieces of one version: no arrows in the rows, no dots, one tick to finish ({BUILT})",
+     f"Un riepilogo senza dettagli, i pezzi senza dettaglio di una versione: nessuna freccia nelle righe, nessun punto, una spunta per finire ({COSTRUITA})"),
     ("news-skipped", lambda theme: two(summary(newest(), "skipped"), summary(older(), "others")), ["nebula"],
      f"Skipped versions: left, the newest with the line of the others; right, an older one after a click on it ({BUILT})",
      f"Versioni saltate: a sinistra la più nuova con la riga delle altre; a destra una più vecchia dopo un clic ({COSTRUITA})"),

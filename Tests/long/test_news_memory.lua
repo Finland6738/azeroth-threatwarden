@@ -28,7 +28,7 @@ describe("the memory of the What's new folder (SPEC-13 §7)", function()
 		Mock.Advance(1, 0.05)
 		local f = News.frame
 		for page = 1, #News.state.details do f.next:Click() end
-		News.Show({ News.RELEASES[2] }, false)   -- 1.1.0, whose first piece has a detail page (1.0.0 has none)
+		News.Show({ News.RELEASES[2] }, false)   -- 1.2.0, whose first piece has a detail page
 		f.summary.rows[1]:Click()
 		collectgarbage("collect")
 		collectgarbage("collect")

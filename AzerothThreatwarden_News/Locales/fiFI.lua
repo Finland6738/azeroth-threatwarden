@@ -20,6 +20,21 @@ News.Register("fiFI", {
 	NEWS_TIP_NEXT = "Seuraava",
 	NEWS_TIP_DONE = "Valmis",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Selitteet pelin sisällä",
+	N1_3_0_LEGEND_L = "Mitä jokainen väri, kuvake ja merkki tarkoittaa.",
+	N1_3_0_LEGEND_W = "Asetusten sivu näyttää jokaisen kuvan kanssa, vain käytössä oleville toiminnoille. Ei vielä kokeiltu pelissä.",
+	N1_3_0_LEGEND_1 = "Avaa Asetukset ja sitten sivu Selitteet.",
+	N1_3_0_LEGEND_2 = "Tai kirjoita keskusteluun /atw legend.",
+	N1_3_0_WARD_T = "Vartio, tankin tila",
+	N1_3_0_WARD_L = "Vihollisen pitäminen olematta tankki on nyt Vaara.",
+	N1_3_0_WARD_W = "Vihollista varalla pitävä tankki näkee Vartio eikä Turvassa, magneetin ja oman värin kera. Ei vielä kokeiltu pelissä.",
+	N1_3_0_WARD_1 = "Valitse tankin rooli, muuten pitäminen on Vaara.",
+	N1_3_0_WARD_2 = "Yksin vihollisen pitäminen on Vaara, tankillekin.",
+	N1_3_0_WARD_3 = "Jos lemmikki pitää sitä eikä ryhmässä ole tankkia, olet turvassa.",
+	N1_3_0_PLATES_T = "Lisäosan nimikilvet pysyvät",
+	N1_3_0_PLATES_L = "Pelin kilpien ei pitäisi palata taistelussa. Ei kokeiltu.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Raporteilla on oma ikkuna",
 	N1_2_0_REPORTS_L = "Seuranta pysyy auki vieressä. Jokainen taistelu on rivi.",
@@ -43,15 +58,5 @@ News.Register("fiFI", {
 	N1_1_0_COACHMAY_L = "Coach ei enää sano, että voit keskeyttää, kun se ei ole tiedossa.",
 	N1_1_0_TOOLTIPS_T = "Työkaluvihjeet teeman väreissä",
 	N1_1_0_TOOLTIPS_L = "Kaikki lisäosan työkaluvihjeet, myös minikartan painikkeen.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versio 1.0.0: kaikki toiminnot",
-	N1_0_0_V1_L = "Jokainen toiminto on lisäosassa. Joitakin ei ole vielä kokeiltu pelissä.",
-	N1_0_0_TIMETOPULL_T = "Aika pulliin, Dungeon Focusissa",
-	N1_0_0_TIMETOPULL_L = "Ennuste: milloin mobi voi vaihtaa pitäjää, enintään 10 s.",
-	N1_0_0_PREAGGRO_T = "Laske viholliset ennen pullia",
-	N1_0_0_PREAGGRO_L = "Arvaus, pois päältä, kunnes kytket sen Dungeon Focusissa.",
-	N1_0_0_COACHFLEE_T = "Signaali: voi paeta",
-	N1_0_0_COACHFLEE_L = "Toistaiseksi hiljaa: odottaa tarkistusta pelissä.",
 
 } end)

@@ -16,7 +16,7 @@ posted in chat. The one exception is an option you have to turn on yourself, the
 
 *Design preview, not a screenshot: drawn from the addon's own layout, colours and texts, with invented players and mobs.*
 
-> **Current version: [`v1.2.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
+> **Current version: [`v1.3.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
 > is tested offline on a simulated client. **Nothing has been verified in the real game yet.** See
 > [[Limits and Compatibility|Limits-and-Compatibility]].
 
@@ -37,7 +37,7 @@ posted in chat. The one exception is an option you have to turn on yourself, the
 
 | Feature | In one line | Page |
 |---|---|---|
-| Threat Monitor | everyone's threat on your target, the tank, your margin and a state: *Safe*, *Warning*, *Danger* or *Unknown* | [Threat Monitor](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor) |
+| Threat Monitor | everyone's threat on your target, the tank, your margin and a state: *Safe* (*Ward* for the tank that holds the mob), *Warning*, *Danger* or *Unknown* | [Threat Monitor](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor) |
 | Alerts and Coach | one warning when a risk begins, one short advice with its reason, abilities your character knows | [Alerts and Coach](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach) |
 | Plateswarden | the addon's own enemy nameplates, with your threat, advice and call icons on each mob | [Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden) |
 | Vigilwarden | small comforts: why a setting is greyed out, your threat by the pointer, the enemies near their aggro radius (estimated), a hint for an enemy behind the camera, the distance band of group members | [Vigilwarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden) |

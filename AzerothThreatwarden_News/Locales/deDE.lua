@@ -20,6 +20,21 @@ News.Register("deDE", {
 	NEWS_TIP_NEXT = "Weiter",
 	NEWS_TIP_DONE = "Fertig",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Eine Legende im Spiel",
+	N1_3_0_LEGEND_L = "Was jede Farbe, jedes Symbol und jedes Zeichen heißt.",
+	N1_3_0_LEGEND_W = "Eine Seite der Einstellungen zeigt jedes mit einem Bild, nur für das, was du eingeschaltet hast. Noch nicht im Spiel getestet.",
+	N1_3_0_LEGEND_1 = "Öffne die Einstellungen, dann die Seite Legende.",
+	N1_3_0_LEGEND_2 = "Oder schreibe /atw legend in den Chat.",
+	N1_3_0_WARD_T = "Wache, der Zustand des Tanks",
+	N1_3_0_WARD_L = "Wer ohne Tank zu sein einen Gegner hält, liest jetzt Gefahr.",
+	N1_3_0_WARD_W = "Ein Tank, der einen Gegner mit Abstand hält, liest Wache statt Sicher, mit Magnet und eigener Farbe. Noch nicht im Spiel getestet.",
+	N1_3_0_WARD_1 = "Stelle die Tank-Rolle ein, sonst ist Halten Gefahr.",
+	N1_3_0_WARD_2 = "Allein ist einen Gegner halten Gefahr, mit oder ohne Tank-Rolle.",
+	N1_3_0_WARD_3 = "Hält dein Begleiter ihn und die Gruppe hat keinen Tank, bleibt es Sicher.",
+	N1_3_0_PLATES_T = "Plaketten bleiben die des Addons",
+	N1_3_0_PLATES_L = "Die des Spiels sollten im Kampf nicht zurückkommen. Noch ungetestet.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Berichte haben ein eigenes Fenster",
 	N1_2_0_REPORTS_L = "Der Monitor bleibt daneben offen. Jeder Kampf ist eine Zeile.",
@@ -43,15 +58,5 @@ News.Register("deDE", {
 	N1_1_0_COACHMAY_L = "Der Coach sagt nicht mehr, dass du es kannst, wenn es nicht bekannt ist.",
 	N1_1_0_TOOLTIPS_T = "Tooltips in den Farben des Themas",
 	N1_1_0_TOOLTIPS_L = "Alle Tooltips des Addons, auch der des Minikartenknopfs.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Version 1.0.0: alle Funktionen",
-	N1_0_0_V1_L = "Jede Funktion ist im Addon. Einige sind im Spiel noch nicht getestet.",
-	N1_0_0_TIMETOPULL_T = "Zeit bis zum Pull, in Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Eine Vorhersage: wann ein Mob den Halter wechseln kann, bis 10 s.",
-	N1_0_0_PREAGGRO_T = "Feinde vor einem Pull zählen",
-	N1_0_0_PREAGGRO_L = "Eine Vermutung, aus, bis du sie in Dungeon Focus einschaltest.",
-	N1_0_0_COACHFLEE_T = "Signal: könnte fliehen",
-	N1_0_0_COACHFLEE_L = "Vorerst still: Es wartet auf eine Prüfung im Spiel.",
 
 } end)

@@ -20,6 +20,21 @@ News.Register("nlNL", {
 	NEWS_TIP_NEXT = "Volgende",
 	NEWS_TIP_DONE = "Klaar",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Een legenda in het spel",
+	N1_3_0_LEGEND_L = "Wat elke kleur, elk pictogram en elk teken betekent.",
+	N1_3_0_LEGEND_W = "Een pagina in Instellingen toont elk met een plaatje, alleen voor wat je aan hebt staan. Nog niet in het spel getest.",
+	N1_3_0_LEGEND_1 = "Open Instellingen en dan de pagina Legenda.",
+	N1_3_0_LEGEND_2 = "Of typ /atw legend in de chat.",
+	N1_3_0_WARD_T = "Wacht, de status van de tank",
+	N1_3_0_WARD_L = "Een vijand vasthouden zonder tank te zijn is nu Gevaar.",
+	N1_3_0_WARD_W = "Een tank die een vijand met ruimte vasthoudt, ziet Wacht in plaats van Veilig, met een magneet en eigen kleur. Nog niet in het spel getest.",
+	N1_3_0_WARD_1 = "Kies de tankrol, anders is een vijand vasthouden Gevaar.",
+	N1_3_0_WARD_2 = "Alleen is een vijand vasthouden Gevaar, tank of niet.",
+	N1_3_0_WARD_3 = "Houdt je huisdier hem vast en is er geen tank, dan is het Veilig.",
+	N1_3_0_PLATES_T = "Naambalken van de addon blijven",
+	N1_3_0_PLATES_L = "Die van het spel horen niet terug te komen in gevecht. Niet getest.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Rapporten hebben een eigen venster",
 	N1_2_0_REPORTS_L = "De Monitor blijft ernaast open. Elk gevecht is een rij.",
@@ -43,15 +58,5 @@ News.Register("nlNL", {
 	N1_1_0_COACHMAY_L = "De Coach zegt niet meer dat je het kunt als het niet bekend is.",
 	N1_1_0_TOOLTIPS_T = "Tooltips in de kleuren van het thema",
 	N1_1_0_TOOLTIPS_L = "Alle tooltips van de addon, ook die van de minimapknop.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versie 1.0.0: alle functies",
-	N1_0_0_V1_L = "Elke functie zit in de addon. Sommige zijn nog niet in het spel getest.",
-	N1_0_0_TIMETOPULL_T = "Tijd tot pull, in Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Een voorspelling: wanneer een mob van houder kan wisselen, tot 10 s.",
-	N1_0_0_PREAGGRO_T = "Vijanden tellen voor een pull",
-	N1_0_0_PREAGGRO_L = "Een gok, uit tot je het aanzet in Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Signaal: kan vluchten",
-	N1_0_0_COACHFLEE_L = "Voorlopig stil: het wacht op een controle in het spel.",
 
 } end)

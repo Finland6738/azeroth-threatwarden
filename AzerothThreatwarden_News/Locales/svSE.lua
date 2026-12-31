@@ -20,6 +20,21 @@ News.Register("svSE", {
 	NEWS_TIP_NEXT = "Nästa",
 	NEWS_TIP_DONE = "Klar",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "En förklaring i spelet",
+	N1_3_0_LEGEND_L = "Vad varje färg, ikon och märke betyder.",
+	N1_3_0_LEGEND_W = "En sida i Inställningar visar var och en med en bild, bara för det du har på. Inte provat i spelet än.",
+	N1_3_0_LEGEND_1 = "Öppna Inställningar och sedan sidan Förklaring.",
+	N1_3_0_LEGEND_2 = "Eller skriv /atw legend i chatten.",
+	N1_3_0_WARD_T = "Vakt, tankens läge",
+	N1_3_0_WARD_L = "Att hålla en fiende utan att vara tank är nu Fara.",
+	N1_3_0_WARD_W = "En tank som håller en fiende med utrymme ser Vakt i stället för Säker, med en magnet och egen färg. Inte provat i spelet än.",
+	N1_3_0_WARD_1 = "Välj tankrollen, annars är det Fara att hålla en fiende.",
+	N1_3_0_WARD_2 = "Ensam är det Fara att hålla en fiende, tank eller inte.",
+	N1_3_0_WARD_3 = "Håller ditt husdjur den och gruppen saknar tank är det Säker.",
+	N1_3_0_PLATES_T = "Tilläggets plattor blir kvar",
+	N1_3_0_PLATES_L = "Spelets bör inte komma tillbaka i strid. Inte provat än.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Rapporter har ett eget fönster",
 	N1_2_0_REPORTS_L = "Monitor är kvar öppen bredvid. Varje strid är en rad.",
@@ -43,15 +58,5 @@ News.Register("svSE", {
 	N1_1_0_COACHMAY_L = "Coach säger inte längre att du kan avbryta när det inte är känt.",
 	N1_1_0_TOOLTIPS_T = "Verktygstips i temats färger",
 	N1_1_0_TOOLTIPS_L = "Alla tilläggets verktygstips, även minikartknappens.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Version 1.0.0: alla funktioner",
-	N1_0_0_V1_L = "Varje funktion finns i addonet. Vissa är ännu inte provade i spelet.",
-	N1_0_0_TIMETOPULL_T = "Tid till pull, i Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "En förutsägelse: när en mob kan byta hållare, upp till 10 s.",
-	N1_0_0_PREAGGRO_T = "Räkna fiender före en pull",
-	N1_0_0_PREAGGRO_L = "En gissning, av tills du slår på den i Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Signal: kan fly",
-	N1_0_0_COACHFLEE_L = "Tyst tills vidare: den väntar på en kontroll i spelet.",
 
 } end)

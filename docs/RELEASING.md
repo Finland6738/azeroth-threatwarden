@@ -7,7 +7,7 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-was `v0.1.0`; the latest is `v1.2.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
+was `v0.1.0`; the latest is `v1.3.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
 `v0.22.0` and `v0.23.0`, have the owner's standing approval; any other tag (a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
 
 **At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
@@ -49,7 +49,8 @@ section of that version → CurseForge, only once it is set up.
 | `v1.1.0` | the retouches M18.8 (tooltips in the colours of the theme) and M18.9 (the cast bar says whether a cast can be interrupted); no switch changed (the owner's request of 2026-12-26) |
 | `v1.1.1` | M18.10, the report calculations in small functions with the same results, and development-only changes; nothing a player sees, no switch changed, an entry without pieces in the popup's data (the owner's request of 2026-12-27). **Never published**: it comes out inside `v1.2.0` (the owner's decision of the same day, [SPEC-09 Q166](specs/SPEC-09-risks-open-questions.md)) |
 | `v1.2.0` | the Reports window (M18.11 to M18.13), M26, the long builds on the *Jobs* module of `azeroth-lib`, and what `v1.1.1` holds; no switch changed (the owner's request of 2026-12-28). It takes the place of the `v1.1.2` planned for M26 alone |
-| `v1.2.<F>` | fixes, those of the in-game checks first |
+| `v1.3.0` | M18.14 (*Danger* for whoever holds an enemy without being the tank, *Ward* for the tank), M18.15 (the legend in the game, the fifth folder), the fix of the enemy nameplates and the clearer logo; no switch changed (the owner's yes of 2026-12-31) |
+| `v1.3.<F>` | fixes, those of the in-game checks first |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.
 

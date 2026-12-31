@@ -642,7 +642,7 @@ describe("when the folder does not come (SPEC-13 §6.3)", function()
 		eq(byHand(), "open")
 	end)
 
-	it("never touches the AddOns list and never asks for another folder", function()
+	it("never touches the AddOns list and asks for no folder but its own and the legend's", function()
 		login({ saved = account("0.23.0") })
 		Mock.Advance(12)
 		local asks = 0
@@ -655,11 +655,12 @@ describe("when the folder does not come (SPEC-13 §6.3)", function()
 				end
 				for argument in code:gmatch("Compat%.LoadAddon(%b())") do
 					asks = asks + 1
-					truthy(argument == "(folder)" or argument == "(WhatsNew.MODULE)", file .. argument)
+					truthy(argument == "(folder)" or argument == "(WhatsNew.MODULE)" or argument == "(LegendPage.MODULE)",
+						file .. argument)
 				end
 			end
 		end
-		eq(asks, 2, "the function and its one call")
+		eq(asks, 3, "the function and its two calls: this popup's and the legend's")
 	end)
 end)
 

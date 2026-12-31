@@ -9,7 +9,7 @@
 | What you see | What it means | What to do |
 |---|---|---|
 | a row per player, with a bar and a percentage | their threat on the mob; 100 % pulls aggro | watch your own row, the one with a ring |
-| **Safe**, **Warning**, **Danger** or **Unknown** | how close each one is to taking the mob | ease off at Warning, stop for a moment at Danger |
+| **Safe** (**Ward** for the tank that holds it), **Warning**, **Danger** or **Unknown** | how close each one is to taking the mob | ease off at Warning, stop for a moment at Danger |
 | `?`, a dashed bar, or `—` | the game gave no number, or only the state | hold the mouse over the row to read why |
 
 The **Monitor** window shows who threatens the mob you are fighting. It reads the game while you are in combat, a mob is
@@ -39,7 +39,7 @@ One row for each unit on the mob's threat list (you, your pet, your party or rai
 
 | Part of a row | Meaning |
 |---|---|
-| Strip on the left, badge on the right | the state: **Safe**, **Warning**, **Danger** or **Unknown**, always with an icon and a word |
+| Strip on the left, badge on the right | the state: **Safe** (**Ward** for the tank that holds the mob), **Warning**, **Danger** or **Unknown**, always with an icon and a word |
 | Role icon, shield icon | the assigned role; the shield marks who holds the mob |
 | Name | the class colour (your own row has a ring around it) |
 | Bar and number | the scaled threat: 100 % means pulling aggro. The ticks are the Warning (82 %) and Danger (91 %) thresholds, or yours |

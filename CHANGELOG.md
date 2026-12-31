@@ -5,27 +5,51 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
+### What you get
+
+**Version 1.3.0: a legend in the game, *Danger* for whoever holds an enemy without being the tank, and a fix for the enemy nameplates.** Your
+settings and recordings stay as they are, and no function is turned on or off.
+
+- **A legend in the game**: a page *Legend* of the Settings window, or `/atw legend`, explains every colour, icon and mark of the addon, with
+  pictures, and only for what you have switched on.
+- **Holding an enemy without being the tank is *Danger***: before, a damage dealer or a healer at 100 % threat read *Safe*. Alone you read
+  *Danger* too, tank role or not. A tank needs the tank role, or reads *Danger*.
+- **Ward, for the tank**: holding an enemy with a safe margin reads *Ward* (*Guardia*) instead of *Safe*, with a magnet and a colour of its own.
+- **The enemy nameplates should no longer turn back into the game's** in a fight (Plateswarden).
+- **A clearer logo**, drawn again for small sizes.
+- **Predictions and hypotheses are named as such** in the reports and the replay, no longer as *unknown*.
+
+**This version is a new folder longer**: `AzerothThreatwarden_Legend`, beside the other four. Copy all five.
+
+The *What's new* window tells about `1.3.0` (three pieces, the legend and *Ward* with a detail page) and, below, about `1.2.0` and `1.1.0`.
+
+**None of these changes has been tried in the game yet**, only offline with a simulated client. The Italian news texts were read and approved by
+the owner on 2026-12-31; those in the other 23 languages besides English are written by an AI.
+
 ### Added
 
-- **A legend in the game**: a page *Legend* of the Settings window, or `/atw legend`, explains every colour, icon, mark and
-  symbol of the addon, with pictures drawn like the addon itself (they follow your theme, palette and *Marks* setting) and
-  only for what you have switched on, in 25 languages. It is a fifth folder, `AzerothThreatwarden_Legend`, loaded only when
-  you open the page. Not tried in the game.
-- **Ward**: a tank that holds an enemy with a safe margin reads *Ward* (*Guardia*) instead of *Safe*, in mauve (pink
-  in the red-green palette) with a magnet, in the monitor, the Dungeon Focus, on the plates and beside the cursor. It
-  is Safe in another look: alerts, Coach, recordings and reports are unchanged.
+- M18.15: **a legend in the game**: a page *Legend* of the Settings window, or `/atw legend`, explains every colour, icon, mark and symbol of the
+  addon, with pictures drawn like the addon itself (they follow your theme, palette and *Marks* setting) and only for what you have switched on,
+  in 25 languages. It is a fifth folder, `AzerothThreatwarden_Legend`, loaded only when you open the page. Not tried in the game.
+- M18.14: **Ward**: a tank that holds an enemy with a safe margin reads *Ward* (*Guardia*) instead of *Safe*, in mauve (pink in the red-green
+  palette) with a magnet, in the monitor, the Dungeon Focus, on the plates and beside the cursor. It is *Safe* in another look: alerts, Coach,
+  recordings and reports are unchanged by it. Not tried in the game.
+- **The news of `1.3.0`** (`AzerothThreatwarden_News`): `Data/Releases.lua` holds 1.3.0, 1.2.0 and 1.1.0 (1.0.0 left, with its texts),
+  `## X-News-Latest` is `1.3.0`, and the 25 language files have the thirteen new texts.
+
+### Changed
+
+- M18.14: **who holds an enemy without being a tank reads *Danger***, and so does anyone alone, tank role or not. Your own pet holding it, alone
+  or in a group with no tank, stays *Safe*. Pulling alone plays no new alert; the *You have aggro* advice shows only when there is a tank. A tank
+  without the tank role reads *Danger*: set the role. Not tried in the game.
+- **A clearer logo in the game**: the shield is drawn again for small sizes, with a plain background and less empty margin. You see it on the
+  minimap button, in the list of addons, in the title bars, on the *Info* page and, faintly, behind the *What's new* window, where every text
+  keeps 4.5:1 or more in the three themes, a little more than before. Not tried in the game.
 
 ### Fixed
 
-- **An alert or a tip recorded as *predicted* or *hypothesis* no longer reads *unknown*** (ADR 0003): in the replay's event list its mark says
-  *predicted* or *hypothesis*, and so do the tooltips of the replay and of the timeline and the *Aggro lost* card for a hypothesis. Not tried in
-  the game.
-- A damage dealer or a healer at 100 % threat read *Safe*. Whoever holds an enemy without being a tank now reads
-  **Danger**, and so does anyone alone, tank role or not. Your own pet holding it, alone or in a group with no tank,
-  stays *Safe*. Pulling alone plays no new alert; the *You have aggro* advice shows only when there is a tank.
-  A tank without the tank role reads *Danger*: set the role.
-- In the Dungeon Focus, the tooltip of a mob you hold as the tank no longer says *Your state on it: Danger*: it says
-  what the line says (*Ward*, *Warning* or *Danger*, by the margin). Not tried in the game.
 - **Enemy nameplates no longer turn back into the game's in a fight** (Plateswarden). The game redraws its own plate at every change of a mob's
   state; the addon hid it again at once, but after more than 5 times in 10 seconds it gave that plate back to the game until the plate was taken
   away and shown again, so some mobs, at random, had the game's plate among ours. Now it stays ours. Found in the game's interface code and
@@ -33,15 +57,17 @@ All notable changes to this project are documented here. The format follows
 - **A blocked action that has nothing to do with the plates no longer changes them.** Any action of the addon that the game blocked in a fight
   left every enemy that appeared in later fights with the game's plate, until a `/reload`. Now only a blocked change of the plate's transparency
   does, or a blocked action the game does not name. Not tried in the game.
+- In the Dungeon Focus, the tooltip of a mob you hold as the tank no longer says *Your state on it: Danger*: it says what the line says (*Ward*,
+  *Warning* or *Danger*, by the margin). Not tried in the game.
+- **An alert or a tip recorded as *predicted* or *hypothesis* no longer reads *unknown*** (ADR 0003): in the replay's event list its mark says
+  *predicted* or *hypothesis*, and so do the tooltips of the replay and of the timeline and the *Aggro lost* card for a hypothesis. Not tried in
+  the game.
 
-### Changed
+### Development
 
-- **The full test suite is the owner's choice** ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)): sessions run the
-  test files their change touches and ask once whether to run them all, without waiting: no answer means no.
-  `tools/ship_step.py` takes the answer as `--suite` or `--no-suite`.
-- **A clearer logo in the game**: the shield is drawn again for small sizes, with a plain background and less empty margin. You see it on the
-  minimap button, in the list of addons, in the title bars, on the *Info* page and, faintly, behind the *What's new* window, where every text keeps
-  4.5:1 or more in the three themes, a little more than before. Not tried in the game.
+- **The full test suite is the owner's choice** ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)): sessions run the test files their
+  change touches and ask once whether to run them all, without waiting: no answer means no. `tools/ship_step.py` takes the answer as `--suite`
+  or `--no-suite`.
 
 ## [1.2.0] - 2026-12-28
 

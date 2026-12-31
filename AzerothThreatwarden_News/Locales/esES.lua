@@ -20,6 +20,21 @@ News.Register("esES", {
 	NEWS_TIP_NEXT = "Siguiente",
 	NEWS_TIP_DONE = "Listo",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Una leyenda en el juego",
+	N1_3_0_LEGEND_L = "Qué significa cada color, icono y marca.",
+	N1_3_0_LEGEND_W = "Una página de Ajustes los muestra con un dibujo, solo para lo que tienes activado. Aún no probado en el juego.",
+	N1_3_0_LEGEND_1 = "Abre Ajustes y luego la página Leyenda.",
+	N1_3_0_LEGEND_2 = "O escribe /atw legend en el chat.",
+	N1_3_0_WARD_T = "Guardia, el estado del tanque",
+	N1_3_0_WARD_L = "Mantener un enemigo sin ser tanque ahora marca Peligro.",
+	N1_3_0_WARD_W = "Un tanque que mantiene un enemigo con margen lee Guardia y no Seguro, con un imán y un color propio. Aún no probado en el juego.",
+	N1_3_0_WARD_1 = "Pon el rol de tanque, o mantener un enemigo marca Peligro.",
+	N1_3_0_WARD_2 = "A solas, mantener un enemigo es Peligro, tanque o no.",
+	N1_3_0_WARD_3 = "Si lo mantiene tu mascota y el grupo no tiene tanque, es Seguro.",
+	N1_3_0_PLATES_T = "Siguen las placas del addon",
+	N1_3_0_PLATES_L = "Las del juego no deberían volver en combate. Aún sin probar.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Los informes tienen su propia ventana",
 	N1_2_0_REPORTS_L = "El Monitor sigue abierto al lado. Cada combate es una fila.",
@@ -43,15 +58,5 @@ News.Register("esES", {
 	N1_1_0_COACHMAY_L = "El Coach ya no dice que puedes hacerlo cuando no se sabe.",
 	N1_1_0_TOOLTIPS_T = "Los tooltips con los colores del tema",
 	N1_1_0_TOOLTIPS_L = "Todos los del addon, también el del botón del minimapa.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Versión 1.0.0: todas las funciones",
-	N1_0_0_V1_L = "Cada función está en el addon. Algunas aún no se han probado en el juego.",
-	N1_0_0_TIMETOPULL_T = "Tiempo para el pull, en Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Una predicción: cuándo un mob puede cambiar de manos, hasta 10 s.",
-	N1_0_0_PREAGGRO_T = "Contar enemigos antes de un pull",
-	N1_0_0_PREAGGRO_L = "Una suposición, apagada hasta que la actives en Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Señal: puede huir",
-	N1_0_0_COACHFLEE_L = "Callada por ahora: espera una prueba en el juego.",
 
 } end)

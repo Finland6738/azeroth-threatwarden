@@ -20,6 +20,21 @@ News.Register("csCZ", {
 	NEWS_TIP_NEXT = "Dále",
 	NEWS_TIP_DONE = "Hotovo",
 
+	-- 1.3.0
+	N1_3_0_LEGEND_T = "Legenda přímo ve hře",
+	N1_3_0_LEGEND_L = "Co znamená každá barva, ikona a značka.",
+	N1_3_0_LEGEND_W = "Stránka v Nastavení ukáže každou s obrázkem, jen pro to, co máš zapnuté. Ve hře zatím nevyzkoušeno.",
+	N1_3_0_LEGEND_1 = "Otevři Nastavení a pak stránku Legenda.",
+	N1_3_0_LEGEND_2 = "Nebo napiš /atw legend do chatu.",
+	N1_3_0_WARD_T = "Stráž, stav tanka",
+	N1_3_0_WARD_L = "Držet nepřítele bez role tanka teď znamená Nebezpečí.",
+	N1_3_0_WARD_W = "Tank, který drží nepřítele s rezervou, čte Stráž místo Bezpečné, s magnetem a vlastní barvou. Ve hře zatím nevyzkoušeno.",
+	N1_3_0_WARD_1 = "Nastav roli tanka, jinak je držení nepřítele Nebezpečí.",
+	N1_3_0_WARD_2 = "O samotě je držení nepřítele Nebezpečí, i pro tanka.",
+	N1_3_0_WARD_3 = "Drží-li ho tvůj mazlíček a skupina nemá tanka, je to Bezpečné.",
+	N1_3_0_PLATES_T = "Zůstávají ukazatele addonu",
+	N1_3_0_PLATES_L = "Ukazatele hry by se v boji neměly vracet. Zatím nezkoušeno.",
+
 	-- 1.2.0
 	N1_2_0_REPORTS_T = "Zprávy mají vlastní okno",
 	N1_2_0_REPORTS_L = "Monitor zůstává otevřený vedle. Každý boj je řádek.",
@@ -43,15 +58,5 @@ News.Register("csCZ", {
 	N1_1_0_COACHMAY_L = "Coach už neříká, že můžeš přerušit, když to není známo.",
 	N1_1_0_TOOLTIPS_T = "Tooltipy v barvách motivu",
 	N1_1_0_TOOLTIPS_L = "Všechny tooltipy addonu, i ten u tlačítka u minimapy.",
-
-	-- 1.0.0
-	N1_0_0_V1_T = "Verze 1.0.0: všechny funkce",
-	N1_0_0_V1_L = "Každá funkce je v addonu. Některé ještě nebyly ve hře vyzkoušeny.",
-	N1_0_0_TIMETOPULL_T = "Čas do převzetí, v Dungeon Focus",
-	N1_0_0_TIMETOPULL_L = "Předpověď: kdy může mob změnit majitele, až 10 s.",
-	N1_0_0_PREAGGRO_T = "Počítat nepřátele před pullem",
-	N1_0_0_PREAGGRO_L = "Odhad, vypnutý, dokud ho nezapneš v Dungeon Focus.",
-	N1_0_0_COACHFLEE_T = "Signál: může utéct",
-	N1_0_0_COACHFLEE_L = "Zatím mlčí: čeká na ověření ve hře.",
 
 } end)

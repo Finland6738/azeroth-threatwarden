@@ -4,7 +4,7 @@ Azeroth Threatwarden runs on **World of Warcraft: Forever** only (interface `160
 itself, **Plateswarden**, its own enemy nameplates, **Vigilwarden**, a few comforts, **News**, the window that tells you what
 changed after an update, and **Legend**, the page that explains its colours and icons; you can switch off the last four.
 
-> **Not verified in the game yet.** The current version, `v1.2.0`, is tested offline on a simulated client only
+> **Not verified in the game yet.** The current version, `v1.3.0`, is tested offline on a simulated client only
 > ([[Limits and Compatibility|Limits-and-Compatibility]]).
 
 ## Install from a release
@@ -51,7 +51,8 @@ it; the button on the Info page then says how to tick it back. What it gives: [[
 
 ## The fifth folder: Legend
 
-`AzerothThreatwarden_Legend` holds the [[Legend|Settings#legend]] page, with its texts in the 25 languages. It is a separate
+`AzerothThreatwarden_Legend` holds the [[Legend|Settings#legend]] page, with its texts in the 25 languages. It is in the zip from
+`v1.3.0`. It is a separate
 addon that needs Azeroth Threatwarden, and the game loads it **only when you open the page**.
 
 ## Update
