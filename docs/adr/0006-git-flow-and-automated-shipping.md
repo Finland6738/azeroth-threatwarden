@@ -57,3 +57,15 @@ weekly run and its manual start too), `docs-check.yml` and `dco.yml` are deleted
   The long tests run only when somebody runs `python -X utf8 Tests/run_tests.py --long`. No clean Linux machine tries the project, except
   for the package checks of a release.
 - To go back, take the four files from the history (the commit before this update) and the wait in `ship_step.py` with them.
+
+## Update (2026-12-31): the full test suite is the owner's choice
+
+The suite ran at every shipping, even for a change of a few words, and takes long on the owner's computer. The owner
+decided that running it is a choice they make each time.
+
+- A session runs the test files its change touches, then asks the owner whether to run the whole suite before shipping.
+- `tools/ship_step.py` takes the answer as `--suite` or `--no-suite`. With neither it asks in a terminal and stops
+  anywhere else, so nothing is chosen for the owner. It always runs the other local checks.
+- The pull request says whether the suite ran.
+- **What is lost.** Without the suite, a change can break a part it does not seem to touch and reach `main` unseen, until
+  somebody runs the suite.

@@ -1035,6 +1035,8 @@ corre una delle due prove i giri normali di P19 e di P20 tacciono, e un blocco v
 - **QA-01** MUST: `python -I -X utf8 tools/check_docs.py` passa sempre.
 - **QA-02** MUST (da M1.3): `python -X utf8 Tests/run_tests.py` con lupa e il client finto
   ([ADR 0010](../adr/0010-offline-tests-with-lupa-and-a-mock-client.md)); ogni step aggiunge test per ciò che costruisce.
+  *2026-12-31*: la suite intera non gira più a ogni spedizione: la si lancia solo se il proprietario dice sì, chiesto prima di
+  spedire ([ADR 0006](../adr/0006-git-flow-and-automated-shipping.md)); ogni step lancia i file di test che tocca.
 - **QA-03** MUST: scenari della fonte §13 come test con scontri scriptati: giocatore solo; party; raid; tank stabile;
   DPS che si avvicina alla soglia; cambio target; target che muore; più mob; taunt; morte del tank; morte di un DPS;
   fine combattimento; logout o reload durante e dopo una sessione; API che restituisce `nil`; unità non accessibile;

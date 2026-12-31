@@ -87,7 +87,8 @@ Run them without `-I` when lupa is installed with `--user`: isolated mode hides 
   ([ADR 0007](docs/adr/0007-github-wiki-generated-from-docs-wiki.md)).
 - A pull request reaches `main` as one squashed commit when the checks above and the *Docs rule* are green on
   the maintainer's computer: no GitHub workflow runs them, so please run them before you open one; the maintainer's steps
-  are shipped with `tools/ship_step.py` ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
+  are shipped with `tools/ship_step.py`, where the full suite runs only when the owner asks for it
+  ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - A pull request that fixes an issue says `Closes #N`.
 
 ## 6. What is not accepted

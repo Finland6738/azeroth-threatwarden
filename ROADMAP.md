@@ -83,8 +83,10 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 3. Update in the same branch: `CHANGELOG.md`, the affected specs and ADRs, `README.md` when features
    or status change, and **`docs/wiki/` (English only) for anything a user can see**; tick the step with a *Done*
    note.
-4. Run `python -I -X utf8 tools/check_docs.py` and, from M1.3, `python -X utf8 Tests/run_tests.py`.
-5. Ship: `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <pr.md> --commit "<message>"`
+4. Run `python -I -X utf8 tools/check_docs.py` and, from M1.3, the test files the change touches. Ask the owner whether
+   to run the full suite ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
+5. Ship: `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <pr.md> --commit "<message>" --no-suite`
+   (`--suite` when they said yes)
    squashes the step into one noreply commit, pushes, opens the pull request, and fast-forwards `main` (the
    local checks are the only gate)
    ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)). The wiki is published automatically after the merge.

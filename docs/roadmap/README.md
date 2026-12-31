@@ -173,8 +173,8 @@ without inventing data.
 ## Definition of done (every step)
 
 - [ ] The acceptance criteria of the step are met.
-- [ ] `python -I -X utf8 tools/check_docs.py` and, from M1.3 on, `python -X utf8 Tests/run_tests.py` pass locally
-      (and in CI, when its workflows are not suspended, ADR 0006).
+- [ ] `python -I -X utf8 tools/check_docs.py` and, from M1.3 on, the test files the step touches pass locally; the full
+      suite (`python -X utf8 Tests/run_tests.py`) runs only when the owner says yes, asked before shipping (ADR 0006).
 - [ ] `CHANGELOG.md` ("Unreleased"), the affected specs and ADRs (and the ADR index), both READMEs when features or
       status change, and `docs/wiki/` (in English, [ADR 0028](../adr/0028-the-wiki-is-in-english-only.md)) for anything a user can see are updated in the same PR.
 - [ ] The pull request lists what was **not** verified in the real client.
@@ -187,7 +187,8 @@ The coordinating session does not implement steps. For each step it starts **one
 folder, no worktree, one at a time, because every step touches `CHANGELOG.md` and the roadmap), with this brief:
 
 - "Only this step": the step's section of the milestone file, the specs to read, the feature switches to respect;
-- the flow of [CLAUDE.md](../../CLAUDE.md) and `tools/ship_step.py`; no `gh pr merge`; never run `tools/sync_wiki.py`;
+- the flow of [CLAUDE.md](../../CLAUDE.md) and `tools/ship_step.py` (the step session asks the owner about the full
+  suite); no `gh pr merge`; never run `tools/sync_wiki.py`;
 - the report, in Italian: pull request, commit on `main`, number of tests, what is not verified in the game.
 
 After the session the coordinator checks: `git fetch`, `git checkout main`, `git merge --ff-only origin/main`; the

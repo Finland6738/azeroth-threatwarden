@@ -39,14 +39,20 @@ For every milestone step or fix:
 1. Branch from an up-to-date `main`: `step/m<N>-<k>-<name>` (or `fix/…`, `docs/…`, `chore/…`). Never commit to `main`.
 2. Do the work. In the same branch update `CHANGELOG.md`, the affected specs/ADRs (and the ADR index), `README.md` when features or status change, `docs/wiki/` (English) for anything user-visible, and the
    step's checkbox in its milestone file.
-3. Run `python -I -X utf8 tools/check_docs.py` and the addon tests (`python -X utf8 Tests/run_tests.py`, from M1.3).
-4. Write the pull request body (what and why, what was **not** verified in the real client) and ship **without asking**:
-   `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <file> --commit "<message>"`
-   It runs the local checks and the tests, squashes the step into one noreply commit, pushes, opens the PR and
-   fast-forwards `main` to the checked commit. If it stops, leave the PR open and report why. **No workflow checks a push or a
-   pull request** (owner, 2026-12-26, ADR 0006): the local checks and tests are the only gate, never skip them.
-5. **Never** `gh pr merge` and never merge from the GitHub web UI (they would use the owner's personal email).
-6. The wiki is published by the `Wiki sync` workflow after the merge: never edit the wiki on GitHub, and **never run
+3. Run `python -I -X utf8 tools/check_docs.py` and the test files your change touches
+   (`python -X utf8 Tests/run_tests.py <filter>`, from M1.3).
+4. **Ask the owner whether to run the full test suite** before shipping: one short question, in Italian. It is their
+   choice every time (owner, 2026-12-31, ADR 0006): never run the whole suite (`Tests/run_tests.py` with no filter)
+   without their yes.
+5. Write the pull request body (what and why, what was **not** verified in the real client, which tests ran and whether
+   the full suite did) and ship **without asking anything else**:
+   `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <file> --commit "<message>" --no-suite`
+   (`--suite` when they said yes). It runs the local checks (and the suite with `--suite`), squashes the step into one
+   noreply commit, pushes, opens the PR and fast-forwards `main` to the checked commit. If it stops, leave the PR open and
+   report why. **No workflow checks a push or a pull request** (owner, 2026-12-26, ADR 0006): the local checks are the only
+   gate, never skip them.
+6. **Never** `gh pr merge` and never merge from the GitHub web UI (they would use the owner's personal email).
+7. The wiki is published by the `Wiki sync` workflow after the merge: never edit the wiki on GitHub, and **never run
    `tools/sync_wiki.py`** (not even with `--help`): it publishes.
 
 Do not decide alone what belongs to the owner (licence, names, scope, deleting their data): ask, or open an issue with

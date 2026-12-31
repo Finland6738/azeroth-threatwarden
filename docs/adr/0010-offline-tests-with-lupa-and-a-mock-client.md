@@ -74,3 +74,6 @@ A test can also ask for the **work clock** (`before_boot(function(M) M.WorkClock
 work done to the time of the mock, **200 000 Lua instructions for 1 ms** (as `T.instructions` counts them: its hook's own,
 4 in 100, among them), so that a job is cut by its work and in the same places at every run. The clock only reads the count. It is not the default, because other tests read the clock as the
 game's time; the tests that measure the frames of long work ask for it. `Tests/test_jobs.lua` tests both.
+
+*2026-12-31*: the quick tests no longer run at every publication: `tools/ship_step.py` runs them only when the owner says
+yes ([ADR 0006](0006-git-flow-and-automated-shipping.md)).
