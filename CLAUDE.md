@@ -41,13 +41,13 @@ For every milestone step or fix:
    step's checkbox in its milestone file.
 3. Run `python -I -X utf8 tools/check_docs.py` and the test files your change touches
    (`python -X utf8 Tests/run_tests.py <filter>`, from M1.3).
-4. **Ask the owner whether to run the full test suite** before shipping: one short question, in Italian. It is their
-   choice every time (owner, 2026-12-31, ADR 0006): never run the whole suite (`Tests/run_tests.py` with no filter)
-   without their yes.
+4. **Ask the owner once whether to run the full test suite**: one short question, in Italian. It is their choice every
+   time (owner, 2026-12-31, ADR 0006): never run the whole suite (`Tests/run_tests.py` with no filter) without their yes.
+   The question holds nothing up: ship without waiting for the answer, and no answer means no.
 5. Write the pull request body (what and why, what was **not** verified in the real client, which tests ran and whether
    the full suite did) and ship **without asking anything else**:
-   `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <file> --commit "<message>" --no-suite`
-   (`--suite` when they said yes). It runs the local checks (and the suite with `--suite`), squashes the step into one
+   `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <file> --commit "<message>"`
+   (add `--suite` only when they already said yes). It runs the local checks (and the suite with `--suite`), squashes the step into one
    noreply commit, pushes, opens the PR and fast-forwards `main` to the checked commit. If it stops, leave the PR open and
    report why. **No workflow checks a push or a pull request** (owner, 2026-12-26, ADR 0006): the local checks are the only
    gate, never skip them.

@@ -63,9 +63,10 @@ weekly run and its manual start too), `docs-check.yml` and `dco.yml` are deleted
 The suite ran at every shipping, even for a change of a few words, and takes long on the owner's computer. The owner
 decided that running it is a choice they make each time.
 
-- A session runs the test files its change touches, then asks the owner whether to run the whole suite before shipping.
-- `tools/ship_step.py` takes the answer as `--suite` or `--no-suite`. With neither it asks in a terminal and stops
-  anywhere else, so nothing is chosen for the owner. It always runs the other local checks.
+- A session runs the test files its change touches, then asks the owner once whether to run the whole suite. It ships without waiting:
+  no answer means no (the owner's choice, the same day; at first the script stopped until it had an answer).
+- `tools/ship_step.py` takes the answer as `--suite` or `--no-suite`. With neither it asks in a terminal, and
+  anywhere else it ships without the suite and says so in its last line. It always runs the other local checks.
 - The pull request says whether the suite ran.
 - **What is lost.** Without the suite, a change can break a part it does not seem to touch and reach `main` unseen, until
   somebody runs the suite.

@@ -37,8 +37,8 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - **The full test suite is the owner's choice** ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)): sessions run the
-  test files their change touches and ask before running them all; `tools/ship_step.py` takes the answer as `--suite` or
-  `--no-suite` and asks, or stops, without one.
+  test files their change touches and ask once whether to run them all, without waiting: no answer means no.
+  `tools/ship_step.py` takes the answer as `--suite` or `--no-suite`.
 - **A clearer logo in the game**: the shield is drawn again for small sizes, with a plain background and less empty margin. You see it on the
   minimap button, in the list of addons, in the title bars, on the *Info* page and, faintly, behind the *What's new* window, where every text keeps
   4.5:1 or more in the three themes, a little more than before. Not tried in the game.
