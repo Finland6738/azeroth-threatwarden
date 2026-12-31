@@ -99,7 +99,7 @@ for id in pairs(Rules.BY_ID) do leftAt[id] = -math.huge end
 local ctx = { me = nil, role = "dps", holder = nil, second = nil, others = 0, warning = 0, danger = 0,
 	pull = nil, spread = 0, spreadKey = false, ownDrop = nil, otherDrop = nil, tac = nil, tacAbout = false, strip = true,
 	tacOnly = false, hasTool = nil, flee = false, onPet = false, petPulled = false, fleeAbout = false, petAbout = false,
-	reduced = false }
+	reduced = false, noTank = false }
 local signals = {}            -- settings.signals: which role signals may show (the keys of Config.SIGNALS_DEFAULTS)
 for key, value in pairs(Config.SIGNALS_DEFAULTS) do signals[key] = value end
 
@@ -330,6 +330,7 @@ local function fillContext(now)
 	end
 	if others == 0 then return "alone" end
 	ctx.me, ctx.role, ctx.holder, ctx.second, ctx.others = me, roleOf(me), holder, second, others
+	ctx.noTank = (State.designated or 0) == 0
 	ctx.warning, ctx.danger = State.Thresholds()
 	ctx.tac, ctx.tacAbout = nil, false
 	fillSignals(now)

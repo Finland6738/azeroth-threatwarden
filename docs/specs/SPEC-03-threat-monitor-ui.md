@@ -234,7 +234,8 @@ i dati delle finestre si azzerano quando **inizia un nuovo combattimento**, non 
 
 ## 2. Stati e soglie
 
-Quattro stati per riga: **SAFE**, **WARNING**, **DANGER**, **UNKNOWN** (`Data/ThreatState.lua`). Soglie predefinite
+Quattro stati per riga: **SAFE**, **WARNING**, **DANGER**, **UNKNOWN** (`Data/ThreatState.lua`); SAFE ha un secondo
+aspetto, **GUARDIA**, per il tank che tiene il mob (§2.1). Soglie predefinite
 WARNING `W` = **82 %**, DANGER `D` = **91 %** della percentuale scalata, isteresi 3 punti (Q7, decise dal proprietario il
 2026-11-26 dopo le prove in gioco, erano 80 e 95 provvisorie; un solo punto, `Config.MONITOR_DEFAULTS` letto da
 `ThreatState.DEFAULTS`; il giocatore le cambia nella card *Monitor*, §5). Il significato per chi fa danni o cura: da
@@ -243,14 +244,26 @@ e Coach lo dicono con queste parole ([SPEC-04 §1.2, §2.2](SPEC-04-alerts-coach
 
 ### 2.1 Chi è il tank
 
-- **Tank designati**: le unità osservate con ruolo `TANK`. Se non ce n'è nessuno (da soli, ruoli `NONE` o segreti
-  **[probe P9]**), chi tiene il mob è trattato da tank per la propria riga (da soli il giocatore che tiene il suo mob,
-  o il suo famiglio).
+- **Tank designati**: le unità osservate con ruolo `TANK`. **Da soli** (fuori da un gruppo) nessuno è tank: lo
+  Scanner toglie il ruolo `TANK` anche a chi lo ha o lo mostra con un'aura (M18.14, [Q168](SPEC-09-risks-open-questions.md)).
+- **Chi tiene il mob senza essere un tank designato è in DANGER** (*aggro*), da soli e in gruppo. In un gruppo senza
+  nessun tank designato (ruoli `NONE` o segreti **[probe P9]**) fa eccezione solo il **proprio famiglio**, che quando
+  tiene il mob fa da tank (è il suo lavoro: SAFE, con le regole del margine). Prima di M18.14 senza tank designati chi
+  teneva il mob era trattato da tank, e chi faceva danni col 100 % di threat leggeva SICURO. Un tank vero senza il
+  ruolo (e senza aura da tank né ruolo di *main tank*, sotto) vede PERICOLO: in un gruppo fatto a mano serve
+  *Imposta ruolo*; `/atw debug` dice quanti tank vede l'addon.
 - **MON-11** MUST: per il tank che tiene il mob lo stato misura il **margine** sul secondo, non la propria percentuale:
   poco margine = WARNING.
 - Un tank designato che **non** tiene il mob: se lo tiene un altro tank designato (cambio di tank, taunt), la sua riga
   segue la regola dei non tank ma senza il DANGER per "tiene il mob"; se lo tiene un non tank, la sua riga è DANGER con
   motivo *Lost aggro*.
+- **GUARDIA** (*WARD*, [Q168](SPEC-09-risks-open-questions.md)): un tank designato che tiene il mob con lo stato SAFE mostra il distintivo GUARDIA al posto
+  di SICURO (`row.ward`; calamita e malva, [ui-style §4.2](ui-style.md#42-i-token-di-stato)). È solo l'aspetto, nel
+  monitor, nel Dungeon Focus, sulle targhe e accanto al cursore: per avvisi, Coach, registrazioni e report lo stato è
+  SAFE; se il margine si riduce restano ATTENZIONE e PERICOLO. Il famiglio che tiene il mob resta SICURO.
+- Dove la domanda è «quale mob è **sciolto**?» (le icone di chiamata, i consigli X2 e X3) senza tank designati non
+  cambia nulla: nessun mob è sciolto e chi lo tiene conta come il suo tank
+  ([SPEC-10 §16](SPEC-10-nameplates.md#16-le-icone-di-chiamata-m18)).
 - *M15.1* (2026-12-03, con l'interruttore `platethreat`): un'unità **senza** ruolo assegnato è tank designato anche
   quando il gioco dice che è il tank principale del raid (`GetPartyAssignment`) o che ha un'aura da tank
   (`UnitHasEffectivelyTankAura`); un ruolo `HEALER` o `DAMAGER` scelto vince. Lo scrive lo Scanner nel ruolo del record,
@@ -356,6 +369,7 @@ Le righe, alte 20 pt su `surface-1`: striscia di stato a sinistra, icona del ruo
 | Stato della riga | Distintivo (icona, parola, chiave) | Token | Barra | Numero | Trend | Prima riga del tooltip |
 |---|---|---|---|---|---|---|
 | SAFE | `state-safe`, *SAFE* / *SICURO*, `STATE_SAFE` | `state-safe` | piena a `p` | `62 %` | freccia | — |
+| SAFE di un tank che tiene il mob (§2.1) | `state-ward` (calamita), *WARD* / *GUARDIA*, `STATE_WARD` | `state-ward` | piena a `p` | `100 %` | — | quella di SAFE |
 | WARNING | `state-warning`, *WARNING* / *ATTENZIONE*, `STATE_WARNING` | `state-warning` | piena a `p` | `84 %` | freccia (con `predict` se prevista) | *Predicted: may reach 91 % in 2 s* se prevista |
 | DANGER | `state-danger`, *DANGER* / *PERICOLO*, `STATE_DANGER` | `state-danger` | piena a `p` | `97 %` | freccia | *You have aggro* / *Lost aggro* se è il motivo |
 | UNKNOWN | `state-unknown`, *UNKNOWN* / *SCONOSCIUTO*, `STATE_UNKNOWN` | `state-unknown` | tratteggiata, vuota | `?` | `stale` se il motivo è `stale` | il motivo: *Secret value*, *Not available*, *Read error*, *Unit not accessible*, *Stale* |
@@ -380,7 +394,7 @@ segno di 2 pt accanto al nome. Fuori dal combattimento senza righe l'elenco dice
 combattimento *No one is on its threat list yet*. A un nemico morto deselezionato il Tracker emette `TARGET_STATUS`.
 
 Tutti i testi sono chiavi di lingua in `enUS` e `itIT`; le chiavi nuove le aggiunge M2.5 (le proposte italiane si
-fissano lì, come i distintivi di [ui-style §4.2](ui-style.md#42-i-quattro-token-di-stato)). Icone nuove del foglio
+fissano lì, come i distintivi di [ui-style §4.2](ui-style.md#42-i-token-di-stato)). Icone nuove del foglio
 (M2.5, `tools/make_media.py`): `role-tank`, `role-healer`, `role-dps` per il ruolo (l'icona `tank` resta per chi
 tiene il mob).
 

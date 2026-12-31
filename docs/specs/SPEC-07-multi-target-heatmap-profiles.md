@@ -251,16 +251,17 @@ Un modulo senza API del gioco: prende le righe di un mob e dà il suo **stato** 
 
 | Stato e motivo | In `values` | In `state` |
 |---|---|---|
-| DANGER `aggro` (*mob sciolto*) | ci sono tank designati e chi lo tiene non è uno di loro | un non tank ha lo stato 2–3, con tank designati |
+| DANGER `aggro` (*mob sciolto*) | chi lo tiene non è un tank designato; senza tank designati, non è il proprio famiglio | lo stesso per chi ha lo stato 2–3 |
 | DANGER `close` | un'unità che non lo tiene ha `p ≥ D` | chi lo tiene ha lo stato 2, o `l` 2–3 |
 | WARNING `no-tank` (*mob senza tank*) | ci sono tank designati, nessuno di loro è nella sua lista, e chi lo tiene non è fra le unità osservate | uguale |
 | WARNING `near` | un'unità che non lo tiene ha `W ≤ p < D` | un'unità che non lo tiene ha lo stato 1, o `l = 1` |
 | SAFE | chi lo tiene è noto e nessun altro arriva a `W` | chi lo tiene ha lo stato 3 e `l = 0` (senza `l`: SAFE, *Margin unknown*) |
 | UNKNOWN e il motivo di §1.5 | modalità del mob `none` | uguale |
 
-- Senza tank designati (da soli, ruoli `NONE` o segreti, **[probe P9]**) chi tiene il mob vale da tank, quindi `aggro`
-  e `no-tank` non ci sono: restano `close` e `near`. Un mob senza nessuno che lo tiene fra le unità osservate e senza
-  tank designati è SAFE con il tooltip *Held by a unit not in the list*, se nessuno arriva a `W`.
+- Senza tank designati (da soli, ruoli `NONE` o segreti, **[probe P9]**) `no-tank` non c'è, e `aggro` c'è per chiunque
+  tenga il mob tranne il proprio famiglio (M18.14, [Q168](SPEC-09-risks-open-questions.md)). Un mob senza nessuno che lo tiene fra le unità osservate e
+  senza tank designati è SAFE con il tooltip *Held by a unit not in the list*, se nessuno arriva a `W`. Un mob tenuto
+  con margine da un tank designato mostra GUARDIA (SPEC-03 §2.1).
 - Fra due regole vale lo stato più alto; a parità di stato il motivo nell'ordine della tabella.
 - **Isteresi** (`values`): uno stato si lascia solo `hysteresis` punti sotto la sua soglia (MON-10). **Permanenza**:
   uno stato sale subito, scende o diventa UNKNOWN solo dopo `dwell` secondi dall'ultimo cambio (MON-12).
@@ -416,8 +417,7 @@ monitorato, con un tipo nuovo, `mob`:
   acceso, così chi cambia target o accende l'impostazione a metà combattimento non riceve avvisi su condizioni già in
   corso; si svuota quando il mob esce dal tracker e a fine combattimento.
 - **Un avviso per mob a ogni aggiornamento**, prima quello sul giocatore: se sale `selfState` e il giocatore non fa il
-  tank (ruolo `TANK`, o chi tiene il mob monitorato senza tank designati; senza tank designati chi tiene *quel* mob è
-  il suo tank) esce `ALERT_MOB_SELF`; altrimenti l'avviso sul mob. Gli avvisi sul mob non nominano mai il giocatore
+  tank (ruolo `TANK`) e, senza tank designati, non è lui a tenere quel mob (un pull non è un avviso) esce `ALERT_MOB_SELF`; altrimenti l'avviso sul mob. Gli avvisi sul mob non nominano mai il giocatore
   (c'è `ALERT_MOB_SELF`); `ALERT_MOB_CLOSE` non esce se il più vicino è un tank (cambio di tank) o è escluso;
   `ALERT_MOB_AGGRO` non esce per il proprio famiglio con `alerts.pet` spento. Senza un più vicino noto `ALERT_MOB_CLOSE`
   dice *Unknown*.

@@ -95,6 +95,7 @@ ns.Locale.Register("viVN", {
 
 	-- The four states of the threat (ui-style 4.2)
 	STATE_SAFE = "AN TOÀN",
+	STATE_WARD = "CANH GIỮ",
 	STATE_WARNING = "CẢNH BÁO",
 	STATE_DANGER = "NGUY HIỂM",
 	STATE_UNKNOWN = "KHÔNG RÕ",

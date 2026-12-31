@@ -5,8 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Ward**: a tank that holds an enemy with a safe margin reads *Ward* (*Guardia*) instead of *Safe*, in mauve (pink
+  in the red-green palette) with a magnet, in the monitor, the Dungeon Focus, on the plates and beside the cursor. It
+  is Safe in another look: alerts, Coach, recordings and reports are unchanged.
+
 ### Fixed
 
+- A damage dealer or a healer at 100 % threat read *Safe*. Whoever holds an enemy without being a tank now reads
+  **Danger**, and so does anyone alone, tank role or not. Your own pet holding it, alone or in a group with no tank,
+  stays *Safe*. Pulling alone plays no new alert; the *You have aggro* advice shows only when there is a tank.
+  A tank without the tank role reads *Danger*: set the role.
 - **Enemy nameplates no longer turn back into the game's in a fight** (Plateswarden). The game redraws its own plate at every change of a mob's
   state; the addon hid it again at once, but after more than 5 times in 10 seconds it gave that plate back to the game until the plate was taken
   away and shown again, so some mobs, at random, had the game's plate among ours. Now it stays ours. Found in the game's interface code and

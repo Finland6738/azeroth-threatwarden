@@ -97,6 +97,7 @@ ns.Locale.Register("zhTW", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "安全",
+	STATE_WARD = "守護",
 	STATE_WARNING = "警告",
 	STATE_DANGER = "危險",
 	STATE_UNKNOWN = "未知",

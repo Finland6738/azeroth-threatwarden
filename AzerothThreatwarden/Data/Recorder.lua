@@ -499,8 +499,12 @@ end
 
 local function onAggroChanged(mobKey, unitKey, oldUnitKey)
 	if not fighting() then return end
+	-- With no tank at all the new holder is still written as a tank: nobody takes a mob from a tank there, so a report
+	-- counts no lost aggro (M18.14)
+	local new = tankFlag(unitKey)
+	if new == "0" and ns.ThreatState.designated == 0 then new = "1" end
 	event("A", mobIndex(mobKey) or 0, unitIndex(unitKey) or 0, oldUnitKey and unitIndex(oldUnitKey) or 0,
-		tankFlag(unitKey), tankFlag(oldUnitKey))
+		new, tankFlag(oldUnitKey))
 end
 
 local function onModeChanged(mode, reason)

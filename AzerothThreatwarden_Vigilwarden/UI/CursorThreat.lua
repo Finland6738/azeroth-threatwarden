@@ -30,7 +30,7 @@ local fighting = false
 local offX, offY, size, opacity = 16, -16, 12, 90
 local lastX, lastY = nil, nil
 -- What is drawn now: the text is written again only when it changes.
-local drawn = { mode = false, percent = false, state = false, reason = false, marks = false }
+local drawn = { mode = false, percent = false, state = false, reason = false, marks = false, ward = false }
 
 local function setting(key)
 	local value = ns.Config and ns.Config:Get("account.settings.vigil.cursor." .. key)
@@ -118,12 +118,14 @@ end
 local function paint(record)
 	local marks = Theme.MarksMode()
 	local mode, percent, state, reason = record.mode, record.percent, record.state, record.reason
+	local ward = record.ward
 	if drawn.mode == mode and drawn.percent == percent and drawn.state == state and drawn.reason == reason
-		and drawn.marks == marks then
+		and drawn.marks == marks and drawn.ward == ward then
 		return
 	end
 	drawn.mode, drawn.percent, drawn.state, drawn.reason, drawn.marks = mode, percent, state, reason, marks
-	local def = Theme.State(STATE_ID[state])
+	drawn.ward = ward
+	local def = Theme.State(ward and "ward" or STATE_ID[state])
 	local f = frame
 	local icon = marks ~= "text"                  -- *Words only*: the state word takes the place of the mark
 	local textX = PAD_X

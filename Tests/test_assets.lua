@@ -114,7 +114,8 @@ describe("the icon sheet", function()
 	end)
 
 	it("has the icons of ui-style 3.4", function()
-		for _, name in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown", "lock", "unlock", "tank",
+		for _, name in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown", "state-ward", "lock", "unlock",
+			"tank",
 			"trend-up", "trend-down", "trend-flat", "predict", "stale", "cross", "check", "chevron" }) do
 			notNil(A().IconCoords(name), name)
 		end
@@ -148,12 +149,12 @@ describe("the icon sheet", function()
 		return table.concat(out)
 	end
 
-	it("every icon is drawn, and the four state icons are four different shapes (ST-04)", function()
+	it("every icon is drawn, and the five state icons are five different shapes (ST-04)", function()
 		local data = bytes(A().textures.icons.path)
 		local blank = string.rep("\0", 256)
 		for _, name in ipairs(A().icons) do ne(cell(data, name), blank, name) end
 		local shapes = {}
-		for _, name in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown" }) do
+		for _, name in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown", "state-ward" }) do
 			local c = cell(data, name)
 			for other, o in pairs(shapes) do
 				local differ = 0

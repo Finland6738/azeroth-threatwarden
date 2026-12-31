@@ -60,6 +60,10 @@ For a damage dealer or a healer the alerts of your own threat say what to do:
 | **Danger** (from 91 %) | *Threat 93 %: stop damage for a moment* | *Threat 93 %: stop healing for a moment* |
 
 "Lower ranks" means a lower rank of the same spell, which makes less threat; the addon never names a spell or a class.
+Alone, or in a group with no tank, you hear nothing when you pull an enemy: the badge reads **Danger**, but there is
+nobody to give it back to. If it then goes to someone else, your pet included, while you are still at 91 % or more, you
+are told to stop for a moment.
+
 A tank is never told to stop: holding the enemy, it gets the margin alerts on the second (from 82 % and 91 %); a tank
 that does not hold it gets only *close to taking aggro* or *very close to taking aggro*. With *state only* data the
 alert says what the game shows, without numbers.

@@ -94,6 +94,7 @@ ns.Locale.Register("idID", {
 
 	-- The four states of the threat (ui-style 4.2)
 	STATE_SAFE = "AMAN",
+	STATE_WARD = "JAGA",
 	STATE_WARNING = "WASPADA",
 	STATE_DANGER = "BAHAYA",
 	STATE_UNKNOWN = "TAK JELAS",

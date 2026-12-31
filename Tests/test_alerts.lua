@@ -475,7 +475,7 @@ describe("the kinds about the player (SPEC-04 §1.2)", function()
 
 	it("says only that the mob is lost when your own pet takes it", function()
 		local seen = record()
-		local pull = petPull{ role = "TANK" }
+		local pull = petPull{ role = "TANK", party = { { key = "friend", class = "ROGUE" } } }
 		pull:at(0):start():threat("boss", "player", 1000):threat("boss", "wolf", value(30, 300))
 		pull:at(2):aggro("boss", "wolf")
 		pull:to(4)

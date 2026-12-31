@@ -96,6 +96,7 @@ ns.Locale.Register("koKR", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "안전",
+	STATE_WARD = "수호",
 	STATE_WARNING = "경고",
 	STATE_DANGER = "위험",
 	STATE_UNKNOWN = "알 수 없음",

@@ -94,6 +94,7 @@ ns.Locale.Register("frFR", {
 
 	-- Les quatre états de la menace : toujours avec leur icône
 	STATE_SAFE = "SÛR",
+	STATE_WARD = "GARDE",
 	STATE_WARNING = "ATTENTION",
 	STATE_DANGER = "DANGER",
 	STATE_UNKNOWN = "INCONNU",

@@ -477,14 +477,14 @@ function Badges.Update(f)
 	end
 	local t = f.threat or build(f)
 	local mode = Theme.MarksMode()
-	advise(f, t, advice, state and (Badges.STATE_ID[state] or "unknown") or nil, mode, slot)
+	advise(f, t, advice, state and (slot.ward and "ward" or Badges.STATE_ID[state] or "unknown") or nil, mode, slot)
 	if not state then
 		hideBadge(t)
 		return
 	end
 	if t.mode ~= mode then layout(t, mode) end
 
-	local id = Badges.STATE_ID[state] or "unknown"
+	local id = slot.ward and "ward" or Badges.STATE_ID[state] or "unknown"
 	pill(t, id)
 
 	local unknown = id == "unknown"

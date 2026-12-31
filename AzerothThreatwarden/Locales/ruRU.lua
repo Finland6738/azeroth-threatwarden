@@ -94,6 +94,7 @@ ns.Locale.Register("ruRU", {
 
 	-- The four states of the threat (ui-style 4.2)
 	STATE_SAFE = "БЕЗОПАСНО",
+	STATE_WARD = "СТРАЖ",
 	STATE_WARNING = "ВНИМАНИЕ",
 	STATE_DANGER = "ОПАСНО",
 	STATE_UNKNOWN = "НЕИЗВЕСТНО",

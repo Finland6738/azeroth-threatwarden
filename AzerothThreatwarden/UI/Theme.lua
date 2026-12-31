@@ -149,23 +149,24 @@ Theme.ACTIVE_COLOURS = {
 		segment = "control-active", ["on-segment"] = "surface-1" },
 }
 
--- The four state colours of the threat (ui-style 4.2, ADR 0015 rule 4): outside the themes, so that no theme can change
--- them (ST-01), plus `on-state`, the ink of the word and the icon inside a state badge. A palette (ui-style 4.4, SPEC-07
--- §5.2) replaces only the four fills; every fill stays in the narrow luminance band that holds 4.5:1 for `on-state` and
+-- The state colours of the threat (ui-style 4.2, ADR 0015 rule 4): outside the themes, so that no theme can change
+-- them (ST-01), plus `on-state`, the ink of the word and the icon inside a state badge. `state-ward` is the fifth fill: the
+-- look of SAFE for a tank holding the mob with room (M18.14). A palette (ui-style 4.4, SPEC-07
+-- §5.2) replaces only the five fills; every fill stays in the narrow luminance band that holds 4.5:1 for `on-state` and
 -- 3:1 on every surface of every theme (Tests/test_theme.lua recomputes all of it).
 Theme.PALETTE_ORDER = { "standard", "redgreen", "blueyellow" }
 Theme.STATE_PALETTES = {
 	standard = {
 		["state-safe"] = hex("#299159"), ["state-warning"] = hex("#B07309"), ["state-danger"] = hex("#E5473C"),
-		["state-unknown"] = hex("#6F819A"), ["on-state"] = hex("#0A0F14"),
+		["state-unknown"] = hex("#6F819A"), ["on-state"] = hex("#0A0F14"), ["state-ward"] = hex("#9474A3"),
 	},
-	redgreen = {   -- for deuteranopia and protanopia: blue, golden amber, vermilion, neutral grey
+	redgreen = {   -- for deuteranopia and protanopia: blue, golden amber, vermilion, neutral grey, rose
 		["state-safe"] = hex("#0D7FF2"), ["state-warning"] = hex("#A67B00"), ["state-danger"] = hex("#D35B4E"),
-		["state-unknown"] = hex("#828282"), ["on-state"] = hex("#0A0F14"),
+		["state-unknown"] = hex("#828282"), ["on-state"] = hex("#0A0F14"), ["state-ward"] = hex("#DB4B78"),
 	},
-	blueyellow = {   -- for tritanopia: teal, pink, red, neutral grey
+	blueyellow = {   -- for tritanopia: teal, pink, red, neutral grey, mauve
 		["state-safe"] = hex("#00908B"), ["state-warning"] = hex("#D24DA6"), ["state-danger"] = hex("#F43427"),
-		["state-unknown"] = hex("#828282"), ["on-state"] = hex("#0A0F14"),
+		["state-unknown"] = hex("#828282"), ["on-state"] = hex("#0A0F14"), ["state-ward"] = hex("#9474A3"),
 	},
 }
 -- The table of the active palette: what Theme.Color reads for a state token.
@@ -248,15 +249,16 @@ Theme.NEAR_PALETTES = {
 }
 Theme.NEAR = Theme.NEAR_PALETTES.standard
 -- How each state shows (ST-02: always an icon and a word together). `labelKey` is a key of Locales/.
-Theme.STATE_ORDER = { "safe", "warning", "danger", "unknown" }
+Theme.STATE_ORDER = { "safe", "ward", "warning", "danger", "unknown" }
 Theme.STATES = {
 	safe    = { token = "state-safe",    icon = "state-safe",    labelKey = "STATE_SAFE" },
+	ward    = { token = "state-ward",    icon = "state-ward",    labelKey = "STATE_WARD" },
 	warning = { token = "state-warning", icon = "state-warning", labelKey = "STATE_WARNING" },
 	danger  = { token = "state-danger",  icon = "state-danger",  labelKey = "STATE_DANGER" },
 	unknown = { token = "state-unknown", icon = "state-unknown", labelKey = "STATE_UNKNOWN" },
 }
 
--- The definition of a state; anything that is not one of the four is unknown.
+-- The definition of a state; anything that is not one of the five is unknown.
 function Theme.State(id)
 	return Theme.STATES[id] or Theme.STATES.unknown
 end

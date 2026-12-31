@@ -216,7 +216,7 @@ Widgets.BADGE_HEIGHT_SMALL = 12                             -- on a mark over th
 -- (12 pt high with an 8 pt icon, ui-style §3.8), state. Fully round (Widgets.PillShape: `fill`, three textures that
 -- follow the frame's width: the word's plus `pad`, at least twice the height; a plate sets its own).
 -- :SetMuted(true) takes the state colour away, never the icon or the word: a reading that is not live (SPEC-03 §1.7).
--- :SetState("safe" | "warning" | "danger" | "unknown"; anything else is unknown), :GetState().
+-- :SetState("safe" | "ward" | "warning" | "danger" | "unknown"; anything else is unknown), :GetState().
 function Widgets.StateBadge(parent, opts)
 	opts = opts or {}
 	local height = opts.large and Widgets.BADGE_HEIGHT_LARGE or (opts.small and Widgets.BADGE_HEIGHT_SMALL)

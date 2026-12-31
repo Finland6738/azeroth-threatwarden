@@ -94,6 +94,7 @@ ns.Locale.Register("elGR", {
 
 	-- The four states of the threat (ui-style 4.2)
 	STATE_SAFE = "ΑΣΦΑΛΕΣ",
+	STATE_WARD = "ΦΡΟΥΡΑ",
 	STATE_WARNING = "ΠΡΟΣΟΧΗ",
 	STATE_DANGER = "ΚΙΝΔΥΝΟΣ",
 	STATE_UNKNOWN = "ΑΓΝΩΣΤΟ",

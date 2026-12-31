@@ -14,7 +14,7 @@ file belongs to a theme. All files are 32-bit uncompressed TGA with power-of-two
   circle            64x64    filled circle
   blob_radial       128x128  radial fall-off for soft spots
   dash              8x8      4 px on, 4 px off: tiled horizontally for the dashed outline of an unknown threat bar
-  icons             256x256  16 px cells (ICON_NAMES): chevron, check, cross, ..., the four state icons (different
+  icons             256x256  16 px cells (ICON_NAMES): chevron, check, cross, ..., the five state icons (different
                              shapes, ui-style 3.4 and 4.2), lock and unlock, tank, trends, predict, stale, ...; all drawn here
                              with Pillow shapes (no third-party artwork; docs/third-party.md; the dragon's head
                              is ported from Azeroth Accord, same owner, ADR 0012)
@@ -138,7 +138,7 @@ ICON_NAMES = ["chevron", "check", "cross", "dashed", "skull", "shield", "heal", 
               "school-mixed",
               # Threatwarden (M18.9, SPEC-10 §7.1): the symbols of a Plateswarden cast bar beside the lock: it can be
               # interrupted, every tool for it is on cooldown, not known
-              "hand", "stopwatch", "question"]
+              "hand", "stopwatch", "question", "state-ward"]
 
 # The dragon's head in profile, facing right, on a grid of 24: ported from Azeroth Accord (tools/make_icons.py, the own
 # glyph "dragon" of OWN_GLYPHS, "it stands for raids", owner, 2026-11-30), same owner, GPL-3.0 (ADR 0012). "shape" is
@@ -314,6 +314,12 @@ def draw_icon(name):
         for x in (5.6, 10.4):
             d.line([pt(x, 3.6), pt(x, 9.2)], fill=0, width=int(2.0 * u))
             d.ellipse([pt(x - 1.1, 10.6), pt(x + 1.1, 12.8)], fill=0)
+    elif name == "state-ward":     # a horseshoe magnet: the mob is held to the tank (M18.14)
+        d.pieslice([pt(1.6, 1.0), pt(14.4, 13.8)], start=180, end=360, fill=255)
+        d.rectangle([pt(1.6, 7.4), pt(14.4, 15.2)], fill=255)
+        d.ellipse([pt(5.8, 5.2), pt(10.2, 9.6)], fill=0)
+        d.rectangle([pt(5.8, 7.4), pt(10.2, 16)], fill=0)
+        d.rectangle([pt(0, 10.8), pt(16, 12.2)], fill=0)
     elif name == "state-unknown":  # a hollow circle with a question mark (the other three states are solid)
         d.ellipse([pt(0.6, 0.6), pt(15.4, 15.4)], outline=255, width=int(1.5 * u))
         d.arc([pt(5.1, 3.4), pt(10.9, 8.8)], start=180, end=60, fill=255, width=int(1.8 * u))

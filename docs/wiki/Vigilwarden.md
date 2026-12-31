@@ -43,7 +43,7 @@ words as the threat list:
 | What the game lets the addon read | The label |
 |---|---|
 | the values | the state mark and your percentage (for example *72%*), *detected* |
-| only the state | the state mark and its word (*SAFE*, *WARNING*, *DANGER*), with no number, *detected, state only* |
+| only the state | the state mark and its word (*SAFE*, *WARD*, *WARNING*, *DANGER*), with no number, *detected, state only* |
 | nothing | *UNKNOWN* and why (secret value, out of date, not available) |
 
 A mob that does not have you on its list shows nothing. The label never takes your clicks, shows only in combat, and uses

@@ -94,6 +94,7 @@ ns.Locale.Register("daDK", {
 
 	-- The four states of the threat
 	STATE_SAFE = "SIKKER",
+	STATE_WARD = "VAGT",
 	STATE_WARNING = "ADVARSEL",
 	STATE_DANGER = "FARE",
 	STATE_UNKNOWN = "UKENDT",

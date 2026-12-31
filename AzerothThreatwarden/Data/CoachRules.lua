@@ -464,7 +464,8 @@ CoachRules.OTHER = {
 		tools = { "drop", "lower", "control" },
 		test = function(c, out)
 			local me = c.me
-			if me.state ~= "DANGER" or me.stateReason ~= "aggro" then return false end
+			-- with no tank at all there is nobody to give it back to: the badge says DANGER, no line (M18.14)
+			if c.noTank or me.state ~= "DANGER" or me.stateReason ~= "aggro" then return false end
 			return set(out, healer(c, "COACH_AGGRO", "COACH_AGGRO_HEALER"), "COACH_WHY_TOP", false, "detected", "high")
 		end },
 	{ id = "D2", name = "danger", priority = 90, cooldown = 0, base = "detected",

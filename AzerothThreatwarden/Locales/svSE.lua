@@ -94,6 +94,7 @@ ns.Locale.Register("svSE", {
 
 	-- The four states of the threat
 	STATE_SAFE = "SÄKER",
+	STATE_WARD = "VAKT",
 	STATE_WARNING = "VARNING",
 	STATE_DANGER = "FARA",
 	STATE_UNKNOWN = "OKÄND",

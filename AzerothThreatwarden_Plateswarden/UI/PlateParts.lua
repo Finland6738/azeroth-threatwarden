@@ -377,7 +377,7 @@ local function riskToken(unit)
 	local slot = Data and Data.Of(unit)
 	local state = slot and slot.state
 	if not state then return nil end
-	return Theme.State(Parts.STATE_ID[state] or "unknown").token
+	return Theme.State(slot.ward and "ward" or Parts.STATE_ID[state] or "unknown").token
 end
 
 -- Paints `region` for the entry: the colour's token (the threat risk's `risk` instead, but for a tapped mob), or the

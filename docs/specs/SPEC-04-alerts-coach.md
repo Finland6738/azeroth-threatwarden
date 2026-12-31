@@ -61,8 +61,8 @@ la lettura di `IsThreatWarningEnabled`, attraverso `Core/Compat.lua`.
 ### 1.2 Tipi di avviso
 
 Il **soggetto** di un avviso è il giocatore, il suo famiglio o un'altra unità osservata. *Tank* è quello di
-[SPEC-03 §2.1](SPEC-03-threat-monitor-ui.md#21-chi-è-il-tank) (`row.isTank`): un tank designato (ruolo `TANK`) o, senza
-tank designati, chi tiene il mob. La **gravità** ordina gli avvisi: 1 WARNING, 2 DANGER, 3 aggro passata.
+[SPEC-03 §2.1](SPEC-03-threat-monitor-ui.md#21-chi-è-il-tank) (`row.isTank`): un tank designato (ruolo `TANK`, mai da
+soli) o, senza tank designati, il proprio famiglio quando tiene il mob. La **gravità** ordina gli avvisi: 1 WARNING, 2 DANGER, 3 aggro passata.
 
 | Tipo (`kind`) | Soggetto | Quando entra | Gravità e stato | Messaggio (chiave, proposta `enUS`) | Categoria | Suono |
 |---|---|---|---|---|---|---|
@@ -70,7 +70,8 @@ tank designati, chi tiene il mob. La **gravità** ordina gli avvisi: 1 WARNING, 
 | `warning` | come sopra | → WARNING con motivo `predicted` (solo con confidenza almeno media, SPEC-03 §2.5) | 1, WARNING | `ALERT_WARNING_PREDICTED` *Threat rising: you may reach Danger in about %d s* | prevista | no |
 | `warning` | come sopra, modalità `state` | → WARNING con motivo `state-only` (`g = 1`) | 1, WARNING | `ALERT_WARNING_STATE` *Your threat is above the tank's* | rilevata | no |
 | `danger` | la propria riga, che non tiene il mob | → DANGER con motivo soglia (nessuno) | 2, DANGER | `ALERT_DANGER` *Threat %d %%: stop damage for a moment* (healer `ALERT_DANGER_HEALER` *Threat %d %%: stop healing for a moment*; un tank designato che non tiene il mob `ALERT_DANGER_TANK` *Threat %d %%: very close to taking aggro*) | rilevata | sì |
-| `aggro` | il giocatore, non tank | `AGGRO_CHANGED`: il giocatore diventa chi tiene il mob. Da soli (nessun tank designato) solo se prima lo teneva il proprio famiglio | 3, DANGER | `ALERT_AGGRO` *You have aggro* | rilevata | sì |
+| `aggro` | il giocatore, non tank | `AGGRO_CHANGED`: il giocatore diventa chi tiene il mob. Senza tank designati solo se prima lo teneva il proprio famiglio (un nuovo pull non è un avviso) | 3, DANGER | `ALERT_AGGRO` *You have aggro* | rilevata | sì |
+| `danger` | il giocatore che teneva il mob, senza tank designati (M18.14) | `AGGRO_CHANGED`: il mob passa ad altri (famiglio compreso) e la sua percentuale scalata è ancora `D` o più, quindi lo stato resta DANGER e `STATE_CHANGED` non dice nulla | 2, DANGER | `ALERT_DANGER` (healer `ALERT_DANGER_HEALER`) | rilevata | sì |
 | `margin` | la propria riga, tank che tiene il mob | → WARNING (soglia sul secondo, o `l = 1` in `state`) | 1, WARNING | `ALERT_MARGIN_WARNING` *Margin shrinking: %s at %d %%* (in `state`: *Your margin is getting small*) | calcolata / rilevata | no |
 | `margin` | come sopra | → DANGER per soglia sul secondo o `l` 2–3 (motivo nessuno o `margin`) | 2, DANGER | `ALERT_MARGIN_DANGER` *%s is very close to taking the mob* (in `state`: *Your margin is very small*) | calcolata / rilevata | sì |
 | `margin` | come sopra | → DANGER con motivo `behind` (stato 2) | 2, DANGER | `ALERT_BEHIND` *Someone has more threat than you* | rilevata | sì |
@@ -224,7 +225,7 @@ leggono nulla che il monitor non abbia già.
 
 | Ruolo del Coach | Quando | Regole |
 |---|---|---|
-| `tank` | la riga del giocatore è tank (`row.isTank`): ruolo `TANK`, o senza tank designati il giocatore che tiene il mob | T1–T7 (T8, T9 con `rolesignals`, §8.5) |
+| `tank` | la riga del giocatore è tank (`row.isTank`): ruolo `TANK` (mai da soli, SPEC-03 §2.1) | T1–T7 (T8, T9 con `rolesignals`, §8.5) |
 | `healer` | ruolo `HEALER` | D1–D5 con le parole del guaritore |
 | `dps` | ruolo `DAMAGER`, oppure nessun ruolo (`NONE` o segreto, **[probe P9]**) e non tank | D1–D5 |
 
@@ -255,7 +256,7 @@ prima vera in ordine di priorità.
 | **T5** `tank-warning` | tank | tiene il mob, WARNING sul margine (`W ≤ s < D`; in `state` `l = 1`) | `COACH_TANK_WARNING` *Your margin is shrinking.* | `COACH_WHY_SECOND_W` *The second, %s, is at %d %% (Warning from %d %%).* (in `state` `COACH_WHY_STATE`) | calcolata (`state`: rilevata) | alta | 60 | 8 s |
 | **T6** `tank-other` | tank | tank designato che non tiene il mob, lo tiene un altro tank designato | `COACH_TANK_OTHER` *Another tank has the mob.* | `COACH_WHY_HOLDER_TANK` *%s, a tank, is at the top of the threat list.* | rilevata | alta | 30 | 8 s |
 | **T7** `tank-safe` | tank | tiene il mob, SAFE, con almeno un'altra riga nella lista | `COACH_TANK_SAFE` *You have enough margin according to current data.* | `COACH_WHY_MARGIN` *The second is at %d %% (margin %d points).* (in `state` `COACH_WHY_LEAD` *The game's threat state shows a comfortable lead.*) | calcolata (`state`: rilevata) | alta | 10 | 15 s |
-| **D1** `aggro` | dps, healer | tiene il mob da non tank (stato DANGER `aggro`) | `COACH_AGGRO` *You have aggro: the tank needs to take it back.* (healer `COACH_AGGRO_HEALER` *The mob is on you.*) | `COACH_WHY_TOP` *You are at the top of its threat list.* | rilevata | alta | 100 | 0 |
+| **D1** `aggro` | dps, healer | tiene il mob da non tank (stato DANGER `aggro`) e c'è un tank designato: senza, non c'è a chi ridarlo | `COACH_AGGRO` *You have aggro: the tank needs to take it back.* (healer `COACH_AGGRO_HEALER` *The mob is on you.*) | `COACH_WHY_TOP` *You are at the top of its threat list.* | rilevata | alta | 100 | 0 |
 | **D2** `danger` | dps, healer | DANGER per soglia (`p ≥ D`), non tiene il mob | `COACH_DANGER` *Very close to taking aggro: stop damage for a moment.* (healer `COACH_DANGER_HEALER` *Very close to taking aggro: stop healing for a moment.*) | `COACH_WHY_P_DANGER` *Your threat is %d %% (Danger from %d %%).* | rilevata | alta | 90 | 0 |
 | **D3** `rising` | dps, healer | in `values`, non tiene il mob, trend oltre +2 punti/s con confidenza almeno media e una previsione: WARNING prevista (`predictedIn`) o tempo al superamento `t ≤ 10 s` | `COACH_RISING` *Threat rising: consider delaying your burst.* (healer `COACH_RISING_HEALER` *Threat rising: the mob may turn to you.*) | `COACH_WHY_TREND` *At this trend you may reach %d %% in about %d s (%s confidence).* | prevista | quella del trend (media o alta) | 80 | 8 s |
 | **D4** `warning` | dps, healer | WARNING per soglia (`W ≤ p < D`) o, in `state`, `g = 1` | `COACH_WARNING` *Ease off: less damage, fewer casts or lower ranks.* (healer `COACH_WARNING_HEALER` *Ease off: less healing, fewer casts or lower ranks.*; in `state` `COACH_WARNING_STATE` *Your threat is above the tank's.*) | `COACH_WHY_P_WARNING` *Your threat is %d %% (Warning from %d %%).* (in `state` `COACH_WHY_STATE` *From the game's threat state: no numbers here.*) | rilevata | alta | 60 | 8 s |
@@ -839,8 +840,8 @@ predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
   le tre chiavi entrano in `Config.PROFILE_KEYS` e il gruppo `signals` in `Config.PROFILE_GROUPS`; i predefiniti le
   aggiungono anche ai tre profili salvati, con il valore del loro preset. **Preset**: tutte accese in `tank`, `healer` e `damager`
   ([Q54](SPEC-09-risks-open-questions.md)): il ruolo del Coach decide già quali segnali si vedono (§8.5), e una chiave
-  che il ruolo non usa tiene il suo valore per quando il ruolo cambia (da soli, senza tank designati, il giocatore che
-  tiene il mob è tank per il Coach).
+  che il ruolo non usa tiene il suo valore per quando il ruolo cambia (senza tank designati il giocatore non è tank per il
+  Coach, nemmeno quando tiene il mob: M18.14).
 - **Card *Signals*** (M12.4), dopo *Alerts*, solo con gli interruttori `rolesignals` e `coach`: tre interruttori con il
   ruolo a cui servono (*Another mob may change hands (tank)*, *High threat on several mobs (healer)*, *Threat drops
   (all roles)*), la nota *Signals that would need the combat log or name abilities are not available. See the manual.*
@@ -1443,7 +1444,7 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
 |---|---|---|---|---|---|---|---|
 | **X1** `interrupt` | tutti | un mob **seguito e visibile** (TA-02, TA-03) lancia o canalizza (`PLATE_CAST_STARTED`, finché non arriva `PLATE_CAST_ENDED`), il lancio **non** è leggibile `notInterruptible = true`, e il personaggio ha uno strumento di X1 non *non pronto* | con un `false` leggibile `COACH_TACTIC_INTERRUPT` *A mob is casting: you can interrupt it* / *Un mob sta lanciando: puoi interromperlo*; altrimenti (M18.9) `COACH_TACTIC_MAY_INTERRUPT` *A mob is casting: you may be able to interrupt it* / *Un mob sta lanciando: forse puoi interromperlo* | `COACH_WHY_CASTING` *Its cast bar is showing.* / *La sua barra di lancio è visibile.*; poi `COACH_TACTIC_INTERRUPTIBLE` *It can be interrupted.* / *Si può interrompere.* (solo con un `false` leggibile) o `COACH_TACTIC_INTERRUPTIBLE_UNKNOWN` *Whether it can be interrupted is not known.* / *Se si può interrompere non si sa.* | rilevata | 75 | 0 (finisce con il lancio) |
 | **X2** `control` | dps, healer | un mob seguito e visibile è tenuto da un **altro** non tank (il *mob sciolto*, SPEC-07 §2: chi lo tiene non è un tank designato), e il personaggio ha uno strumento `control` | `COACH_TACTIC_CONTROL` *A mob is on %s: you can control it* / *Un mob è su %s: puoi controllarlo* | `COACH_WHY_LOOSE` *%s is at the top of its threat list and is not a tank.* / *%s è in cima alla sua lista della threat e non è un tank.* | rilevata | 74 | 8 s |
-| **X3** `weaken` | tutti | in combattimento, il mob monitorato è un **élite o un boss** (classificazione leggibile `elite`, `rareelite`, `worldboss`, o `UnitIsBossMob` vero) tenuto da un tank (il giocatore o un tank designato), e il personaggio ha uno strumento `weaken`; con le aure leggibili (P16) solo se il **proprio** debuff non c'è; senza, al più **una volta per mob** in un combattimento ([Q95](SPEC-09-risks-open-questions.md)) | `COACH_TACTIC_WEAKEN` *You can lower the damage this mob does* / *Puoi ridurre i danni di questo mob* | `COACH_WHY_ELITE` *An elite or a boss, held by a tank.* / *Un élite o un boss, tenuto da un tank.* | rilevata | 15 | 30 s |
+| **X3** `weaken` | tutti | in combattimento, il mob monitorato è un **élite o un boss** (classificazione leggibile `elite`, `rareelite`, `worldboss`, o `UnitIsBossMob` vero) tenuto da un tank (il giocatore o un tank designato; senza tank designati conta il giocatore che lo tiene), e il personaggio ha uno strumento `weaken`; con le aure leggibili (P16) solo se il **proprio** debuff non c'è; senza, al più **una volta per mob** in un combattimento ([Q95](SPEC-09-risks-open-questions.md)) | `COACH_TACTIC_WEAKEN` *You can lower the damage this mob does* / *Puoi ridurre i danni di questo mob* | `COACH_WHY_ELITE` *An elite or a boss, held by a tank.* / *Un élite o un boss, tenuto da un tank.* | rilevata | 15 | 30 s |
 | **X4** `strip` | tutti | solo con `CastWatch.AURAS` (P16): un mob seguito e visibile ha un'aura **utile** leggibile del tipo che uno strumento `strip` conosciuto toglie (`removes`) | `COACH_TACTIC_STRIP` *The mob has a buff you can remove* / *Il mob ha un buff che puoi togliere* | `COACH_WHY_AURA` *The game shows a removable buff on it.* / *Il gioco mostra su di lui un buff che si può togliere.* | rilevata | 25 | 8 s |
 
 - **Priorità** (TA-06, [Q97](SPEC-09-risks-open-questions.md)): un consiglio di threat della stessa urgenza vince

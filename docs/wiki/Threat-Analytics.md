@@ -47,6 +47,9 @@ It follows the *Timeline* card and is built after the report.
 | Closest to the tank | the highest percentage of a unit that was not holding the enemy |
 | Compare with … | opens the page on the other fights against this enemy |
 
+Alone, or without the tank role, holding an enemy is Danger, so from the version after v1.2.0 a solo fight counts as
+time in Danger. Fights recorded before keep what they recorded.
+
 Where the report already has the figure, it is the report's own number. With nothing readable the card has only the
 readable samples and a note.
 

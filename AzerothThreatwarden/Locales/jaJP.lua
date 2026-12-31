@@ -97,6 +97,7 @@ ns.Locale.Register("jaJP", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "安全",
+	STATE_WARD = "ガード",
 	STATE_WARNING = "警告",
 	STATE_DANGER = "危険",
 	STATE_UNKNOWN = "不明",

@@ -25,6 +25,7 @@ says **Pull · 6** (the mobs followed, the monitored one included), then the sta
 word: **On Kor** (it is on someone who is not a tank), **Close** (someone is about to pull it), **No tank** (no tank
 is on its threat list) or **Getting close**. When every other mob is safe it says **All safe**; if some cannot be read
 it says how many are unknown, and never *All safe* when that cannot be known. A pull with a single mob has no bar.
+In a group with no tank, and alone, a mob on anyone but your own pet counts as on a non-tank, yours included.
 
 **Click the bar** (or type `/atw focus`) to see the list; click again to go back to the threat list. The **Mobs
 button** in the title bar of the Monitor window does the same; it is dimmed while there is
@@ -38,7 +39,7 @@ One line per mob, from the riskiest: **Danger** (a mob on a non-tank first, then
 **Warning** (no tank, then getting close), **Safe**, and the **unknown** ones last. The order changes at most once a
 second, and at once when a mob enters Danger. A line shows the state, the name, who holds the mob (a shield for a tank,
 a warning triangle for anyone else), the closest of the others with their share of threat and the margin left. The
-monitored mob has a ring. A narrow window shortens or drops names, never the state. If the mobs do not fit, the last
+monitored mob has a ring. A mob a tank holds with a safe margin reads **Ward**. A narrow window shortens or drops names, never the state. If the mobs do not fit, the last
 line says *+N more* (the least risky ones). The footer says the **reach**, the mobs followed out of the limit and how
 old the data is.
 

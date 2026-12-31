@@ -94,6 +94,7 @@ ns.Locale.Register("csCZ", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "BEZPEČNÉ",
+	STATE_WARD = "STRÁŽ",
 	STATE_WARNING = "VAROVÁNÍ",
 	STATE_DANGER = "NEBEZPEČÍ",
 	STATE_UNKNOWN = "NEZNÁMÝ",

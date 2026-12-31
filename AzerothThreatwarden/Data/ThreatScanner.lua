@@ -188,6 +188,12 @@ local function counted(reason)
 	end
 end
 
+-- Alone no unit is a tank (M18.14, SPEC-03 §2.1): whoever holds a mob there is the one it hits, whatever role or aura
+-- the game gives.
+local function noTankAlone(rec)
+	if rec.role == "TANK" and not Group.InGroup() then rec.role, rec.roleBy = nil, false end
+end
+
 -- The role of a unit without an assigned role from the main tank (asked at the roster events: `events`) and the aura.
 local function widerTank(rec, events)
 	local token = rec.unitToken
@@ -208,6 +214,7 @@ local function widerTank(rec, events)
 	else
 		rec.role, rec.roleBy = nil, false
 	end
+	noTankAlone(rec)
 end
 
 -- Name, class and role of a record, and its key ("unit:" .. GUID, else "tok:" .. token). Never a secret value.
@@ -220,6 +227,7 @@ local function readIdentity(rec)
 	local role, reason = Unit.Role(token)
 	rec.role, rec.roleBy, rec.assigned, rec.mainTank = role, role == "TANK" and "role" or false, role ~= nil, false
 	if role == nil and widerOn() then widerTank(rec, true) end
+	noTankAlone(rec)
 	if reason == "secret" then
 		Compat:SetCapability("roles", Compat.RESTRICTED, "secret role")
 	elseif reason == nil or reason == "none" then

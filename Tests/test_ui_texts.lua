@@ -1062,20 +1062,21 @@ describe("the threat on the plates, in English and Italian (M15.3, SPEC-10 §15.
 				M.player.locale = code
 			end)
 
-			it("fits the four state words in the badge and every reason at the right", function()
+			it("fits the five state words in the badge and every reason at the right", function()
 				local L, PT = Mock.ns.L, Mock.ns.PlateThreat
 				Mock.units.Add("a", { name = "Brannok", hostile = true })
 				Mock.plates.Show("nameplate1", "a")
 				local slot = { state = false, reason = false, holds = false, number = false, numberKind = false,
-					arrow = false, low = false, timeIn = false, predict = false }
+					arrow = false, low = false, timeIn = false, predict = false, ward = false }
 				PT.Of = function() return slot end
 				local function draw(state, reason)
 					slot.state, slot.reason = state, reason or false
 					Mock.ns.Bus.Emit("PLATE_THREAT_CHANGED", "nameplate1")
 					return Mock.ns.PlateFrames.ForUnit("nameplate1").threat
 				end
-				for _, state in ipairs({ "SAFE", "WARNING", "DANGER", "UNKNOWN" }) do
-					local t = draw(state)
+				for _, state in ipairs({ "SAFE", "WARD", "WARNING", "DANGER", "UNKNOWN" }) do
+					slot.ward = state == "WARD"
+					local t = draw(state == "WARD" and "SAFE" or state)
 					eq(t.badge.label:GetText(), L["STATE_" .. state])
 					truthy(t.badge.label:GetStringWidth() + t.badge.pad <= PT.BADGE_MAX, code .. " " .. L["STATE_" .. state])
 					-- the word as the addon's own font measures it, when it is one of the addon's (the game's are not here)

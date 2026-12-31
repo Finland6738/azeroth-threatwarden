@@ -207,6 +207,7 @@ end
 
 local function resetRow(row)
 	row.state, row.stateReason, row.stateSince, row.predictedIn, row.stateUnit = nil, nil, 0, nil, nil
+	row.ward = false
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -245,7 +246,11 @@ function ThreatState.Update()
 	local holderTank = false
 	for i = 1, count do
 		local row = rows[i]
-		if designated > 0 then row.isTank = row.record.role == "TANK" else row.isTank = row.isHolder == true end
+		if designated > 0 then
+			row.isTank = row.record.role == "TANK"
+		else   -- no tank at all: only the own pet is meant to hold a mob (M18.14)
+			row.isTank = row.isHolder == true and row.record.unitToken == "pet"
+		end
 		if row == holderRow then holderTank = row.isTank end
 	end
 
@@ -288,6 +293,8 @@ function ThreatState.Update()
 			else
 				holdUntil(row.stateSince + dwell)   -- a fall too soon: kept, checked again (MON-12)
 			end
+			-- a tank holding the mob with room: another look of SAFE, for the views only (M18.14)
+			row.ward = row.state == "SAFE" and row.isHolder == true and rec.role == "TANK"
 		end
 	end
 	for i = count + 1, #rows do

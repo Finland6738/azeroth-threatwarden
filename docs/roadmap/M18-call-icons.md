@@ -57,6 +57,7 @@ colours of the theme).*
 | M18.R Release preparation `v0.18.0` | Sonnet | medium |
 | M18.8 Tooltips in the colours of the theme (a retouch, after `v1.0.0`) | Opus | medium |
 | M18.9 The cast bar says whether you can interrupt it (a retouch, after `v1.0.0`) | Opus | high |
+| M18.14 Holding without being the tank is Danger; *Ward* for the tank (a retouch, after `v1.2.0`) | Sonnet | high |
 
 **Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R, **on** from `v0.18.0`. Off, the plates
 are those of the release before and nothing more is read.
@@ -378,3 +379,23 @@ are those of the release before and nothing more is read.
 - Tests: `test_places.lua`, `test_analytics_view.lua`, `long/test_memory.lua`.
 - Real client: the card in a dungeon, where the game hides the names.
 - *Done (2026-12-28)*: as above; the memory limit after loading went from 5 208 to **5 207 KB**.
+
+### M18.14 — Holding a mob without being the tank is Danger; *Ward* for the tank
+
+- Branch: `step/m18-14-holder-danger-ward`
+- Depends on: `M18.13`
+- Spec: SPEC-03 §2.1; SPEC-10 §15.3; ui-style §4.2; SPEC-09 Q168
+- Scope: a fix and the owner's request of 2026-12-31. Whoever holds a mob without being a designated tank is DANGER, and alone
+  nobody is a tank; with no designated tank only the own pet holding stays SAFE. A designated tank holding with a safe margin
+  reads *Ward* (a fifth fill, mauve or pink, with a magnet): a look of SAFE, nothing else changes. With no tank no new alert or
+  *You have aggro* advice appears, and reports count as before.
+- Done when:
+  - [x] A damage dealer or a healer at 100 % reads DANGER in the monitor, on the plates, in the Dungeon Focus and beside the cursor.
+  - [x] A tank holding with margin reads *Ward* in the same four places; narrower margins read WARNING and DANGER.
+  - [x] Alone, a pull plays no new alert; a mob the pet takes back above Danger still says to stop.
+  - [x] The new fill keeps the contrast rules (ui-style §4.2) in every theme and palette.
+- Tests: `test_holder_badge.lua`, `test_theme.lua`, `test_assets.lua`, `test_ui_texts.lua`.
+- Real client: a solo fight, a dungeon with roles and a group made by hand (does *Set Role* give the role the addon reads?); the
+  magnet at the size of a plate badge.
+- *Done (2026-12-31)*: as above. The approved mauve `#9C729F` became `#9474A3`, too close to the *horn* call icon otherwise. Not
+  tried in the game.

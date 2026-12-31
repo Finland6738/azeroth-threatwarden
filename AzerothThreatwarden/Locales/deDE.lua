@@ -94,6 +94,7 @@ ns.Locale.Register("deDE", {
 
 	-- Die vier Zustände der Bedrohung: immer mit ihrem Symbol
 	STATE_SAFE = "SICHER",
+	STATE_WARD = "WACHE",
 	STATE_WARNING = "ACHTUNG",
 	STATE_DANGER = "GEFAHR",
 	STATE_UNKNOWN = "UNBEKANNT",

@@ -96,6 +96,7 @@ ns.Locale.Register("fiFI", {
 
 	-- The four states of the threat
 	STATE_SAFE = "TURVASSA",
+	STATE_WARD = "VARTIO",
 	STATE_WARNING = "VAROITUS",
 	STATE_DANGER = "VAARA",
 	STATE_UNKNOWN = "TUNTEMATON",

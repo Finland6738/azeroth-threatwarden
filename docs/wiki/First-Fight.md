@@ -29,7 +29,8 @@ Your first group fight with Azeroth Threatwarden, then a short guide for each ro
 | A row for each player, with a bar and a percentage | their threat on your target; **100 % pulls aggro** | watch your own row: it has a ring around the name |
 | **Safe** | below 82 % | nothing: keep playing |
 | **Warning** | from 82 %, or predicted to reach 91 % within 3 s | ease off: fewer casts or lower ranks |
-| **Danger** | from 91 %, or you hold the mob | stop damage or healing for a moment |
+| **Danger** | from 91 %, or you hold the mob without being the tank (alone too) | stop damage or healing for a moment |
+| **Ward** | you are the tank and hold the mob with a safe margin | keep it up |
 | **Unknown** and a dashed bar | the game gave nothing readable | hold the mouse over the row to read why |
 | `—` and no bar | *state only*: the game gives states, not numbers | read the state word; there is no percentage to watch |
 | A strip under the header | an alert, or one short advice from the Coach | read it; hold the mouse over it for the reason |

@@ -95,6 +95,7 @@ ns.Locale.Register("esES", {
 
 	-- Los cuatro estados de la amenaza: siempre con su icono
 	STATE_SAFE = "SEGURO",
+	STATE_WARD = "GUARDIA",
 	STATE_WARNING = "CUIDADO",
 	STATE_DANGER = "PELIGRO",
 	STATE_UNKNOWN = "DESCONOCIDO",

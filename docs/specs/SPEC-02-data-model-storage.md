@@ -60,7 +60,8 @@ ThreatRow = {
     marginReason = nil,      -- "alone" (nessun altro nella lista), "state-only", "missing" o il reason della riga
     overtakeIn = nil,        -- secondi interi, per eccesso (previsto), nil se le condizioni di SPEC-03 §2.5 non valgono
     overtakeReason = nil,    -- "insufficient", "not-rising", "low-confidence", "beyond" (> 10 s), "has-aggro", "holder"…
-    isTank = false,          -- tank designato o trattato da tank (SPEC-03 §2.1)
+    isTank = false,          -- tank designato, o il proprio famiglio che tiene il mob senza tank (SPEC-03 §2.1)
+    ward = false,            -- SAFE di un tank che tiene il mob: si vede come GUARDIA (SPEC-03 §2.1)
     state = "UNKNOWN",       -- SAFE | WARNING | DANGER | UNKNOWN, mostrato (dopo isteresi e permanenza)
     stateReason = nil,       -- "lost-aggro", "has-aggro", "predicted", "margin-unknown" o il reason del record
     stateSince = 0,          -- GetTime() dell'ultimo cambio mostrato (MON-12)
@@ -885,7 +886,7 @@ come calcolati o stimati (DAT-04). Una riga costa 8 caratteri: 30 000 righe (il 
 | `c` | combattimento finito | — | — | — | — | — | — | — | `COMBAT_ENDED` | rilevata |
 | `T` | mob monitorato cambiato | nuovo, `0` nessuno | — | — | senza mob: `n` nessuno, `d` morto, `l` perso; `-` con un mob | — | — | — | `TARGET_CHANGED`, `TargetTracker.status` | rilevata |
 | `S` | stato mostrato | mob | unità | — | nuovo `S` `W` `D` `U`, `-` uscita dalla lista | vecchio, `-` entrata | motivo (tabella dei motivi) | — | `STATE_CHANGED`, `row.stateReason` | calcolata in `values`, rilevata in `state` (dalla modalità in vigore, evento `M`) |
-| `A` | chi tiene il mob | mob | nuovo | vecchio, `0` il primo | `1` il nuovo è trattato da tank, `0` no | lo stesso per il vecchio | — | — | `AGGRO_CHANGED`, `row.isTank` | rilevata |
+| `A` | chi tiene il mob | mob | nuovo | vecchio, `0` il primo | `1` il nuovo è trattato da tank o non ci sono tank designati (M18.14: i report contano come prima), `0` no | lo stesso per il vecchio | — | — | `AGGRO_CHANGED`, `row.isTank` | rilevata |
 | `M` | modalità del monitor | — | — | — | `v` values, `s` state, `n` none | motivo | — | — | `THREAT_MODE_CHANGED` | rilevata |
 | `D` | morte | il mob (se è il mob) | l'unità, `0` se è il mob | — | `g` `UNIT_DIED`, `p` `PLAYER_DEAD`, `t` TargetTracker | — | — | — | **[probe P7]** | rilevata |
 | `L` | avviso | mob | soggetto | altra unità | tipo `w d a m l p o` (`warning`, `danger`, `aggro`, `margin`, `lost`, `pet`, `other`) | gravità `1`–`3` | `1` silenziato, `0` | categoria e confidenza dell'avviso (codici) | `ALERT_RAISED` | quella dell'avviso |

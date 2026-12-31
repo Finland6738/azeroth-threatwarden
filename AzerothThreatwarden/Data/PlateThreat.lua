@@ -176,7 +176,7 @@ end
 -- What a slot shows, cleared (no badge, no text); `why`: the word of slot.none.
 local function clearShown(slot, why)
 	slot.none = why or "unread"
-	slot.state, slot.reason, slot.since, slot.holds, slot.isTank = false, false, 0, false, false
+	slot.state, slot.reason, slot.since, slot.holds, slot.isTank, slot.ward = false, false, 0, false, false, false
 	slot.number, slot.numberKind, slot.arrow, slot.low, slot.timeIn, slot.predict = false, false, false, false, false, false
 	-- what the advice judges (M15.7): the record's mode and scaled %, who holds the mob, the trend and the times
 	slot.mode, slot.pct, slot.holderKnown, slot.holderTank = "none", false, false, false
@@ -297,12 +297,6 @@ local function readTanks()
 	playerRole = me ~= nil and me.role or false
 end
 
--- The player counts as the tank of a mob (SPEC-10 §15.3): a designated tank, or, without designated tanks, the holder.
-local function tankFor(holds)
-	if designated > 0 then return playerTank end
-	return holds
-end
-
 -- The fresh entry of the tracker for a mob other than the monitored one (SPEC-07 §1.5), or nil.
 local function trackerEntry(key, now)
 	local MT = ns.MobTracker
@@ -414,7 +408,8 @@ local function fromMonitor(slot)
 	slot.isTank = row.isTank == true
 	local holder = ns.ThreatState.tank
 	slot.mode, slot.pct = rec.mode, numberOr(rec.scaledPercent)
-	slot.holderKnown, slot.holderTank = holder ~= nil, holder ~= nil and holder.isTank == true
+	-- with no tank at all nobody is loose: there is none to give the mob back to
+	slot.holderKnown, slot.holderTank = holder ~= nil, holder ~= nil and (holder.isTank == true or designated == 0)
 	slot.holderKey = holder ~= nil and not slot.holds and holder.record and holder.record.unitKey or false
 	slot.holderPet = holder ~= nil and not slot.holds and holder.record ~= nil and holder.record.unitToken == "pet"
 	if slot.state == "UNKNOWN" then
@@ -469,7 +464,7 @@ local function fromTracker(slot, m, now)
 	end
 	local holder = m.holder
 	local isHolder = holder ~= nil and holder == rec
-	local isTank = tankFor(isHolder)
+	local isTank = playerTank   -- the player counts as the tank of a mob only as a designated tank (SPEC-10 §15.3)
 	ctx.stale, ctx.reason = false, rec.reason
 	ctx.isTank, ctx.isHolder = isTank, isHolder
 	ctx.holderKnown = holder ~= nil
@@ -525,7 +520,7 @@ local function fromOwn(slot, now)
 		return
 	end
 	local isHolder = holdsRec(rec)
-	local isTank = tankFor(isHolder)
+	local isTank = playerTank
 	local stale = slot.retryAt <= now and now - rec.observedAt > staleLimit + 1e-9
 	ctx.stale, ctx.reason = stale, stale and "stale" or (rec.reason or nil)
 	ctx.isTank, ctx.isHolder = isTank, isHolder
@@ -592,11 +587,12 @@ local PH = { present = true, stale = false, isTank = false, record = { mode = "n
 local PS = { present = true, stale = false, overtakeIn = nil, trend = nil, trendConfidence = nil,
 	record = { mode = "values", scaledPercent = false, role = false, unitKey = false } }
 local PC = { me = PM, role = "dps", holder = nil, second = nil, others = 1, warning = 0, danger = 0, tac = nil,
-	tacOnly = false, strip = false, hasTool = nil, flee = false, onPet = false, petPulled = false }
+	tacOnly = false, strip = false, hasTool = nil, flee = false, onPet = false, petPulled = false, noTank = false }
 
 local function plateContext(slot)
 	PM.state, PM.stateReason = slot.state, slot.reason or nil
 	PM.isHolder, PM.isTank = slot.holds, slot.isTank
+	PC.noTank = designated == 0
 	local record = PM.record
 	record.mode, record.scaledPercent = slot.mode, slot.pct
 	record.role = playerTank and "TANK" or playerRole
@@ -659,7 +655,8 @@ function PlateThreat.TacticOf(slot)
 	TAC.followed = followed(slot)
 	TAC.casting, TAC.serial, TAC.interruptible, TAC.why = f.casting, f.serial, f.interruptible, f.why
 	TAC.loose = not slot.holds and slot.holderKnown and not slot.holderTank and slot.holderKey or false
-	TAC.heldByTank = (slot.holds and slot.isTank) or (not slot.holds and slot.holderKnown and slot.holderTank) or false
+	TAC.heldByTank = (slot.holds and (slot.isTank or designated == 0))
+		or (not slot.holds and slot.holderKnown and slot.holderTank) or false
 	TAC.elite = ELITE[e.class] == true
 	TAC.monitored = slot.source == "monitor"
 	TAC.weaken, TAC.strippable, TAC.creature = f.weaken, f.strippable, f.creature
@@ -878,13 +875,15 @@ local function update(slot, now)
 	else
 		clearShown(slot, "combat")
 	end
+	local ward = slot.ward
+	slot.ward = slot.state == "SAFE" and slot.holds == true and slot.isTank == true
 	if slot.state ~= false then anyShown = true end
 	if hk ~= slot.holderKnown or ht ~= slot.holderTank or hp ~= slot.holderPet or (st == false) ~= (slot.state == false)
 		or source ~= src then
 		callMark()
 	end
 	local shownChanged = st ~= slot.state or why ~= slot.reason or holds ~= slot.holds or number ~= slot.number
-		or kind ~= slot.numberKind or arrow ~= slot.arrow or low ~= slot.low or timeIn ~= slot.timeIn
+		or ward ~= slot.ward or kind ~= slot.numberKind or arrow ~= slot.arrow or low ~= slot.low or timeIn ~= slot.timeIn
 		or predict ~= slot.predict
 	-- its own advice, on its own record (M15.7). A plate read by itself has no trend and no time: its record changes
 	-- only with what it shows, so it is judged again only then, while a rule waits for its cooldown, or when a sign of
@@ -934,7 +933,7 @@ local function readPlate(slot, now)
 	if slot.keyed == "none" then stats.unmatchedReads = stats.unmatchedReads + 1 end
 	slot.marked, slot.readTick = false, true
 	local held = holdsRec(rec)
-	if held and tankFor(true) then
+	if held and playerTank then
 		if used < budget or first then
 			Threat.ReadLead("player", slot.unit, rec)
 			countRead(now)

@@ -363,7 +363,7 @@ function ThreatList.RowTooltip(row, now)
 	if row.frozen then note(lines, L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE) end
 	local Alerts = alertsModule()
 	if Alerts and rec.unitKey and Alerts.IsExcluded(rec.unitKey) then note(lines, L.TIP_ALERTS_MUTED) end
-	local def = Theme.State(STATE_ID[row.state or "UNKNOWN"])
+	local def = Theme.State(row.ward and "ward" or STATE_ID[row.state or "UNKNOWN"])
 	local category = (rec.mode == "state") and "detected" or "calculated"
 	if row.state == "UNKNOWN" or not row.state then
 		lines[#lines + 1] = L.TIP_STATE_UNKNOWN:format(L[def.labelKey])
@@ -743,7 +743,7 @@ end
 local function fillRow(view, w, row)
 	local rec = row.record
 	local state = row.state or "UNKNOWN"
-	local id = STATE_ID[state]
+	local id = row.ward and "ward" or STATE_ID[state]
 	local c = view.columns
 	w.data = row
 	w.stripe:SetState(id)
@@ -937,7 +937,7 @@ local function drawHeader(view, situation)
 	local own = (situation == "list" or last) and State.self or nil
 	local badge = nil
 	if situation == "unavailable" then badge = "unknown"
-	elseif own and not last then badge = STATE_ID[own.state] end
+	elseif own and not last then badge = own.ward and "ward" or STATE_ID[own.state] end
 	show(view.badge, badge ~= nil)
 	if badge then view.badge:SetState(badge) end
 
@@ -984,7 +984,8 @@ function View:HeaderTooltip()
 		lines[#lines + 1] = L.TIP_STATE_UNKNOWN:format(L.STATE_UNKNOWN)
 		lines[#lines + 1] = why(State.modeReason)
 	elseif own then
-		stateLine(lines, L.TIP_STATE_OWN:format(L[Theme.State(STATE_ID[own.state]).labelKey]), own.state)
+		local def = Theme.State(own.ward and "ward" or STATE_ID[own.state])
+		stateLine(lines, L.TIP_STATE_OWN:format(L[def.labelKey]), own.state)
 		stateLines(lines, own, Compat.Now())
 	else
 		lines[#lines + 1] = L.MON_NOT_ON_LIST

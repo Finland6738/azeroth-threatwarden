@@ -71,22 +71,22 @@ badges as they look.
 
 ![The Appearance card with Colours and Marks, theme Nebula](../specs/mockups/previews/settings-appearance-nebula.webp)
 
-**Whatever you choose, a state is always an icon and a word** (Safe, Warning, Danger, Unknown): colour is never the
+**Whatever you choose, a state is always an icon and a word** (Safe, Ward, Warning, Danger, Unknown): colour is never the
 only way to read it, and nothing flashes or has to move to be understood.
 
 ### Colours
 
-Only the colours that carry a meaning change: the four states, the colours of messages (done, warning, error), the
+Only the colours that carry a meaning change: the states, the colours of messages (done, warning, error), the
 nameplates, the call icons and [[Vigilwarden]]'s estimates and difficulty colours. The rest of the theme, the class
 colours and the lines of the timeline stay as they are. You cannot pick a colour of your own: a free colour could not guarantee that the words stay readable.
 
-| Palette | For | Safe · Warning · Danger · Unknown |
+| Palette | For | Safe · Ward · Warning · Danger · Unknown |
 |---|---|---|
-| Standard | everyone | green · amber · red · blue-grey |
-| Red-green friendly | deuteranopia and protanopia | blue · golden amber · vermilion · grey |
-| Blue-yellow friendly | tritanopia | teal · pink · red · grey |
+| Standard | everyone | green · mauve · amber · red · blue-grey |
+| Red-green friendly | deuteranopia and protanopia | blue · pink · golden amber · vermilion · grey |
+| Blue-yellow friendly | tritanopia | teal · mauve · pink · red · grey |
 
-To stay readable on dark and light themes at once, the four colours have about the same brightness: a palette puts
+To stay readable on dark and light themes at once, the five colours have about the same brightness: a palette puts
 Safe, Warning and Danger further apart for the vision it is made for, but the icon and the word are what carries the
 meaning. Each palette is for its own kind of colour vision; if one does not help you, try the others. They have been
 checked with a computer simulation, not by colour-blind players.

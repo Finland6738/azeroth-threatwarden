@@ -808,7 +808,7 @@ for _, switch in ipairs({ true, false }) do
 		end)
 
 		it(switch and "makes the bear a designated tank: a rogue holding an add is DANGER `aggro`"
-			or "keeps the roles only: the holder counts as the tank", function()
+			or "keeps the roles only: no other source makes a tank", function()
 			local pull = newPull({ party = {
 				{ key = "bear", class = "DRUID", tankAura = true },
 				{ key = "rogue", class = "ROGUE", role = "DAMAGER" },
@@ -829,7 +829,7 @@ for _, switch in ipairs({ true, false }) do
 				local seen = readsDuring(function() ticks(2) end)
 				truthy((seen.nameplate1 or 0) > 0)
 			else
-				truthy(e.reason ~= "aggro", "without designated tanks the holder is the tank")
+				eq(e.reason, "aggro", "no tank: the rogue holding it is not one (M18.14)")
 			end
 			eq(Mock.ns.ThreatScanner.RecordOf("party1").role, switch and "TANK" or nil)
 		end)

@@ -173,7 +173,7 @@ La timeline e la finestra del replay seguono la disposizione **ampia** (Accord �
 definisce, più chiari in Nebula e Warden, più scuri in Aurora. Regole (le controlla `Tests/test_theme.lua`, M5.3):
 
 - **SR-01** MUST: contrasto ≥ 3:1 su `bg` e `surface-1` in ogni tema (elementi non testuali);
-- **SR-02** MUST: tinte lontane dai quattro token di stato (che restano per stati e marcatori) e fra loro;
+- **SR-02** MUST: tinte lontane dai token di stato (che restano per stati e marcatori) e fra loro;
 - **SR-03** MUST: una serie non si riconosce mai dal solo colore: legenda, nome alla fine della linea quando c'è posto
   e tooltip la nominano (come ST-02 per gli stati).
 
@@ -189,7 +189,7 @@ stessi colori):
 | `series-5` | `#4A6CFF` (4,51) | `#1A2F8F` (10,66) | `#4A6CFF` (4,02) | blu |
 | `series-6` | `#F1F1F1` (17,18) | `#0F1720` (16,92) | `#F1F1F1` (15,33) | bianco, quasi nero sul chiaro |
 
-Per SR-02 «lontane» vuol dire una distanza CIE76 (ΔE) di almeno **30** da ognuno dei quattro token di stato e fra due
+Per SR-02 «lontane» vuol dire una distanza CIE76 (ΔE) di almeno **30** da ognuno dei token di stato e fra due
 serie, in ogni tema: il minimo è fra la serie del giocatore e `state-unknown` in Aurora (circa 30). Se le due si
 confondono in gioco lo dice la checklist M5.6. La tavolozza per il daltonismo (M8) potrà cambiare i valori senza cambiare
 queste regole.
@@ -259,13 +259,13 @@ token nuovo: il calore usa i token di stato (§4.2) della tavolozza attiva (§4.
 | Segno su un riquadro del raid di Blizzard | un bordo di 2 px nel token di stato (trasparenza 0,9) intorno al rettangolo copiato del riquadro e, al centro del bordo superiore, il distintivo di stato piccolo (alto 12 pt, icona 8 pt, parola in `Badge`); nessun riempimento sul riquadro; nessun bagliore; nessun movimento oltre la dissolvenza di 120 ms (M8.3: il segno compare e sparisce subito, senza dissolvenza; un bordo per stato, dipinto una volta) |
 
 La regola del contrasto con il calore (testo sul fondo mescolato al passo 4) è in SPEC-07 §3.2. **M8.3** l'ha misurata
-(`Tests/test_theme.lua`): il valore peggiore di ogni inchiostro sul token di stato (SAFE, WARNING, DANGER) al passo 4
+(`Tests/test_theme.lua`): il valore peggiore di ogni inchiostro sul token di stato (SAFE, WARD, WARNING, DANGER) al passo 4
 (trasparenza 0,18) sopra `surface-1` e `surface-2`, in ogni tavolozza (la prima tabella è `standard`);
 `Heatmap.ALPHA[4]` resta 0,18 perché ogni combinazione regge.
 
 | Tema | `text-1` (≥ 4,5) | `text-2` (≥ 4,5) | `text-3` (≥ 3) | `accent-text` (≥ 4,5) |
 |---|---|---|---|---|
-| Nebula | 13,38 | 8,08 | 5,01 | 6,53 |
+| Nebula | 13,20 | 7,97 | 4,95 | 6,45 |
 | Aurora | 12,09 | 5,95 | 4,24 | 4,95 |
 | Warden | 10,19 | 7,26 | 4,83 | 6,42 |
 
@@ -274,9 +274,9 @@ Le altre due tavolozze (**M8.4**, §4.4), stesso calcolo:
 | Tavolozza · tema | `text-1` (≥ 4,5) | `text-2` (≥ 4,5) | `text-3` (≥ 3) | `accent-text` (≥ 4,5) |
 |---|---|---|---|---|
 | `redgreen` · Nebula | 13,32 | 8,04 | 4,99 | 6,51 |
-| `redgreen` · Aurora | 12,28 | 6,04 | 4,30 | 5,03 |
+| `redgreen` · Aurora | 12,20 | 6,00 | 4,27 | 5,00 |
 | `redgreen` · Warden | 10,25 | 7,30 | 4,85 | 6,46 |
-| `blueyellow` · Nebula | 13,30 | 8,03 | 4,99 | 6,50 |
+| `blueyellow` · Nebula | 13,20 | 7,97 | 4,95 | 6,45 |
 | `blueyellow` · Aurora | 11,86 | 5,84 | 4,15 | 4,86 |
 | `blueyellow` · Warden | 10,19 | 7,26 | 4,83 | 6,42 |
 
@@ -350,7 +350,7 @@ Il comportamento, le misure in punti, i token con i valori e i contrasti sono in
 | Elemento | Aspetto |
 |---|---|
 | Pannello | 300 pt, `bg` con bordo `border` e raggio 8; intestazione di 22 pt con la categoria *estimated* a destra; al più 5 righe di 32 pt su `surface-1`, con due linee: segno, nome, livello e stato; fascia e raggio |
-| Segni | `near-far`, `near-careful`, `near-may`, `near-unknown`: una famiglia di cerchi, diversa dalle quattro icone di stato della threat |
+| Segni | `near-far`, `near-careful`, `near-may`, `near-unknown`: una famiglia di cerchi, diversa dalle icone di stato della threat |
 | Colori | `near-careful` (viola) e `near-may` (rosa), lontani da WARNING e DANGER apposta: è una stima, non la threat; `near-ghost` per il fantasma; cinque `diff-*` per la difficoltà del nome. Ogni token ha un valore per i temi scuri e uno per Aurora, per ogni tavolozza; sono testi: almeno 4,5:1 |
 
 ### 3.14 Direzione e gruppo di Vigilwarden (M22)
@@ -482,7 +482,7 @@ Il bronzo dell'accento è più chiaro del bronzo medio del logo per reggere il t
 quello del logo per lasciare ai gradini di superficie lo spazio che hanno in Nebula. Effetti neon, bagliori `ADD` e
 testo neon del titolo come in Nebula; i colori di classe restano quelli del gioco.
 
-### 4.2 I quattro token di stato
+### 4.2 I token di stato
 
 Gli stati della threat hanno token **propri**, fuori dai temi e **identici in Nebula, Aurora e Warden**
 ([ADR 0015](../adr/0015-interface-follows-the-ecosystem-style.md) regola 4). `ok`, `warn` ed `err` restano per gli
@@ -494,7 +494,12 @@ esiti dell'interfaccia e cambiano con il tema; gli stati no, così un giocatore 
 | `state-warning` | `#B07309` (ambra) | `state-warning` | WARNING / ATTENZIONE | `STATE_WARNING` |
 | `state-danger` | `#E5473C` (rosso) | `state-danger` | DANGER / PERICOLO | `STATE_DANGER` |
 | `state-unknown` | `#6F819A` (grigio-blu, anche per i dati neutri) | `state-unknown` | UNKNOWN / SCONOSCIUTO | `STATE_UNKNOWN` |
+| `state-ward` | `#9474A3` (malva) | `state-ward` (una calamita) | WARD / GUARDIA | `STATE_WARD` |
 | `on-state` | `#0A0F14` | — | inchiostro di parola e icona dentro il distintivo | — |
+
+**GUARDIA** (M18.14, [Q168](SPEC-09-risks-open-questions.md)) non è un quinto stato: è l'aspetto di SAFE per il tank
+vero che tiene il mob con un buon margine ([SPEC-03 §2.1](SPEC-03-threat-monitor-ui.md#21-chi-è-il-tank)). Per avvisi,
+Coach, registrazioni e report lo stato resta SAFE, e report, replay e timeline lo mostrano come SAFE.
 
 Regole (le controlla `Tests/test_theme.lua`, M1.6):
 
@@ -503,7 +508,7 @@ Regole (le controlla `Tests/test_theme.lua`, M1.6):
   dentro il distintivo, in `on-state` sul riempimento (contrasto ≥ 4,5:1), mai come testo colorato su una superficie.
 - **ST-03** MUST: su una superficie il colore di stato colora solo elementi non testuali (riempimento della barra,
   striscia del bordo, icona fuori dal distintivo), con contrasto ≥ 3:1 su **ogni** superficie di **ogni** tema.
-- **ST-04**: per reggere insieme lo scuro e il chiaro i quattro riempimenti hanno la **stessa luminanza** (≈ 0,215):
+- **ST-04**: per reggere insieme lo scuro e il chiaro i cinque riempimenti hanno la **stessa luminanza** (≈ 0,215):
   in scala di grigi sono uguali, per questo forma dell'icona e parola portano il significato. La tavolozza per il
   daltonismo (M8) cambia le tinte, non queste regole (§4.4): ogni tavolozza resta nella stessa
   fascia di luminanza, perciò per un daltonico le tinte si distinguono poco e la garanzia restano forma e parola.
@@ -568,6 +573,7 @@ era `border`, fra 1,30 e 1,41.
 | `state-warning` `#B07309` | **4,86** | 3,96 (`raised`) | 3,23 (`surface-3`) | 3,03 (`raised`) |
 | `state-danger` `#E5473C` | **4,85** | 3,96 (`raised`) | 3,23 (`surface-3`) | 3,03 (`raised`) |
 | `state-unknown` `#6F819A` | **4,84** | 3,95 (`raised`) | 3,24 (`surface-3`) | 3,02 (`raised`) |
+| `state-ward` `#9474A3` | **4,84** | 3,95 (`raised`) | 3,24 (`surface-3`) | 3,02 (`raised`) |
 
 Tutte le regole sono rispettate. Il margine dei token di stato è stretto per costruzione (un colore uguale su fondi
 scuri e chiari), quindi un valore non si cambia senza ricalcolare la tabella; le righe del monitor stanno su
@@ -577,15 +583,15 @@ scuri e chiari), quindi un valore non si cambia senza ricalcolare la tabella; le
 
 Fissato in M8.1, valori e misure in **M8.4**; il comportamento è in
 [SPEC-07 §5](SPEC-07-multi-target-heatmap-profiles.md#5-accessibilità-m84). Una **tavolozza** sostituisce i colori che
-portano un significato: i quattro riempimenti di §4.2 (`Theme.STATE_PALETTES[palette]`, con `Theme.STATE` che punta a
+portano un significato: i cinque riempimenti di §4.2 (`Theme.STATE_PALETTES[palette]`, con `Theme.STATE` che punta a
 quella attiva), `ok`, `warn`, `err` (più sotto), targhe, icone di chiamata e vicinanza. `on-state` resta `#0A0F14`, il
 resto dei temi non cambia (ST-01) e le regole ST-02, ST-03 e §4.3 valgono per ogni tavolozza.
 
-| Tavolozza | Per | `state-safe` | `state-warning` | `state-danger` | `state-unknown` |
-|---|---|---|---|---|---|
-| `standard` | tutti | `#299159` (verde) | `#B07309` (ambra) | `#E5473C` (rosso) | `#6F819A` (grigio-blu) |
-| `redgreen` | deuteranopia e protanopia | `#0D7FF2` (blu) | `#A67B00` (giallo-ambra) | `#D35B4E` (vermiglio) | `#828282` (grigio neutro) |
-| `blueyellow` | tritanopia | `#00908B` (verde-acqua) | `#D24DA6` (rosa) | `#F43427` (rosso) | `#828282` (grigio neutro) |
+| Tavolozza | Per | `state-safe` | `state-warning` | `state-danger` | `state-unknown` | `state-ward` |
+|---|---|---|---|---|---|---|
+| `standard` | tutti | `#299159` (verde) | `#B07309` (ambra) | `#E5473C` (rosso) | `#6F819A` (grigio-blu) | `#9474A3` (malva) |
+| `redgreen` | deuteranopia e protanopia | `#0D7FF2` (blu) | `#A67B00` (giallo-ambra) | `#D35B4E` (vermiglio) | `#828282` (grigio neutro) | `#DB4B78` (rosa) |
+| `blueyellow` | tritanopia | `#00908B` (verde-acqua) | `#D24DA6` (rosa) | `#F43427` (rosso) | `#828282` (grigio neutro) | `#9474A3` (malva) |
 
 **Contrasto** (formula di §4.3; le calcola `Tests/test_theme.lua`; `on-state` sul riempimento, minimo 4,5:1; il
 riempimento sul peggiore di `bg`, `surface-1/2/3`, `raised` di ogni tema, minimo 3:1). Tutti i riempimenti hanno una
@@ -597,39 +603,44 @@ luminanza relativa fra 0,214 e 0,223, dentro la fascia che regge entrambe le reg
 | `standard` | `state-warning` `#B07309` | 4,86 | 3,96 | 3,23 | 3,03 |
 | `standard` | `state-danger` `#E5473C` | 4,85 | 3,96 | 3,23 | 3,03 |
 | `standard` | `state-unknown` `#6F819A` | 4,84 | 3,95 | 3,24 | 3,02 |
+| `standard` | `state-ward` `#9474A3` | 4,84 | 3,95 | 3,24 | 3,02 |
 | `redgreen` | `state-safe` `#0D7FF2` | 4,89 | 3,99 | 3,21 | 3,05 |
 | `redgreen` | `state-warning` `#A67B00` | 5,00 | 4,08 | 3,14 | 3,12 |
 | `redgreen` | `state-danger` `#D35B4E` | 4,93 | 4,02 | 3,18 | 3,07 |
 | `redgreen` | `state-unknown` `#828282` | 5,01 | 4,09 | 3,13 | 3,12 |
+| `redgreen` | `state-ward` `#DB4B78` | 4,85 | 3,96 | 3,23 | 3,02 |
 | `blueyellow` | `state-safe` `#00908B` | 4,91 | 4,01 | 3,19 | 3,06 |
 | `blueyellow` | `state-warning` `#D24DA6` | 4,90 | 4,00 | 3,20 | 3,06 |
 | `blueyellow` | `state-danger` `#F43427` | 4,92 | 4,01 | 3,19 | 3,07 |
 | `blueyellow` | `state-unknown` `#828282` | 5,01 | 4,09 | 3,13 | 3,12 |
+| `blueyellow` | `state-ward` `#9474A3` | 4,84 | 3,95 | 3,24 | 3,02 |
 
 **Distanze** (ΔE CIE76 in CIELAB, D65; visione simulata di Machado, Oliveira e Fernandes 2009 a gravità piena, sul
 RGB lineare; le misura e le scrive `Tests/test_theme.lua`). Il minimo di 15 (AC-04) vale per la visione a cui la
 tavolozza è destinata: protanopia e deuteranopia per `redgreen`, tritanopia per `blueyellow`; `standard` non ha un
 minimo.
 
-| Tavolozza | Visione | SAFE–WARNING | SAFE–DANGER | WARNING–DANGER |
-|---|---|---|---|---|
-| `standard` | normale | 70,1 | 104,8 | 46,6 |
-| `standard` | protanopia | 28,9 | 10,9 | 27,7 |
-| `standard` | deuteranopia | 39,7 | 29,3 | 11,3 |
-| `standard` | tritanopia | 75,2 | 121,5 | 46,6 |
-| `redgreen` | normale | 125,8 | 101,5 | 48,6 |
-| `redgreen` | protanopia | 119,5 | 84,5 | 35,8 |
-| `redgreen` | deuteranopia | 128,5 | 105,9 | 23,0 |
-| `redgreen` | tritanopia | 65,1 | 101,1 | 36,9 |
-| `blueyellow` | normale | 95,5 | 119,4 | 75,0 |
-| `blueyellow` | protanopia | 31,6 | 42,9 | 71,3 |
-| `blueyellow` | deuteranopia | 7,5 | 68,9 | 74,0 |
-| `blueyellow` | tritanopia | 94,7 | 126,8 | 42,9 |
+| Tavolozza | Visione | SAFE–WARNING | SAFE–DANGER | WARNING–DANGER | WARD–WARNING | WARD–DANGER |
+|---|---|---|---|---|---|---|
+| `standard` | normale | 70,1 | 104,8 | 46,6 | 79,1 | 73,0 |
+| `standard` | protanopia | 28,9 | 10,9 | 27,7 | 79,0 | 52,5 |
+| `standard` | deuteranopia | 39,7 | 29,3 | 11,3 | 77,2 | 66,3 |
+| `standard` | tritanopia | 75,2 | 121,5 | 46,6 | 32,4 | 78,4 |
+| `redgreen` | normale | 125,8 | 101,5 | 48,6 | 75,1 | 28,3 |
+| `redgreen` | protanopia | 119,5 | 84,5 | 35,8 | 64,4 | 28,6 |
+| `redgreen` | deuteranopia | 128,5 | 105,9 | 23,0 | 46,2 | 23,3 |
+| `redgreen` | tritanopia | 65,1 | 101,1 | 36,9 | 42,6 | 7,0 |
+| `blueyellow` | normale | 95,5 | 119,4 | 75,0 | 40,0 | 88,6 |
+| `blueyellow` | protanopia | 31,6 | 42,9 | 71,3 | 10,3 | 62,6 |
+| `blueyellow` | deuteranopia | 7,5 | 68,9 | 74,0 | 5,2 | 78,3 |
+| `blueyellow` | tritanopia | 94,7 | 126,8 | 42,9 | 49,0 | 85,0 |
 
 - Le due tavolozze allargano la distanza SAFE–DANGER, la coppia che conta di più, nella visione a cui sono destinate
   (con `standard` è 10,9 per la protanopia, 29,3 per la deuteranopia, 121,5 per la tritanopia).
 - `blueyellow` non è per chi ha deuteranopia (SAFE–WARNING 7,5): ogni tavolozza è per la sua visione, e la garanzia
   resta icona e parola (ST-02).
+- GUARDIA (`state-ward`) ha da WARNING e DANGER almeno 15 nella visione a cui la tavolozza è destinata; da SAFE non ha
+  un minimo di questa tabella, perché dicono la stessa cosa.
 - **Serie della timeline** (SR-02, ΔE ≥ 30 dai token di stato): i colori delle serie non cambiano (AC-02) e la regola
   è controllata su `standard`; nelle altre due tavolozze il minimo scende a 24,3 (`redgreen`, SAFE blu) e a 15,0
   (`blueyellow`, WARNING rosa). Sono linee contro strisce di stato, di forma diversa; da guardare in gioco (checklist
@@ -656,7 +667,7 @@ colore ha sempre accanto un'icona o una parola.
 | Gruppo | Minimo | Perché | `standard` | `redgreen` | `blueyellow` |
 |---|---|---|---|---|---|
 | `ok`, `warn`, `err` (il tema peggiore) | 10 | colorano frasi, e possono avere luminosità diverse | 26,9 | 10,9 | 15,0 |
-| SAFE, WARNING, DANGER | 7 | la stessa luminanza per costruzione (ST-04); sempre icona e parola (ST-02) | 27,7 | 7,5 | 14,8 |
+| SAFE, WARD, WARNING, DANGER | 7 | la stessa luminanza per costruzione (ST-04); sempre icona e parola (ST-02) | 27,7 | 7,5 | 12,9 |
 | salute delle targhe per reazione | 7 | «di altri» e «sconosciuto» sono due grigi, e il secondo è anche tratteggiato | 15,5 | 9,5 | 9,5 |
 | `near-*` | 7 | sempre segno e parola (SPEC-11 §6.5) | 19,3 | 7,7 | 20,9 |
 | `diff-*` | 7 | cinque testi a 4,5:1 sul chiaro stanno in una fascia stretta; il livello è sempre scritto accanto | 16,4 | 7,8 | 7,0 |

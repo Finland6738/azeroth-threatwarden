@@ -298,7 +298,7 @@ describe("tank detection (SPEC-03 §2.1)", function()
 		eq(#changesOf(seen, "player"), 0, "the DPS is not touched")
 	end)
 
-	it("treats the holder as the tank when no one has the TANK role: alone with the pet", function()
+	it("treats only the own pet as the tank when no one has the TANK role (M18.14)", function()
 		local pull = Fight.new{
 			player = { class = "HUNTER", role = "NONE", ranged = true },
 			mobs = { { key = "boss", tokens = { "target" } } },
@@ -317,8 +317,10 @@ describe("tank detection (SPEC-03 §2.1)", function()
 		eq(state("player"), "WARNING")
 		pull:at(1.2):aggro("boss", "player")
 		pull:to(2)
-		truthy(row("player").isTank, "now the player holds it")
+		falsy(row("player").isTank, "holding without the role is not tanking")
 		falsy(row("pet").isTank)
+		eq(state("player"), "DANGER")
+		eq(row("player").stateReason, "aggro")
 	end)
 
 	it("says Unknown tank when nothing readable says who holds the mob", function()

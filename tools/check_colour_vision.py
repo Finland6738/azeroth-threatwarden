@@ -191,7 +191,7 @@ def read_theme(source):
         casts = {n: plates[n] for n in ("plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown")}
         pair = {n: plates[n] for n in ("plate-cast-cooling", "plate-neutral")}
         plates = {n: c for n, c in plates.items() if n in ("plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown")}
-        block = {"states": {n: states["state-" + n] for n in ("safe", "warning", "danger")}, "plates": plates,
+        block = {"states": {n: states["state-" + n] for n in ("safe", "ward", "warning", "danger")}, "plates": plates,
                  "casts": casts, "cast/neutral": pair, "calls": calls}
         near = _entry(_table(source, "Theme.NEAR_PALETTES"), palette)
         for theme in THEMES:

@@ -96,6 +96,7 @@ ns.Locale.Register("trTR", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "GÜVENLİ",
+	STATE_WARD = "NÖBET",
 	STATE_WARNING = "UYARI",
 	STATE_DANGER = "TEHLİKE",
 	STATE_UNKNOWN = "BİLİNMİYOR",

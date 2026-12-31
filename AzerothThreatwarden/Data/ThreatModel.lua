@@ -70,7 +70,8 @@ local function clearDerived(row)
 end
 
 local function newRow()
-	local row = { samples = Calc.NewSamples(), isTank = false, state = "UNKNOWN", stateReason = nil, stateSince = 0 }
+	local row = { samples = Calc.NewSamples(), isTank = false, ward = false, state = "UNKNOWN", stateReason = nil,
+		stateSince = 0 }
 	clearDerived(row)
 	return row
 end

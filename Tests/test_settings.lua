@@ -1254,7 +1254,7 @@ describe("the Appearance card with the accessibility switch (SPEC-07 §5.4, M8.4
 		eq(f.marks.buttons.text.label:GetText(), "Words only")
 		local states = {}
 		for i, badge in ipairs(f.palettePreview.badges) do states[i] = badge:GetState() end
-		deepEq(states, { "safe", "warning", "danger", "unknown" })
+		deepEq(states, { "safe", "ward", "warning", "danger", "unknown" })
 		local function y(region) local _, _, _, _, at = region:GetPoint(1) return -at end
 		truthy(y(f.theme) < y(f.palette) and y(f.palette) < y(f.marks) and y(f.marks) < y(f.effects))
 		truthy(f.palette:GetWidth() <= 480, "the three palettes fit the card")

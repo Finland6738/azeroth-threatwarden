@@ -34,7 +34,7 @@ MouseThreat.INTERVAL = 0.2   -- seconds between two reads of its own (CT-04)
 MouseThreat.FRESH = 1        -- a read of the tracker or of a plate older than this is not used
 local UNIT = MouseThreat.UNIT
 
-MouseThreat.record = { source = false, mode = "none", percent = false, state = false, reason = false }
+MouseThreat.record = { source = false, mode = "none", percent = false, state = false, reason = false, ward = false }
 local out = MouseThreat.record
 
 -- Counts for /atw debug (numbers only).
@@ -88,10 +88,12 @@ local function unknown(source, reason)
 	if stats[reason] == nil then reason = "missing" end
 	stats[reason] = stats[reason] + 1
 	out.source, out.mode, out.percent, out.state, out.reason = source, "none", false, "UNKNOWN", reason
+	out.ward = false
 	return out
 end
 
-local function answer(source, mode, scaled, state, reason)
+-- `ward`: a tank holding the mob with room, another look of SAFE (M18.14).
+local function answer(source, mode, scaled, state, reason, ward)
 	if state == "UNKNOWN" or state == false or state == nil or (mode ~= "values" and mode ~= "state") then
 		return unknown(source, reason)
 	end
@@ -101,6 +103,7 @@ local function answer(source, mode, scaled, state, reason)
 	end
 	out.source, out.mode, out.percent, out.state, out.reason = source, percent and "values" or "state", percent, state,
 		false
+	out.ward = ward == true and state == "SAFE"
 	return out
 end
 
@@ -128,7 +131,7 @@ local function fromMonitor()
 	end
 	if row.state == nil then return nil end
 	shown, shownReason, since = row.state, row.stateReason or false, row.stateSince or 0
-	return answer("monitor", rec.mode, rec.scaledPercent, row.state, row.stateReason or row.reason)
+	return answer("monitor", rec.mode, rec.scaledPercent, row.state, row.stateReason or row.reason, row.ward)
 end
 
 local LEVEL = { SAFE = 1, WARNING = 2, DANGER = 3 }
@@ -181,8 +184,7 @@ local function fromTracker(now)
 	local holder = m.holder
 	local isHolder = holder ~= nil and holder == rec
 	local designated, playerTank = tanks()
-	local isTank = isHolder
-	if designated > 0 then isTank = playerTank end
+	local isTank = playerTank
 	ctx.stale, ctx.reason = false, rec.reason
 	ctx.isTank, ctx.isHolder = isTank, isHolder
 	ctx.holderKnown = holder ~= nil
@@ -199,7 +201,7 @@ local function fromTracker(now)
 	end
 	ctx.trend, ctx.trendConfidence = nil, nil
 	judge(rec, now)
-	return answer("tracker", rec.mode, rec.scaledPercent, shown, shownReason)
+	return answer("tracker", rec.mode, rec.scaledPercent, shown, shownReason, isHolder and isTank)
 end
 
 -- The plate of the mob with a fresh own read: its shown state. false: the plate's read says not on the list.
@@ -217,7 +219,7 @@ local function fromPlate(now)
 			if rec.mode == "none" and rec.reason == "nil" then return false end
 			if slot.state == false then return nil end
 			shown, shownReason, since = slot.state, slot.reason, slot.since
-			return answer("plate", rec.mode, rec.scaledPercent, slot.state, slot.reason or rec.reason)
+			return answer("plate", rec.mode, rec.scaledPercent, slot.state, slot.reason or rec.reason, slot.ward)
 		end
 	end
 	return nil
@@ -234,8 +236,8 @@ local function read()
 	own.mode = Threat.Read("player", UNIT, own)
 	stats.reads = stats.reads + 1
 	if holds(own) then
-		local designated, playerTank = tanks()
-		if designated == 0 or playerTank then
+		local _, playerTank = tanks()
+		if playerTank then
 			Threat.ReadLead("player", UNIT, own)
 			stats.leads = stats.leads + 1
 		end
@@ -264,16 +266,14 @@ local function fromOwn(now)
 		return unknown("own", rec.reason)
 	end
 	local isHolder = holds(rec)
-	local designated, playerTank = tanks()
-	local isTank = isHolder
-	if designated > 0 then isTank = playerTank end
+	local _, isTank = tanks()
 	ctx.stale, ctx.reason = false, rec.reason or nil
 	ctx.isTank, ctx.isHolder = isTank, isHolder
 	ctx.holderKnown, ctx.holderTank = isHolder, isTank
 	ctx.margin, ctx.marginReason = nil, rec.leadReason or "missing"
 	ctx.trend, ctx.trendConfidence = nil, nil
 	judge(rec, now)
-	return answer("own", rec.mode, rec.scaledPercent, shown, shownReason)
+	return answer("own", rec.mode, rec.scaledPercent, shown, shownReason, isHolder and isTank)
 end
 
 -- The record of the mob under the pointer, or nil (nothing to show).

@@ -9,7 +9,7 @@ local function Mo() return A().Motion end
 
 local THEMES = { "nebula", "aurora", "warden" }
 local SURFACES = { "bg", "surface-1", "surface-2", "surface-3", "raised" }
-local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
+local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown", "state-ward" }
 
 -- WCAG 2.x
 local function luminance(token, theme)
@@ -127,15 +127,16 @@ describe("the themes", function()
 	end)
 end)
 
-describe("the four state tokens (ui-style 4.2)", function()
-	it("are green, amber, red and grey-blue, with a dark ink", function()
+describe("the state tokens (ui-style 4.2)", function()
+	it("are green, amber, red, grey-blue and mauve, with a dark ink", function()
 		eq(hexOf("state-safe"), "#299159"); eq(hexOf("state-warning"), "#B07309")
 		eq(hexOf("state-danger"), "#E5473C"); eq(hexOf("state-unknown"), "#6F819A")
+		eq(hexOf("state-ward"), "#9474A3")
 		eq(hexOf("on-state"), "#0A0F14")
 	end)
 
 	it("live outside the themes and are the same in every theme (ST-01)", function()
-		for _, token in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown", "on-state" }) do
+		for _, token in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown", "state-ward", "on-state" }) do
 			notNil(Th().STATE[token], token)
 			local first
 			for _, id in ipairs(THEMES) do
@@ -147,7 +148,7 @@ describe("the four state tokens (ui-style 4.2)", function()
 	end)
 
 	it("each state has its own icon and word (ST-02), anything else is unknown", function()
-		deepEq(Th().STATE_ORDER, { "safe", "warning", "danger", "unknown" })
+		deepEq(Th().STATE_ORDER, { "safe", "ward", "warning", "danger", "unknown" })
 		local icons, words = {}, {}
 		for _, id in ipairs(Th().STATE_ORDER) do
 			local def = Th().State(id)
@@ -161,13 +162,14 @@ describe("the four state tokens (ui-style 4.2)", function()
 	end)
 
 	it("the word reads on its fill in every state: 4.5:1, with the numbers of the specification", function()
-		local expected = { 4.85, 4.86, 4.85, 4.84 }
+		local expected = { 4.85, 4.86, 4.85, 4.84, 4.84 }
 		for i, token in ipairs(STATES) do eq(worst({ "on-state" }, { token }), expected[i], token) end
 	end)
 
 	it("the fills show on every surface of every theme: 3:1 (ST-03), with the numbers of the specification", function()
 		local expected = {
-			nebula = { 3.95, 3.96, 3.96, 3.95 }, aurora = { 3.23, 3.23, 3.23, 3.24 }, warden = { 3.02, 3.03, 3.03, 3.02 },
+			nebula = { 3.95, 3.96, 3.96, 3.95, 3.95 }, aurora = { 3.23, 3.23, 3.23, 3.24, 3.24 },
+			warden = { 3.02, 3.03, 3.03, 3.02, 3.02 },
 		}
 		for _, id in ipairs(THEMES) do
 			for i, token in ipairs(STATES) do
@@ -404,9 +406,10 @@ describe("the contrast and the colour vision of what carries a meaning", functio
 					truthy(d >= 10, where .. " " .. a .. " " .. OUTCOMES[j] .. " " .. d)
 				end
 			end
-			for i = 1, 3 do
-				for j = i + 1, 3 do
-					truthy(apart(colour(STATES[i]), colour(STATES[j]), palette) >= 7, where .. " " .. STATES[i] .. " " .. STATES[j])
+			local seen = { "state-safe", "state-warning", "state-danger", "state-ward" }
+			for i = 1, #seen do
+				for j = i + 1, #seen do
+					truthy(apart(colour(seen[i]), colour(seen[j]), palette) >= 7, where .. " " .. seen[i] .. " " .. seen[j])
 				end
 			end
 		end)
@@ -933,7 +936,7 @@ describe("the heat of the monitor rows (SPEC-07 §3.2, ui-style §3.8, M8.3)", f
 	local function worstOnHeat(ink, theme)
 		local alpha = Mock.ns.Heatmap.ALPHA[4]
 		local low
-		for _, state in ipairs({ "state-safe", "state-warning", "state-danger" }) do
+		for _, state in ipairs({ "state-safe", "state-warning", "state-danger", "state-ward" }) do
 			for _, surface in ipairs({ "surface-1", "surface-2" }) do
 				local c = ratio(luminance(ink, theme), heated(state, surface, alpha, theme))
 				low = low and math.min(low, c) or c
@@ -944,7 +947,7 @@ describe("the heat of the monitor rows (SPEC-07 §3.2, ui-style §3.8, M8.3)", f
 
 	-- written in ui-style §3.8
 	local EXPECTED = {
-		nebula = { ["text-1"] = 13.38, ["text-2"] = 8.08, ["text-3"] = 5.01, ["accent-text"] = 6.53 },
+		nebula = { ["text-1"] = 13.20, ["text-2"] = 7.97, ["text-3"] = 4.95, ["accent-text"] = 6.45 },
 		aurora = { ["text-1"] = 12.09, ["text-2"] = 5.95, ["text-3"] = 4.24, ["accent-text"] = 4.95 },
 		warden = { ["text-1"] = 10.19, ["text-2"] = 7.26, ["text-3"] = 4.83, ["accent-text"] = 6.42 },
 	}
@@ -966,7 +969,7 @@ describe("the heat of the monitor rows (SPEC-07 §3.2, ui-style §3.8, M8.3)", f
 			end
 		end
 		local text = spec()
-		contains(text, "| Nebula | 13,38 | 8,08 | 5,01 | 6,53 |")
+		contains(text, "| Nebula | 13,20 | 7,97 | 4,95 | 6,45 |")
 		contains(text, "| Aurora | 12,09 | 5,95 | 4,24 | 4,95 |")
 		contains(text, "| Warden | 10,19 | 7,26 | 4,83 | 6,42 |")
 	end)
@@ -1003,7 +1006,7 @@ describe("the colour-blind palettes (SPEC-07 §5.2, ui-style §4.4, M8.4)", func
 		tritan = { { 1.255528, -0.076749, -0.178779 }, { -0.078411, 0.930809, 0.147602 }, { 0.004733, 0.691367, 0.303900 } },
 	}
 	local PAIRS = { { "state-safe", "state-warning" }, { "state-safe", "state-danger" },
-		{ "state-warning", "state-danger" } }
+		{ "state-warning", "state-danger" }, { "state-ward", "state-warning" }, { "state-ward", "state-danger" } }
 
 	local function lin(c) if c <= 0.04045 then return c / 12.92 end return ((c + 0.055) / 1.055) ^ 2.4 end
 	local function seen(token, vision)
@@ -1039,7 +1042,7 @@ describe("the colour-blind palettes (SPEC-07 §5.2, ui-style §4.4, M8.4)", func
 			deepEq(p["on-state"], Th().STATE_PALETTES.standard["on-state"], id)
 			local n = 0
 			for _ in pairs(p) do n = n + 1 end
-			eq(n, 5, id .. " changes only the state tokens (AC-02)")
+			eq(n, 6, id .. " changes only the state tokens (AC-02)")
 			for _, theme in ipairs(THEMES) do
 				for token in pairs(p) do isNil(Th().themes[theme][token], theme .. " " .. token) end
 			end
@@ -1080,7 +1083,7 @@ describe("the colour-blind palettes (SPEC-07 §5.2, ui-style §4.4, M8.4)", func
 				local row = {}
 				for _, ink in ipairs(inks) do
 					local low = math.huge
-					for _, state in ipairs({ "state-safe", "state-warning", "state-danger" }) do
+					for _, state in ipairs({ "state-safe", "state-warning", "state-danger", "state-ward" }) do
 						for _, surface in ipairs({ "surface-1", "surface-2" }) do
 							local sr, sg, sb = Th().Color(state, theme)
 							local br, bg, bb = Th().Color(surface, theme)
@@ -1102,7 +1105,7 @@ describe("the colour-blind palettes (SPEC-07 §5.2, ui-style §4.4, M8.4)", func
 		end
 	end)
 
-	it("keep SAFE, WARNING and DANGER at least 15 apart in the vision they are for (AC-04), and are measured", function()
+	it("keep SAFE, WARNING and DANGER, and WARD from the last two, 15 apart in their vision (AC-04)", function()
 		local text = spec()
 		for _, id in ipairs(PALETTES) do
 			truthy(Th().SetPalette(id))
@@ -1253,10 +1256,10 @@ describe("the plate tokens (SPEC-10 §8, M14.5)", function()
 		end
 	end)
 
-	it("reaches 3:1 with the four state fills, which the health may take (SPEC-10 §15.6)", function()
+	it("reaches 3:1 with the five state fills, which the health may take (SPEC-10 §15.6)", function()
 		for _, id in ipairs(PALETTES) do
 			Th().SetPalette(id)
-			for _, state in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown" }) do
+			for _, state in ipairs(STATES) do
 				for _, back in ipairs({ "plate-back", "plate-disc" }) do
 					local c = contrast(state, back)
 					truthy(c >= 3, id .. " " .. state .. " on " .. back .. ": " .. c)

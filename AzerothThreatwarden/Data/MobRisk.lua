@@ -188,6 +188,19 @@ local function summarize(entry, recs, count, now, floor, designated)
 	return noneReason or "missing"
 end
 
+-- Is the mob on someone who should not have it: not a designated tank, or, with no tank at all, not the own pet
+-- (M18.14).
+local function loose(holder, tanks)
+	if not holder then return false end
+	if tanks then return holder.role ~= "TANK" end
+	return holder.unitToken ~= "pet"
+end
+
+-- A tank holding the mob with room: another look of SAFE, for the views only (M18.14).
+local function warded(entry)
+	return entry.state == "SAFE" and entry.holder ~= nil and entry.holder.role == "TANK"
+end
+
 -- The state the mob should show, before the dwell: state, reason.
 local function target(entry, w, d, h)
 	local holder = entry.holder
@@ -195,7 +208,7 @@ local function target(entry, w, d, h)
 	local level = LEVEL[entry.state] or 0
 	local noTank = tanks and not entry.tankOnList and holder == nil
 	if entry.mode == "values" then
-		if tanks and holder and holder.role ~= "TANK" then return "DANGER", "aggro" end
+		if loose(holder, tanks) then return "DANGER", "aggro" end
 		if holder and holder.situation == 2 then return "DANGER", "close" end
 		local p = entry.topPercent
 		local reached = type(p) == "number" and byThreshold(p, level, w, d, h) or 1
@@ -205,7 +218,7 @@ local function target(entry, w, d, h)
 		return "SAFE", holder == nil and "not-watched" or nil
 	end
 	-- state only: the game's situations, no thresholds (SPEC-03 §2.3)
-	if tanks and holder and holder.role ~= "TANK" then return "DANGER", "aggro" end
+	if loose(holder, tanks) then return "DANGER", "aggro" end
 	local lead = holder and holder.leadSituation
 	if holder and (holder.situation == 2 or (type(lead) == "number" and lead >= 2)) then return "DANGER", "close" end
 	if noTank then return "WARNING", "no-tank" end
@@ -260,12 +273,15 @@ function MobRisk.Evaluate(entry, recs, count, now, unknown, designated, floor)
 	local old = entry.state
 	if new == old then
 		entry.reason = reason
+		entry.ward = warded(entry)
 		return false
 	end
 	if old ~= nil and not rises(old, new) and now - (entry.stateSince or 0) < dwell - 1e-9 then
+		entry.ward = warded(entry)
 		return false   -- a fall too soon: kept (MON-12); the next tick looks again
 	end
 	entry.state, entry.reason, entry.stateSince = new, reason, now
+	entry.ward = warded(entry)
 	if not entry.monitored then
 		MobRisk.changes = MobRisk.changes + 1
 		emit("MOB_STATE_CHANGED", entry.key, old, new, reason)
@@ -276,7 +292,7 @@ end
 -- The mob leaves the list: MOB_STATE_CHANGED(key, old, nil) for a mob other than the monitored one, and no state.
 function MobRisk.Leave(entry)
 	local old = entry.state
-	entry.state, entry.reason, entry.stateSince, entry.selfState = nil, nil, 0, nil
+	entry.state, entry.reason, entry.stateSince, entry.selfState, entry.ward = nil, nil, 0, nil, false
 	if old ~= nil and not entry.monitored then
 		MobRisk.changes = MobRisk.changes + 1
 		emit("MOB_STATE_CHANGED", entry.key, old, nil, nil)

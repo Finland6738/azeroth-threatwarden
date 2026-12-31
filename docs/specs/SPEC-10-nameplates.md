@@ -436,13 +436,13 @@ colore:
 
 Il tema cambia **solo** l'inchiostro e l'alone dei testi (`text-1`, `text-2`, `text-3`, `bg`), l'anello del dischetto
 (`border-strong`) e il segno del bersaglio (`accent`). Lo sfondo della barra, il dischetto, i colori della reazione e
-del cast sono gli stessi in ogni tema (come i quattro stati, ST-01): una targa sta sopra il mondo di gioco, non sopra
+del cast sono gli stessi in ogni tema (come i token di stato, ST-01): una targa sta sopra il mondo di gioco, non sopra
 una finestra, e un fondo chiaro di Aurora non darebbe a un giallo 3:1.
 
 ## 8. I token della reazione (`UI/Theme.lua`, M14.5)
 
 Nuovi token **fuori dai temi**, uno per ogni tavolozza di [ui-style §4.4](ui-style.md#44-tavolozze-per-il-daltonismo-e-segni-m8)
-(cambiano con la tavolozza, non con il tema), accanto ai quattro stati. Valori proposti; M14.5 li mette nel file con
+(cambiano con la tavolozza, non con il tema), accanto ai token di stato. Valori proposti; M14.5 li mette nel file con
 il test dei contrasti.
 
 | Token | `standard` | `redgreen` | `blueyellow` | Uso |
@@ -907,8 +907,9 @@ registro cambia unità solo passando da `NAME_PLATE_UNIT_REMOVED`, quindi una do
 ### 15.3 Lo stato della targa
 
 - **Chi è tank** ([SPEC-03 §2.1](SPEC-03-threat-monitor-ui.md#21-chi-è-il-tank), con i tank designati di §15.10): il
-  giocatore è tank per una targa se è un tank designato, oppure, senza tank designati fra le unità osservate, se tiene
-  quel mob.
+  giocatore è tank per una targa se è un tank designato (mai da soli). Senza tank designati il giocatore che tiene il
+  mob è DANGER (`aggro`, M18.14, [Q168](SPEC-09-risks-open-questions.md)); `slot.holderTank` resta vero, perché nessun mob è «sciolto» (§16). Un tank che
+  tiene il mob con lo stato SAFE ha il distintivo GUARDIA (`slot.ward`, SPEC-03 §2.1).
 - **Le regole sono una funzione sola**: M15.2 porta le regole di `Data/ThreatState.lua` (oggi locali al modulo) in una
   funzione pura, `ThreatState.Judge(rec, ctx, cur)` → stato, motivo, secondi previsti, usata dal monitor e da
   PlateThreat; i test del monitor passano invariati. `ctx` dice se il giocatore è tank, se tiene il mob, il secondo `s`
@@ -1008,9 +1009,9 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
   M14.1; M15.1 aveva proposto 84, ma nel font del badge, 9 pt, *SCONOSCIUTO* misura circa 90 punti con i margini
   della pastiglia: M15.3 ha alzato il limite invece di stringere o tagliare la pastiglia dell'elenco; nella forma piccola i
   margini sono 23 e per la parola restano 69 punti);
-  `test_ui_texts.lua` controlla le quattro parole nelle due lingue.
+  `test_ui_texts.lua` controlla le cinque parole (GUARDIA compresa) in ogni lingua.
 - **Compatta** (`settings.plates.compact`, §15.11): solo l'icona, un cerchio di 12 con l'icona 8. Le
-  quattro icone hanno forme diverse (ui-style §3.4), quindi lo stato non è detto dal solo colore (ST-02); è l'eccezione
+  icone di stato hanno forme diverse (ui-style §3.4), quindi lo stato non è detto dal solo colore (ST-02); è l'eccezione
   alla parola accettata dal proprietario ([Q60](SPEC-09-risks-open-questions.md)) per i pull grandi.
 - **Quando**: in combattimento, per un `enemy` con una fonte e uno stato (§15.3). Mai per una targa del gioco, mai
   fuori dal combattimento, mai prima della prima lettura.
@@ -1025,8 +1026,9 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
   lista, non ancora letto) il colore della reazione di §8. Un *tapped* leggibile resta `plate-tapped` (il mob è di
   altri); un *tapped* segreto passa da `Compat.Plates.FillTapped` con `plate-tapped` e il token del badge. Il contorno
   tratteggiato resta solo il segno della **reazione** non nota (§7.1), non della threat.
-- **Contrasti** (test di M15.4, come §8): i quattro token di stato di ogni tavolozza almeno 3:1 su `plate-back` e su
+- **Contrasti** (test di M15.4, come §8): i cinque token di stato di ogni tavolozza almeno 3:1 su `plate-back` e su
   `plate-disc`.
+- La barra del mob che il tank tiene con margine prende `state-ward`, come il distintivo GUARDIA (M18.14).
 - Il colore cambia con lo stato mostrato (`PLATE_THREAT_CHANGED`), mai a ogni lettura.
 
 ### 15.7 Il consiglio sopra il nome
@@ -1048,7 +1050,7 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
   fonte `own` non valgono mai: lì chi tiene il mob non è noto, §15.3); T3 e T5 dicono la forma `state` (il secondo non
   è su una targa). Le targhe SAFE, UNKNOWN o senza badge non hanno un consiglio proprio.
 - **Il ruolo** della targa è quello del giocatore per quel mob (§15.3, SPEC-04 §2.1): `tank` se per quella targa conta
-  da tank (tank designato, o senza tank designati chi tiene il mob), `healer` se il suo ruolo è HEALER, altrimenti `dps`.
+  da tank (tank designato), `healer` se il suo ruolo è HEALER, altrimenti `dps`.
 - **La targa del mob della striscia** (`tip.about == mobKey`) ha il consiglio **della striscia**, che per lo stesso
   record dice lo stesso del giudizio per targa (lo prova `test_plate_advice.lua`): la forma corta, o il solo segno
   `coach` per T7, D5, T9; nulla per A1 o per un consiglio della demo. Da **SAFE** vale [Q99](SPEC-09-risks-open-questions.md):
@@ -1255,7 +1257,7 @@ può togliere dalla lista AddOns; i dati restano nel core, il disegno va nel mod
 ### 15.10 La rilevazione allargata del tank
 
 Molti gruppi di Forever non hanno ruoli assegnati (nessuno strumento di ricerca del gruppo li scrive): senza ruolo
-nessuno è tank designato, e il monitor tratta da tank solo chi tiene il mob. Due risposte del gioco in più, **accanto**
+nessuno è tank designato, e nessuno è trattato da tank (SPEC-03 §2.1). Due risposte del gioco in più, **accanto**
 al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
 
 | # | Fonte | API (dump, build 70170) | Segreto | Decide |
@@ -1424,7 +1426,7 @@ guardare. Quando il tank riprende A la *Fiamma* va via subito; B resta *Foglia* 
 | 6 | **Chi tiene il mob**, fonte `monitor` | `ThreatState.tank`, la riga che tiene il mob (`isTanking` o situazione 2–3 di `UnitDetailedThreatSituation` per ogni unità osservata); `row.isTank` (§15.10) | una riga segreta non è *chi lo tiene* | P2–P5 | rilevata | **fattibile**: è già in `slot.holderKnown`, `slot.holderTank`, `slot.holderKey` (§15.2) |
 | 7 | Chi tiene il mob, fonte `tracker` | `entry.holder` del tracker, letto a rotazione con un budget (SPEC-07 §1.3–§1.5), con `rec.role` | come sopra | P5, P6 | rilevata | **fattibile per i mob del tracker** (al più 8 posti, lettura fresca): è già in `slot.holderKnown`, `slot.holderTank` |
 | 8 | Chi tiene il mob, fonte `own` | una lettura di `player` sulla targa (§15.2) | — | P2, P3 | rilevata | **in parte**: si sa solo quando lo tiene **il giocatore**; altrimenti chi lo tiene non è noto e la targa non ha icona sul suo schermo (`holder-unknown`, §16.7) |
-| 9 | Chi è un **tank designato** | il ruolo assegnato `UnitGroupRolesAssigned`, il tank principale del raid `GetPartyAssignment("MAINTANK", unit)`, l'aura da tank `UnitHasEffectivelyTankAura` (§15.10), un solo posto nello Scanner (`rec.role`) | `issecretvalue` su ciascuna | P9, checklist M15.6 | rilevata | **fattibile**; senza alcun tank designato fra le unità osservate, chi tiene il mob conta già come tank (SPEC-03 §2.1) e nessun mob è sciolto: nessuna icona, con il motivo `no-tank` ([Q103](SPEC-09-risks-open-questions.md)) |
+| 9 | Chi è un **tank designato** | il ruolo assegnato `UnitGroupRolesAssigned`, il tank principale del raid `GetPartyAssignment("MAINTANK", unit)`, l'aura da tank `UnitHasEffectivelyTankAura` (§15.10), un solo posto nello Scanner (`rec.role`) | `issecretvalue` su ciascuna | P9, checklist M15.6 | rilevata | **fattibile**; senza alcun tank designato fra le unità osservate, per le icone chi tiene il mob conta come il suo tank (`holderTank`) e nessun mob è sciolto: nessuna icona, con il motivo `no-tank` ([Q103](SPEC-09-risks-open-questions.md)) |
 | 10 | **Ha perso l'aggro del tank** (*sciolto*) | nessuna chiamata nuova: `holderKnown` vero, `holderTank` falso, tank designati più di zero, chi lo tiene non è il famiglio (§16.7) | — | — | calcolata | **fattibile**: è il **fatto del mob**, uguale per tutti ([Q100](SPEC-09-risks-open-questions.md)). Le due DANGER del giocatore di §15.3 ne sono due casi: `aggro` (il non tank che lo tiene è il giocatore: sciolto anche con la sola lettura propria) e `lost-aggro` (il giocatore è tank designato e lo tiene un non tank: solo con `monitor` e `tracker`). Il badge non entra: la guaritrice Anna con il mob SAFE vede la stessa icona del tank e del mago che l'ha preso |
 
 - **Che cosa non dice il dump**: nessuna annotazione per contesto; `ShouldUnitIdentityBeSecret` esiste ma la sua
@@ -1637,7 +1639,7 @@ ognuna), disegnate da `tools/make_media.py` (`draw_call_icon`) e in tabella in `
   tutti, qualunque tema usino. Cambia solo la tavolozza, e solo per i colori che somiglierebbero a uno dei **suoi**
   stati. Tutti hanno quasi la stessa luminanza, perché devono reggere insieme sul fondo scuro della targa e sul fondo
   chiaro di Aurora: almeno 3:1 su `plate-back` e, in ogni tema, su `bg`, `surface-1` e `surface-2`.
-- Lontani almeno 20 (CIE76) dai quattro riempimenti di stato della loro tavolozza e fra loro (`Tests/test_theme.lua`).
+- Lontani almeno 20 (CIE76) dai cinque riempimenti di stato della loro tavolozza e fra loro (`Tests/test_theme.lua`).
 - L'anteprima `call-icons` ([mockups/previews](mockups/previews/README.md)) li mette accanto agli otto marker del raid
   (forme semplici di confronto, non l'arte del gioco) e alle cinque icone di classificazione, a 14 punti e a 16 pixel;
   `Tests/test_assets.lua` controlla che a 16 pixel ognuna sia diversa dalle altre e dalle icone di classificazione.

@@ -593,7 +593,7 @@ mode, percent, state, reason }`. Cerca la fonte in quest'ordine e si ferma alla 
 | Lettura | Prima riga | Seconda riga (piccola) |
 |---|---|---|
 | valori (`values`) | il segno dello stato e la percentuale scalata intera, `SET_PERCENT` (*72%*) | `CAT_DETECTED` *detected* / *rilevato* |
-| solo stato (`state`) | il segno dello stato e la sua parola (`STATE_SAFE`, `STATE_WARNING`, `STATE_DANGER`), **nessun numero** | `VIGIL_CURSOR_STATE` *detected, state only* / *rilevato, solo stato* |
+| solo stato (`state`) | il segno dello stato e la sua parola (`STATE_SAFE`, `STATE_WARD` per il tank che tiene il mob, `STATE_WARNING`, `STATE_DANGER`), **nessun numero** | `VIGIL_CURSOR_STATE` *detected, state only* / *rilevato, solo stato* |
 | non nota | il segno di *Unknown* e `STATE_UNKNOWN` *UNKNOWN* | il motivo dell'elenco: `WHY_SECRET`, `WHY_STALE_SHORT`, `WHY_MISSING`, `WHY_ERROR`, `WHY_NO_UNIT` |
 
 Sono le stesse forme dell'elenco della threat (SPEC-03 §2.6). Chi tiene il mob vede la percentuale che l'elenco gli dà,
@@ -784,7 +784,7 @@ perché è lo stato (AC-01).
 
 **Segni nuovi** (M21.5, `tools/make_media.py`, disegnati da noi, nel foglio `icons` da 16 px): `near-far` un anello con un
 punto, `near-careful` un anello pieno a metà, `near-may` un disco pieno con una punta ritagliata, `near-unknown` un anello
-tratteggiato con *?*. Forme diverse fra loro e dalle quattro icone di stato della threat.
+tratteggiato con *?*. Forme diverse fra loro e dalle icone di stato della threat.
 
 **Token nuovi** (`UI/Theme.lua`, `Theme.NEAR_PALETTES[tavolozza][dark o light]`, accanto alle icone di chiamata: si
 cercano **per ultimi** in `Theme.Color`, così un ridisegno degli altri token non costa un'istruzione in più). `dark` vale

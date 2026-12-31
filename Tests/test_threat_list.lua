@@ -197,7 +197,7 @@ describe("the rows (values)", function()
 		pull:at(0):start():threat("boss", "player", 1000):threat("boss", "rogue", { raw = 700, scaled = 70 })
 		pull:to(1)
 		eq(text(V().margin), "Margin +30")
-		eq(V().badge:GetState(), "safe")
+		eq(V().badge:GetState(), "ward")
 	end)
 
 	it("name an unwatched holder, or say Unknown tank", function()
@@ -251,7 +251,7 @@ describe("no state by colour alone, every unknown with its reason", function()
 				truthy(badge.icon:IsShown())
 				notNil(badge.icon:GetTexture())
 				local word = badge.label:GetText()
-				truthy(word == "SAFE" or word == "WARNING" or word == "DANGER" or word == "UNKNOWN", word)
+				truthy(word == "SAFE" or word == "WARD" or word == "WARNING" or word == "DANGER" or word == "UNKNOWN", word)
 			end
 		end)
 	end

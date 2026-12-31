@@ -92,6 +92,7 @@ ns.Locale.Register("itIT", {
 	DEMO_MOB = "Golem della demo",
 
 	STATE_SAFE = "SICURO",
+	STATE_WARD = "GUARDIA",
 	STATE_WARNING = "ATTENZIONE",
 	STATE_DANGER = "PERICOLO",
 	STATE_UNKNOWN = "SCONOSCIUTO",

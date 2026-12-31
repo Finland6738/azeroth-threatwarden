@@ -94,6 +94,7 @@ ns.Locale.Register("ukUA", {
 
 	-- The four states of the threat (ui-style 4.2)
 	STATE_SAFE = "БЕЗПЕЧНО",
+	STATE_WARD = "ВАРТА",
 	STATE_WARNING = "УВАГА",
 	STATE_DANGER = "НЕБЕЗПЕКА",
 	STATE_UNKNOWN = "НЕВІДОМО",

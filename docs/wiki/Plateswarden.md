@@ -57,7 +57,9 @@ The cast bar answers with its colour and with the symbol at its right:
 
 In combat each plate shows your threat on that mob: at the left the state badge of the threat list (a small round pill,
 12 points high, clear of the classification disc, which stays over every bar), at the right who holds the mob, the
-percentage or the tank's margin and the change. An unknown shows `?` and a short reason.
+percentage or the tank's margin and the change. An unknown shows `?` and a short reason. A tank holding the mob with a
+safe margin reads **Ward**; without the tank role, or alone, a mob on you is **Danger** with your percentage
+([who is a tank](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#the-states)).
 
 ![Your threat on each plate](../specs/mockups/previews/plates-threat-nebula.webp)
 

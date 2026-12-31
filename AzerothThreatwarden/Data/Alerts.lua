@@ -5,6 +5,8 @@
 --   STATE_CHANGED(unitKey, mobKey, old, new)   a state entered: nil, SAFE, WARNING -> WARNING or DANGER; from UNKNOWN
 --                                              only above the last known state of that unit on that mob. Never a fall,
 --                                              never UNKNOWN. The reasons "aggro" and "lost-aggro" do not alert here.
+--                                              With no designated tank a mob that leaves the player at or above DANGER
+--                                              enters no state: onAggroChanged says the words to stop (M18.14).
 --   AGGRO_CHANGED(mobKey, unitKey, oldUnitKey) the unit holding the mob changed (emitted before the STATE_CHANGED of
 --                                              the same update): at most one alert per change, and the self alerts of
 --                                              lower or equal severity of that update are dropped (one transition, one
@@ -233,7 +235,7 @@ local function playerRow()
 	return nil
 end
 
--- The player counts as a tank for `others = tank`: the TANK role, or holding the mob with no designated tank.
+-- The player counts as a tank for `others = tank`: the TANK role (never alone: Data/ThreatScanner.lua drops it).
 local function playerIsTank()
 	local row = playerRow()
 	if not row then return false end
@@ -474,6 +476,18 @@ local function onAggroChanged(mobKey, unitKey, oldUnitKey)
 	local designated = ns.ThreatState and ns.ThreatState.designated or 0
 	local role = row.record.role
 	local subject = subjectOf(row)
+
+	-- With no tank at all, a mob that leaves the player at or above DANGER leaves their state DANGER: STATE_CHANGED says
+	-- nothing, so the words to stop are said here, as before M18.14.
+	if me and old == me and designated == 0 and me.record.mode == "values" then
+		local p = percent(me)
+		local _, danger = ns.ThreatState.Thresholds()
+		if p and me.record.scaledPercent >= danger then
+			aggroUnit, aggroAt, aggroSeverity = me.record.unitKey, Compat.Now(), 2
+			raise("danger", 2, me, mobKey, OWN_DANGER[roleOf(me)], nil, nil, p, "detected", "high")
+			return
+		end
+	end
 
 	-- the player first: one change, one alert, the most severe one
 	local own, kind, message, otherKey = nil, nil, nil, nil

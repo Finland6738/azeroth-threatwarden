@@ -94,6 +94,7 @@ ns.Locale.Register("plPL", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "BEZPIECZNIE",
+	STATE_WARD = "STRAŻ",
 	STATE_WARNING = "UWAGA",
 	STATE_DANGER = "ZAGROŻENIE",
 	STATE_UNKNOWN = "NIEZNANY",

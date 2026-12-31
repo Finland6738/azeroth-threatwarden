@@ -95,6 +95,7 @@ ns.Locale.Register("roRO", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "SIGUR",
+	STATE_WARD = "GARDĂ",
 	STATE_WARNING = "ATENȚIE",
 	STATE_DANGER = "PERICOL",
 	STATE_UNKNOWN = "NECUNOSCUT",

@@ -28,10 +28,11 @@ local Compat, L, Model, State = ns.Compat, ns.L, ns.ThreatModel, ns.ThreatState
 local Tracker, Scanner, RealMobs = ns.TargetTracker, ns.ThreatScanner, ns.MobTracker
 local ipairs, floor = ipairs, math.floor
 
-local ROW = { "stale", "reason", "isHolder", "isTank", "margin", "marginReason", "trend", "state", "stateReason" }
+local ROW = { "stale", "reason", "isHolder", "isTank", "ward", "margin", "marginReason", "trend", "state",
+	"stateReason" }
 local RECORD = { "unitToken", "unitKey", "unitName", "classFile", "role", "mode", "observedAt", "scaledPercent",
 	"rawPercent", "rawThreat", "situation", "leadPercent", "leadSituation", "leadReason" }
-local ENTRY = { "key", "n", "state", "reason", "mode", "margin", "topPercent", "topSituation", "selfState", "designated",
+local ENTRY = { "key", "n", "state", "ward", "reason", "mode", "margin", "topPercent", "topSituation", "selfState", "designated",
 	"observedAt", "source", "monitored" }
 local UNIT = { "unitToken", "unitName", "role" }
 local GONE = { died = "MON_DIED", none = "MON_NO_TARGET" }

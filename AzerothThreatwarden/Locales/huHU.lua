@@ -95,6 +95,7 @@ ns.Locale.Register("huHU", {
 
 	-- The four states of the threat: always shown with their icon (ui-style 4.2)
 	STATE_SAFE = "BIZTONSÁGOS",
+	STATE_WARD = "ŐRSÉG",
 	STATE_WARNING = "FIGYELEM",
 	STATE_DANGER = "VESZÉLY",
 	STATE_UNKNOWN = "ISMERETLEN",

@@ -94,6 +94,7 @@ ns.Locale.Register("nlNL", {
 
 	-- The four states of the threat
 	STATE_SAFE = "VEILIG",
+	STATE_WARD = "WACHT",
 	STATE_WARNING = "LET OP",
 	STATE_DANGER = "GEVAAR",
 	STATE_UNKNOWN = "ONBEKEND",

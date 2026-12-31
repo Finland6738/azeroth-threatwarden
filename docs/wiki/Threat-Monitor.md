@@ -76,6 +76,17 @@ on again in Settings or with `/atw reset`. The Reports window and the Settings w
 | **Danger** | from 91 %, or holding the mob | the second one is from 91 %, or has more threat |
 | **Unknown** | the game gives nothing readable, or the data is old | the same |
 
+**Who is a tank.** A tank is a unit with the tank role in your group. Holding an enemy without that role is always
+**Danger**, whatever the percentage says, and so is holding one when you play alone: then nobody is a tank, even with
+the role. A tank in a group made by hand needs the role set (*Set Role* on the portrait menu), or reads Danger too;
+`/atw debug` says how many tanks the addon sees. The one exception is your own pet in a group with no tank at all, or
+alone: holding the enemy is its job.
+
+**Ward.** A tank that holds the enemy with a safe margin reads **Ward** instead of Safe, in mauve (pink in the
+red-green palette) with a magnet: *you are holding it*. It is Safe in another look, so alerts, the Coach, recordings and
+reports treat it as Safe; when the margin shrinks it turns to Warning and Danger as above. The plates, the Dungeon Focus
+and the mouse cursor show it too.
+
 The thresholds come from play: from **82 %** a damage dealer or a healer eases off (fewer casts, less damage or
 healing, or lower spell ranks), from **91 %** they stop damage or healing for a moment; the
 [[alerts and the Coach|Alerts-and-Coach]] say so. You can change them in [[Settings|Settings#monitor]]. A state rises at once and falls only after a second, so it does not flicker.
@@ -94,7 +105,7 @@ at all.
 | very light | Safe from 50 % |
 | light | Warning below the middle of the two thresholds (86.5 % with 82 and 91), or when the game gives only states |
 | medium | Warning from that middle |
-| strong | Danger, and the row of someone who holds the mob without being a tank |
+| strong | Danger, which includes whoever holds the mob without being a tank |
 
 A row changes tint at most once a second while its state stays the same, and a border has 2 points of margin, so the
 tint does not flicker; a change of state (Danger above all) changes it at once. The change fades in 120 ms when

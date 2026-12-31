@@ -360,7 +360,7 @@ function FocusList.RowTooltip(entry, now, standalone)
 	if call then lines[#lines + 1] = L.FOCUS_TIP_CALL:format(tagged(Widgets.CallName(call), "calculated")) end
 	local state = entry.state or "UNKNOWN"
 	local unknown = state == "UNKNOWN"
-	local def = Theme.State(STATE_ID[state])
+	local def = Theme.State(entry.ward and "ward" or STATE_ID[state])
 	if unknown then
 		lines[#lines + 1] = L.TIP_STATE_UNKNOWN:format(L[def.labelKey])
 		lines[#lines + 1] = longWhy(entry, now)
@@ -602,7 +602,8 @@ function Focus:DrawBar(MT)
 		if ttp then seconds = pullSeconds(top) end
 		if seconds then word = word .. " · " .. L.MON_TIME:format(seconds) end
 	elseif soon then   -- (1b): no other mob is in DANGER or WARNING, but one has a time: never "All safe"
-		badge, word, seconds = STATE_ID[soon.state or "UNKNOWN"], L.FOCUS_BAR_PULL_IN:format(soonIn), soonIn
+		badge = soon.ward and "ward" or STATE_ID[soon.state or "UNKNOWN"]
+		word, seconds = L.FOCUS_BAR_PULL_IN:format(soonIn), soonIn
 	elseif reach == "unknown" then
 		word, token = L.FOCUS_READING, "text-3"
 	elseif FocusList.Reduced() and REACH_SENTENCE[reach] then
@@ -796,7 +797,7 @@ end
 function Focus:FillRow(w, entry, now)
 	local c = self.columns
 	local state = entry.state or "UNKNOWN"
-	local id = STATE_ID[state]
+	local id = entry.ward and "ward" or STATE_ID[state]
 	local unknown = state == "UNKNOWN"
 	w.key = entry.key
 	self:LayoutRow(w, unknown)

@@ -94,6 +94,7 @@ ns.Locale.Register("nbNO", {
 
 	-- The four states of the threat
 	STATE_SAFE = "TRYGG",
+	STATE_WARD = "VAKT",
 	STATE_WARNING = "ADVARSEL",
 	STATE_DANGER = "FARE",
 	STATE_UNKNOWN = "UKJENT",
