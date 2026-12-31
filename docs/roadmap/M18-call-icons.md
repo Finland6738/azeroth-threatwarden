@@ -398,4 +398,4 @@ are those of the release before and nothing more is read.
 - Real client: a solo fight, a dungeon with roles and a group made by hand (does *Set Role* give the role the addon reads?); the
   magnet at the size of a plate badge.
 - *Done (2026-12-31)*: as above. The approved mauve `#9C729F` became `#9474A3`, too close to the *horn* call icon otherwise. Not
-  tried in the game.
+  tried in the game. A follow-up fix the same day: the tooltip of a mob the tank holds says the tank's state, not the non-tank one.

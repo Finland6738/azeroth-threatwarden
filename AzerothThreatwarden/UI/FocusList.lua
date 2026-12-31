@@ -389,7 +389,10 @@ function FocusList.RowTooltip(entry, now, standalone)
 			lines[#lines + 1] = L.FOCUS_TIP_MARGIN:format(ns.ThreatList.Why(entry.mode == "state" and "state-only" or nil))
 		end
 		if entry.selfState then
-			stateLine(lines, L.FOCUS_TIP_SELF:format(L[Theme.State(STATE_ID[entry.selfState]).labelKey]), entry.selfState)
+			-- a tank holding the mob is judged by the margin, which is the mob's own state and badge
+			local mine = entry.selfTank and entry.state or entry.selfState
+			local look = entry.selfTank and entry.ward and "ward" or STATE_ID[mine]
+			stateLine(lines, L.FOCUS_TIP_SELF:format(L[Theme.State(look).labelKey]), mine)
 		end
 	end
 	if pullOn() then pullLines(lines, entry, now) end

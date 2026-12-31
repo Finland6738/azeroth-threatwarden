@@ -277,6 +277,46 @@ describe("the mob list (SPEC-07 §1.8)", function()
 		eq(badgeOf("boss"), "ward")
 		eq(badgeOf("add"), "ward")
 	end)
+
+	-- the text of the tooltip of a mob's row
+	local function tipOf(mob)
+		for _, w in ipairs(V().focus.rows) do
+			if w:IsShown() and w.key == mobKey(mob) then
+				Mock.RunScript(w, "OnEnter")
+				return table.concat(ns().Widgets.Tooltip.Lines(), "\n")
+			end
+		end
+		error("no row of " .. mob)
+	end
+
+	it("gives the tank holding a mob its own state in the tooltip: WARD, then the margin", function()
+		local pull = tankPull()
+		showPlates(pull)
+		open()
+		contains(tipOf("boss"), "Your state on it: WARD")
+		contains(tipOf("add"), "Your state on it: WARD")
+		pull:at(5):threat("boss", "rogue", value(85, 850))
+		pull:to(8)
+		eq(entry("boss").state, "WARNING")
+		contains(tipOf("boss"), "Your state on it: WARNING")
+	end)
+
+	it("keeps DANGER in the tooltip for a player who holds without being a tank", function()
+		local pull = alone("NONE")
+		showPlates(pull)
+		open()
+		contains(tipOf("boss"), "Your state on it: DANGER")
+	end)
+
+	it("keeps the tank's own state in the list of the last fight", function()
+		local pull = tankPull()
+		showPlates(pull)
+		open()
+		pull:stop()
+		Mock.Advance(6)
+		truthy(V().focus.frozen)
+		contains(tipOf("boss"), "Your state on it: WARD")
+	end)
 end)
 
 describe("what does not change", function()

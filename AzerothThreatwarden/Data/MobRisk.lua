@@ -12,7 +12,8 @@
 --   entry.holder        the row holding the mob (isTanking, or situation 2-3), nil when no watched unit does
 --   entry.top           the closest of the others: highest scaled % (values) or situation (state); topPercent,
 --                       topSituation; entry.margin = 100 - topPercent (calculated)
---   entry.selfRec       the player's row when on the list; entry.selfState its state with the rules of a non tank
+--   entry.selfRec       the player's row when on the list; entry.selfState its state with the rules of a non tank;
+--                       entry.selfTank the player holds the mob as a tank, so entry.state is the state to tell them
 --                       (SPEC-03 §2.2-§2.3), for the alerts of SPEC-07 §2.5
 --   entry.state         the shown state "DANGER", "WARNING", "SAFE", "UNKNOWN" (nil: not listed), entry.reason why
 --                       ("aggro", "close", "no-tank", "near"; for SAFE nil, "not-watched" or "margin-unknown"; for
@@ -270,6 +271,7 @@ function MobRisk.Evaluate(entry, recs, count, now, unknown, designated, floor)
 		new, reason = target(entry, w, d, h)
 	end
 	entry.selfState = selfTarget(entry, w, d, h)
+	entry.selfTank = entry.selfRec ~= nil and entry.holder == entry.selfRec and entry.selfRec.role == "TANK"
 	local old = entry.state
 	if new == old then
 		entry.reason = reason
@@ -293,6 +295,7 @@ end
 function MobRisk.Leave(entry)
 	local old = entry.state
 	entry.state, entry.reason, entry.stateSince, entry.selfState, entry.ward = nil, nil, 0, nil, false
+	entry.selfTank = false
 	if old ~= nil and not entry.monitored then
 		MobRisk.changes = MobRisk.changes + 1
 		emit("MOB_STATE_CHANGED", entry.key, old, nil, nil)

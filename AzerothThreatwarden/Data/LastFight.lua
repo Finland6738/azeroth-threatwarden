@@ -32,8 +32,8 @@ local ROW = { "stale", "reason", "isHolder", "isTank", "ward", "margin", "margin
 	"stateReason" }
 local RECORD = { "unitToken", "unitKey", "unitName", "classFile", "role", "mode", "observedAt", "scaledPercent",
 	"rawPercent", "rawThreat", "situation", "leadPercent", "leadSituation", "leadReason" }
-local ENTRY = { "key", "n", "state", "ward", "reason", "mode", "margin", "topPercent", "topSituation", "selfState", "designated",
-	"observedAt", "source", "monitored" }
+local ENTRY = { "key", "n", "state", "ward", "reason", "mode", "margin", "topPercent", "topSituation", "selfState", "selfTank",
+	"designated", "observedAt", "source", "monitored" }
 local UNIT = { "unitToken", "unitName", "role" }
 local GONE = { died = "MON_DIED", none = "MON_NO_TARGET" }
 local MONITOR_PATH = "account.settings.features.monitor"

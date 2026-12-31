@@ -269,7 +269,9 @@ Un modulo senza API del gioco: prende le righe di un mob e dà il suo **stato** 
   `old` `nil` = il mob è entrato, `new` `nil` = è uscito. Il mob monitorato non lo emette (ha già gli eventi del
   monitor).
 - Ogni riga di un mob ha anche `selfState`, lo stato del giocatore su quel mob con le regole dei non tank di
-  SPEC-03 §2.2–§2.3 (per §2.5), e `age`, l'età della lettura.
+  SPEC-03 §2.2–§2.3 (per §2.5), e `age`, l'età della lettura. Il tooltip della riga (*Il tuo stato su di lui*) al tank
+  designato che tiene il mob (`selfTank`) dice invece lo stato del mob, misurato sul margine, e GUARDIA quando è quello
+  il distintivo (M18.14); ordine, avvisi e Coach usano `selfState` come prima.
 
 ### 1.9 Impostazioni (schema 6 dell'account)
 

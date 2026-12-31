@@ -236,7 +236,7 @@ local function newEntry(key, guid, now)
 	entry.found = nil
 	entry.enteredAt, entry.lastTokenAt, entry.lastOnListAt = now, now, now
 	entry.state, entry.reason, entry.stateSince, entry.selfState, entry.holderKey = nil, nil, 0, nil, nil
-	entry.ward = false
+	entry.ward, entry.selfTank = false, false
 	entry.name, entry.classification, entry.nameAt = nil, nil, -huge
 	entry.targetName, entry.targetAt = nil, -huge
 	clearReading(entry)

@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows
   **Danger**, and so does anyone alone, tank role or not. Your own pet holding it, alone or in a group with no tank,
   stays *Safe*. Pulling alone plays no new alert; the *You have aggro* advice shows only when there is a tank.
   A tank without the tank role reads *Danger*: set the role.
+- In the Dungeon Focus, the tooltip of a mob you hold as the tank no longer says *Your state on it: Danger*: it says
+  what the line says (*Ward*, *Warning* or *Danger*, by the margin). Not tried in the game.
 - **Enemy nameplates no longer turn back into the game's in a fight** (Plateswarden). The game redraws its own plate at every change of a mob's
   state; the addon hid it again at once, but after more than 5 times in 10 seconds it gave that plate back to the game until the plate was taken
   away and shown again, so some mobs, at random, had the game's plate among ours. Now it stays ours. Found in the game's interface code and
