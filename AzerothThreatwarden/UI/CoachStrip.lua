@@ -53,10 +53,6 @@ CoachStrip.TOOL_NAME_MIN = 16   -- a name with less room is left out (the icon s
 
 local ALERTS_PREFIX, COACH_PREFIX = "account.settings.alerts.", "account.settings.coach."
 local NOTICE_PATH = "account.settings.recording.notice"
-local CATEGORY_LABEL = {
-	detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED", predicted = "CAT_PREDICTED",
-	hypothesis = "CAT_HYPOTHESIS",
-}
 local CONFIDENCE_LABEL = { high = "CONF_HIGH", medium = "CONF_MEDIUM", low = "CONF_LOW" }
 local PILL_LABEL = { high = "CONF_PILL_HIGH", medium = "CONF_PILL_MEDIUM", low = "CONF_PILL_LOW" }
 local aside = Widgets.Tooltip.Note   -- a secondary line of a tooltip
@@ -373,7 +369,7 @@ function Strip:TooltipLines()
 	if held then
 		lines[#lines + 1] = held.message
 		lines[#lines + 1] = L.STRIP_WHY:format(held.reason)
-		local category = CATEGORY_LABEL[held.category or ""]
+		local category = ns.Session.CATEGORY_KEY[held.category or ""]
 		local confidence = CONFIDENCE_LABEL[held.confidence or ""]
 		if category and confidence then
 			aside(lines, L.STRIP_BASIS:format(L[category], L[confidence]))

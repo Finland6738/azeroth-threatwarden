@@ -764,6 +764,8 @@ ns.Locale.Register("idID", {
 	REPORTS_NOTE_DETECTED = "Dibaca dari game atau direkam oleh addon.",
 	REPORTS_NOTE_CALCULATED = "Diturunkan dari yang dibaca.",
 	REPORTS_NOTE_ESTIMATED = "Dari pembacaan yang tidak lengkap.",
+	REPORTS_NOTE_PREDICTED = "Perkiraan dari tren: bisa saja tidak terjadi.",
+	REPORTS_NOTE_HYPOTHESIS = "Dugaan yang tidak dikonfirmasi game: bisa saja salah.",
 	REPORTS_NOTE_UNKNOWN = "Tidak diketahui: tidak ada yang ditebak.",
 	REPORTS_NO_SUMMARY = "Ringkasan belum dihitung.",
 	REPORTS_NO_WORST = "Tidak ada status diketahui yang terekam untukmu.",

@@ -765,6 +765,8 @@ ns.Locale.Register("viVN", {
 	REPORTS_NOTE_DETECTED = "Đọc từ trò chơi hoặc do addon ghi.",
 	REPORTS_NOTE_CALCULATED = "Suy ra từ những gì đã đọc.",
 	REPORTS_NOTE_ESTIMATED = "Từ các lần đọc không đầy đủ.",
+	REPORTS_NOTE_PREDICTED = "Dự báo theo xu hướng: có thể không xảy ra.",
+	REPORTS_NOTE_HYPOTHESIS = "Phỏng đoán trò chơi không xác nhận: có thể sai.",
 	REPORTS_NOTE_UNKNOWN = "Không rõ: không đoán gì cả.",
 	REPORTS_NO_SUMMARY = "Bản tóm tắt chưa được tính.",
 	REPORTS_NO_WORST = "Không ghi trạng thái đã biết nào cho bạn.",

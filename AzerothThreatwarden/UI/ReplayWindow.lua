@@ -55,8 +55,6 @@ local MESSAGES = {
 }
 local STATE_BADGE = { S = "safe", W = "warning", D = "danger" }
 local STATE_KIND = { S = "ok", W = "warn", D = "err" }   -- of the tooltip's state line; an unknown state has none
-local CATEGORY_KEYS = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED",
-	predicted = "CAT_PREDICTED", unknown = "CAT_UNKNOWN" }
 local CATEGORY_TOKEN = { estimated = "warn", unknown = "text-3" }
 local ENDED_KEYS = { reload = "REPORT_ENDED_RELOAD", login = "REPORT_ENDED_LOGIN" }
 
@@ -87,7 +85,7 @@ local function on()
 	return inVersion() and (G == nil or G.On("replay"))
 end
 
-local function categoryName(category) return L[CATEGORY_KEYS[category] or "CAT_UNKNOWN"] end
+local function categoryName(category) return L[ns.Session.CATEGORY_KEY[category] or "CAT_UNKNOWN"] end
 local function tagged(text, category) return L.TIP_TAGGED:format(text, categoryName(category)) end
 
 local function inCombat()

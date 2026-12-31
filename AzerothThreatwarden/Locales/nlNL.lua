@@ -764,6 +764,8 @@ ns.Locale.Register("nlNL", {
 	REPORTS_NOTE_DETECTED = "Uit het spel gelezen of door de addon opgenomen.",
 	REPORTS_NOTE_CALCULATED = "Afgeleid van wat gelezen is.",
 	REPORTS_NOTE_ESTIMATED = "Uit onvolledige metingen.",
+	REPORTS_NOTE_PREDICTED = "Een voorspelling uit de trend: ze hoeft niet uit te komen.",
+	REPORTS_NOTE_HYPOTHESIS = "Een vermoeden dat het spel niet bevestigt: het kan fout zijn.",
 	REPORTS_NOTE_UNKNOWN = "Niet bekend: er wordt niets geraden.",
 	REPORTS_NO_SUMMARY = "De samenvatting is nog niet berekend.",
 	REPORTS_NO_WORST = "Er is geen bekende status voor jou opgenomen.",

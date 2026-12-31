@@ -786,7 +786,8 @@ delle unità coinvolte nella finestra ±5 s (la prima, l'ultima, la più alta, q
 ### 5.4 L'elenco degli eventi
 
 - Una riga per evento di `model.events`, in ordine di tempo: ora (*0:12.4*, `MonoSmall`), icona e testo di §4.5,
-  l'indicatore della categoria come nella scheda Reports (stimata nel colore `warn`, sconosciuta `text-3`).
+  l'indicatore della categoria come nella scheda Reports (stimata nel colore `warn`, sconosciuta `text-3`; prevista e
+  ipotesi, di avvisi e consigli, in `text-2` con il loro nome: mai *sconosciuta*, ADR 0003).
 - **Filtri** (`Widgets.Segmented`): *Key events* (predefinito: `C`, `c`, `T`, `A`, entrate in WARNING e DANGER, `D`, `N`,
   `M`, `G` di almeno 1 s, `X`, `Z`), *Alerts & tips* (`L`, `H`), *All* (anche ogni altro `S` e ogni `G`).
 - Righe da 20 pt in un pool che scorre (al più le righe visibili più due, anche con 6 000 eventi). Durante la

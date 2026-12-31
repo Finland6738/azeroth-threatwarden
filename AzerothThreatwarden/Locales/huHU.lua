@@ -765,6 +765,8 @@ ns.Locale.Register("huHU", {
 	REPORTS_NOTE_DETECTED = "A játékból olvasva vagy a kiegészítő rögzítette.",
 	REPORTS_NOTE_CALCULATED = "Az olvasottakból levezetve.",
 	REPORTS_NOTE_ESTIMATED = "Hiányos olvasásokból.",
+	REPORTS_NOTE_PREDICTED = "Előrejelzés a trend alapján: lehet, hogy nem következik be.",
+	REPORTS_NOTE_HYPOTHESIS = "Találgatás, amelyet a játék nem erősít meg: lehet téves.",
 	REPORTS_NOTE_UNKNOWN = "Nem ismert: semmit nem találgat.",
 	REPORTS_NO_SUMMARY = "Az összegzés még nincs kiszámítva.",
 	REPORTS_NO_WORST = "Rólad nem rögzített ismert állapotot.",

@@ -824,6 +824,15 @@ describe("the tooltip (ADR 0003: every value with its category)", function()
 		contains(hover(w, 500), "Target: Pup (detected)")
 	end)
 
+	it("says predicted and hypothesis for the alerts and tips recorded so", function()
+		local m = model{ units = { ME }, mobs = { BOSS }, dur = 400,
+			events = { { 0, "C", 0, 0, 0, "1" }, { 0, "T", 1 }, { 100, "L", 1, 1, 0, "w", "1", "0", "ph" },
+				{ 300, "H", 0, 1, 0, "M", "h", "-" }, { 400, "c" } } }
+		local w = widget(m)
+		contains(hover(w, 100), "Alert: Warning (predicted, confidence: high)")
+		contains(hover(w, 300), "(hypothesis, confidence: unknown)")
+	end)
+
 	it("names the category in every line with a value, and stays within the tooltip", function()
 		local w = widget(rich())
 		for t = 0, 1000, 25 do

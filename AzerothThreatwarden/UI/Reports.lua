@@ -48,6 +48,8 @@ local CATEGORY = {
 	detected = { key = "CAT_DETECTED", note = "REPORTS_NOTE_DETECTED", token = "text-2" },
 	calculated = { key = "CAT_CALCULATED", note = "REPORTS_NOTE_CALCULATED", token = "text-2" },
 	estimated = { key = "CAT_ESTIMATED", note = "REPORTS_NOTE_ESTIMATED", token = "warn" },
+	predicted = { key = "CAT_PREDICTED", note = "REPORTS_NOTE_PREDICTED", token = "text-2" },
+	hypothesis = { key = "CAT_HYPOTHESIS", note = "REPORTS_NOTE_HYPOTHESIS", token = "text-2" },
 	unknown = { key = "CAT_UNKNOWN", note = "REPORTS_NOTE_UNKNOWN", token = "text-3" },
 }
 local BUILD_ERROR = {

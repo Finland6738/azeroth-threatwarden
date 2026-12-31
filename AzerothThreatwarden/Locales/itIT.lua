@@ -765,6 +765,8 @@ ns.Locale.Register("itIT", {
 	REPORTS_NOTE_DETECTED = "Letto dal gioco o registrato dall'addon.",
 	REPORTS_NOTE_CALCULATED = "Ricavato da ciò che è stato letto.",
 	REPORTS_NOTE_ESTIMATED = "Da letture incomplete.",
+	REPORTS_NOTE_PREDICTED = "Una previsione dalla tendenza: può non avverarsi.",
+	REPORTS_NOTE_HYPOTHESIS = "Una supposizione che il gioco non conferma: può essere sbagliata.",
 	REPORTS_NOTE_UNKNOWN = "Non noto: nulla viene indovinato.",
 	REPORTS_NO_SUMMARY = "Il riepilogo non è ancora stato calcolato.",
 	REPORTS_NO_WORST = "Nessuno stato noto è stato registrato per te.",

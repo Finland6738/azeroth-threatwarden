@@ -702,10 +702,9 @@ end
 -- category; no cause and no blame; the trend is an estimate and the note on the relative percentages says "may"
 ---------------------------------------------------------------------------------------------------------------------
 local STATUS_KEY = { na = "REPORT_NA", insufficient = "REPORT_INSUFFICIENT", unknown = "REPORT_UNKNOWN" }
-local CATEGORY_KEY = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED",
-	predicted = "CAT_PREDICTED", unknown = "CAT_UNKNOWN" }
 local CATEGORY_NOTE = { detected = "REPORTS_NOTE_DETECTED", calculated = "REPORTS_NOTE_CALCULATED",
-	estimated = "REPORTS_NOTE_ESTIMATED", unknown = "REPORTS_NOTE_UNKNOWN" }
+	estimated = "REPORTS_NOTE_ESTIMATED", predicted = "REPORTS_NOTE_PREDICTED",
+	hypothesis = "REPORTS_NOTE_HYPOTHESIS", unknown = "REPORTS_NOTE_UNKNOWN" }
 local CONFIDENCE_KEY = { high = "CONF_HIGH", medium = "CONF_MEDIUM", low = "CONF_LOW" }
 local ALERT_KEY = { warning = "REPORT_ALERT_WARNING", danger = "REPORT_ALERT_DANGER", aggro = "REPORT_ALERT_AGGRO",
 	margin = "REPORT_ALERT_MARGIN", lost = "REPORT_ALERT_LOST", pet = "REPORT_ALERT_PET", other = "REPORT_ALERT_OTHER" }
@@ -721,7 +720,7 @@ AggroLoss.REASON_KEYS = {
 	far = "TIMELINE_WHY_STALE",
 }
 
-local function categoryName(category) return ns.L[CATEGORY_KEY[category] or "CAT_UNKNOWN"] end
+local function categoryName(category) return ns.L[ns.Session.CATEGORY_KEY[category] or "CAT_UNKNOWN"] end
 local function tagged(text, category) return ns.L.TIP_TAGGED:format(text, categoryName(category)) end
 local function timeText(t) return ns.Timeline.TimeText(t) end
 local function seconds(tenths) return ns.Report.Seconds(tenths) end

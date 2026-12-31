@@ -90,7 +90,9 @@ that window, or says that nothing is.
 The **detail** shows what was recorded at the cursor: the enemy, whether values were readable, whether you were in
 combat, who held the enemy, and each member's state and reading. An old reading appears as an estimate with its age
 (*~61.0 % · 1.8 s before*); without a reading it says why and since when (*No reading since 1:10.2: secret value*). Hold
-the mouse over a line to see its category. A narrow window shows one of the two panels, with the *Events · Details*
+the mouse over a line to see its category. Each event in the list carries the mark of its category; an alert or a tip
+may also be *predicted* (from the trend of the readings) or a *hypothesis* (something the game cannot confirm).
+A narrow window shows one of the two panels, with the *Events · Details*
 selector.
 
 ## Opening on an aggro loss

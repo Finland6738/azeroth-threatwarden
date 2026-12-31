@@ -63,6 +63,10 @@ Session.MODE_CODE = { values = "v", state = "s", none = "n" }
 Session.CATEGORY_CODE = { detected = "d", calculated = "c", estimated = "e", predicted = "p", hypothesis = "h",
 	unknown = "u" }
 Session.CONFIDENCE_CODE = { high = "h", medium = "m", low = "l", unknown = "u" }
+-- The word of each category, one table for every view that names a recorded one (ADR 0003): copies of it had drifted
+-- apart and wrote `predicted` and `hypothesis` as unknown.
+Session.CATEGORY_KEY = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED",
+	predicted = "CAT_PREDICTED", hypothesis = "CAT_HYPOTHESIS", unknown = "CAT_UNKNOWN" }
 Session.ALERT_CODE = { warning = "w", danger = "d", aggro = "a", margin = "m", lost = "l", pet = "p", other = "o" }
 -- The words read back from the codes, one table each for every build that reads a recording: never written into.
 -- The reason of a row without a value (SPEC-02 §4.2) and of an M event (§4.3), the kind of an alert, the mode of an M

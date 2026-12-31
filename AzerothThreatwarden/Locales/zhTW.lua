@@ -767,6 +767,8 @@ ns.Locale.Register("zhTW", {
 	REPORTS_NOTE_DETECTED = "從遊戲讀取或由插件記錄。",
 	REPORTS_NOTE_CALCULATED = "由讀取的內容推算。",
 	REPORTS_NOTE_ESTIMATED = "來自不完整的讀數。",
+	REPORTS_NOTE_PREDICTED = "依趨勢的預報：可能不會發生。",
+	REPORTS_NOTE_HYPOTHESIS = "遊戲無法證實的推測：可能有誤。",
 	REPORTS_NOTE_UNKNOWN = "未知：不做任何猜測。",
 	REPORTS_NO_SUMMARY = "摘要尚未計算。",
 	REPORTS_NO_WORST = "沒有為你記錄到已知狀態。",

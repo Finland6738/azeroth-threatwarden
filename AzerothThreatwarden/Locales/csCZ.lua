@@ -764,6 +764,8 @@ ns.Locale.Register("csCZ", {
 	REPORTS_NOTE_DETECTED = "Přečteno ze hry nebo zaznamenáno doplňkem.",
 	REPORTS_NOTE_CALCULATED = "Odvozeno z toho, co bylo přečteno.",
 	REPORTS_NOTE_ESTIMATED = "Z neúplných čtení.",
+	REPORTS_NOTE_PREDICTED = "Předpověď z trendu: nemusí nastat.",
+	REPORTS_NOTE_HYPOTHESIS = "Domněnka, kterou hra nepotvrdí: může být mylná.",
 	REPORTS_NOTE_UNKNOWN = "Neznámé: nic se nehádá.",
 	REPORTS_NO_SUMMARY = "Souhrn ještě nebyl spočítán.",
 	REPORTS_NO_WORST = "Pro tebe nebyl zaznamenán žádný známý stav.",

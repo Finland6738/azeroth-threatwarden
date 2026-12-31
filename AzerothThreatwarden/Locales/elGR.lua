@@ -764,6 +764,8 @@ ns.Locale.Register("elGR", {
 	REPORTS_NOTE_DETECTED = "Διαβάστηκε από το παιχνίδι ή καταγράφηκε από το addon.",
 	REPORTS_NOTE_CALCULATED = "Προκύπτει από όσα διαβάστηκαν.",
 	REPORTS_NOTE_ESTIMATED = "Από ελλιπείς αναγνώσεις.",
+	REPORTS_NOTE_PREDICTED = "Πρόβλεψη από την τάση: μπορεί να μη συμβεί.",
+	REPORTS_NOTE_HYPOTHESIS = "Εικασία που το παιχνίδι δεν επιβεβαιώνει: μπορεί να είναι λάθος.",
 	REPORTS_NOTE_UNKNOWN = "Άγνωστο: τίποτα δεν μαντεύεται.",
 	REPORTS_NO_SUMMARY = "Η σύνοψη δεν έχει υπολογιστεί ακόμη.",
 	REPORTS_NO_WORST = "Καμία γνωστή κατάσταση δεν καταγράφηκε για σένα.",

@@ -840,6 +840,17 @@ describe("the words of a card (SPEC-05 §11.11, M10.3)", function()
 		eq(lines[#lines], Mock.ns.L.TIMELINE_MORE:format(4))
 	end)
 
+	it("keeps predicted and hypothesis on the alerts and tips recorded so", function()
+		local _, l, report = rows(known(function(sp)
+			insertEvent(sp, { 271, "H", 0, 1, 0, "M", "h", "-" })
+			insertEvent(sp, { 272, "L", 1, 1, 0, "w", "1", "0", "ph" })
+		end))
+		local text = AL().Rows(report, l, true)[10].text
+		local L = Mock.ns.L
+		contains(text, L.AGGROLOST_RECORDED:format("", L.CAT_HYPOTHESIS, L.CAT_UNKNOWN))
+		contains(text, L.AGGROLOST_RECORDED:format("", L.CAT_PREDICTED, L.CONF_HIGH))
+	end)
+
 	it("says what is missing with the reason, and never a number after a gap with no reading", function()
 		local by, l, report = rows(known(function(sp)
 			for _, r in ipairs(sp.rows) do

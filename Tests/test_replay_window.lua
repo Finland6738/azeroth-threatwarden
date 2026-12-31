@@ -1240,3 +1240,48 @@ describe("the replay turned off in the Features page", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+-- Every category a recording can hold (Session.CATEGORY_CODE) keeps its name in the list, the tooltip and the card: an
+-- alert is `predicted` (Data/Alerts.lua) and a sign of the Coach a `hypothesis` (Data/CoachRules.lua), never `unknown`.
+describe("every recorded category is named (ADR 0003)", function()
+	-- b of H and the first letter of n of L: p predicted, h hypothesis (a hypothesis has no confidence, "-")
+	local function guesses()
+		return build{ dur = 400, units = { ME, TANK }, events = {
+			{ 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 },
+			{ 100, "L", 1, 1, 0, "w", "1", "0", "ph" }, { 200, "H", 0, 1, 0, "M", "h", "-" }, { 400, "c" },
+		} }
+	end
+
+	it("has a pill, a word and a note of its own for every category a recording can hold", function()
+		local CATEGORY, texts = Mock.ns.Reports.CATEGORY, {}
+		for name in pairs(S().CATEGORY_CODE) do
+			local info = CATEGORY[name]
+			notNil(info, name)
+			eq(info.key, "CAT_" .. name:upper())
+			local note = rawget(L(), info.note) or L()[info.note]
+			truthy(type(note) == "string" and note ~= info.note, name .. ": " .. tostring(info.note))
+			falsy(texts[note], name .. " shares its note")
+			texts[note] = true
+		end
+	end)
+
+	it("writes predicted and hypothesis in the pill, the tooltip and the event card", function()
+		local f = ready(guesses())
+		f.filter.buttons.alerts:Click()
+		local rows = shownRows(f)
+		eq(#rows, 2)
+		for i, word in ipairs({ L().CAT_PREDICTED, L().CAT_HYPOTHESIS }) do
+			eq(rows[i].pill.label:GetText(), word)
+			eq(rows[i].pill.token, "text-2")
+			contains(tooltip(rows[i]), L().REPORTS_TIP_CATEGORY:format(word))
+		end
+		for _, word in ipairs({ L().CAT_PREDICTED, L().CAT_HYPOTHESIS }) do
+			local row = shownRows(f)[word == L().CAT_PREDICTED and 1 or 2]
+			row:Click()
+			local tips = {}
+			for i = 1, f.detail.lines.used do tips[#tips + 1] = tostring(f.detail.lines.list[i].tip) end
+			contains(table.concat(tips, "\n"), "(" .. word .. ")")   -- a line of the card says its category on hover
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)

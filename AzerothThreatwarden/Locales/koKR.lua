@@ -766,6 +766,8 @@ ns.Locale.Register("koKR", {
 	REPORTS_NOTE_DETECTED = "게임에서 읽었거나 애드온이 기록했습니다.",
 	REPORTS_NOTE_CALCULATED = "읽은 것에서 계산했습니다.",
 	REPORTS_NOTE_ESTIMATED = "불완전한 읽기에서 나왔습니다.",
+	REPORTS_NOTE_PREDICTED = "추세에 따른 예측: 일어나지 않을 수 있습니다.",
+	REPORTS_NOTE_HYPOTHESIS = "게임이 확인해 주지 않는 추측: 틀릴 수 있습니다.",
 	REPORTS_NOTE_UNKNOWN = "알 수 없음: 아무것도 추측하지 않습니다.",
 	REPORTS_NO_SUMMARY = "요약이 아직 계산되지 않았습니다.",
 	REPORTS_NO_WORST = "당신의 알려진 상태가 기록되지 않았습니다.",

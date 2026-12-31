@@ -764,6 +764,8 @@ ns.Locale.Register("ukUA", {
 	REPORTS_NOTE_DETECTED = "Зчитано з гри або записано аддоном.",
 	REPORTS_NOTE_CALCULATED = "Виведено зі зчитаного.",
 	REPORTS_NOTE_ESTIMATED = "За неповними зчитуваннями.",
+	REPORTS_NOTE_PREDICTED = "Прогноз за тенденцією: може не справдитися.",
+	REPORTS_NOTE_HYPOTHESIS = "Здогад, який гра не підтверджує: може бути хибним.",
 	REPORTS_NOTE_UNKNOWN = "Невідомо: нічого не вгадується.",
 	REPORTS_NO_SUMMARY = "Підсумок ще не пораховано.",
 	REPORTS_NO_WORST = "Для тебе не записано жодного відомого стану.",

@@ -764,6 +764,8 @@ ns.Locale.Register("deDE", {
 	REPORTS_NOTE_DETECTED = "Aus dem Spiel gelesen oder vom Addon aufgezeichnet.",
 	REPORTS_NOTE_CALCULATED = "Aus dem Gelesenen abgeleitet.",
 	REPORTS_NOTE_ESTIMATED = "Aus unvollständigen Lesungen.",
+	REPORTS_NOTE_PREDICTED = "Eine Vorhersage aus dem Trend: Sie muss nicht eintreten.",
+	REPORTS_NOTE_HYPOTHESIS = "Eine Vermutung, die das Spiel nicht bestätigt: Sie kann falsch sein.",
 	REPORTS_NOTE_UNKNOWN = "Nicht bekannt: Es wird nichts geraten.",
 	REPORTS_NO_SUMMARY = "Die Zusammenfassung ist noch nicht berechnet.",
 	REPORTS_NO_WORST = "Für dich wurde kein bekannter Zustand aufgezeichnet.",

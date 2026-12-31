@@ -764,6 +764,8 @@ ns.Locale.Register("nbNO", {
 	REPORTS_NOTE_DETECTED = "Lest fra spillet eller tatt opp av tillegget.",
 	REPORTS_NOTE_CALCULATED = "Utledet fra det som ble lest.",
 	REPORTS_NOTE_ESTIMATED = "Fra ufullstendige avlesninger.",
+	REPORTS_NOTE_PREDICTED = "En prognose ut fra trenden: den slår kanskje ikke til.",
+	REPORTS_NOTE_HYPOTHESIS = "En gjetning spillet ikke kan bekrefte: den kan være feil.",
 	REPORTS_NOTE_UNKNOWN = "Ikke kjent: ingenting gjettes.",
 	REPORTS_NO_SUMMARY = "Sammendraget er ikke beregnet ennå.",
 	REPORTS_NO_WORST = "Ingen kjent status ble tatt opp for deg.",

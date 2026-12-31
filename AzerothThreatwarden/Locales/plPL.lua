@@ -764,6 +764,8 @@ ns.Locale.Register("plPL", {
 	REPORTS_NOTE_DETECTED = "Odczytane z gry lub zapisane przez dodatek.",
 	REPORTS_NOTE_CALCULATED = "Wyliczone z tego, co odczytano.",
 	REPORTS_NOTE_ESTIMATED = "Z niepełnych odczytów.",
+	REPORTS_NOTE_PREDICTED = "Prognoza z trendu: może się nie sprawdzić.",
+	REPORTS_NOTE_HYPOTHESIS = "Przypuszczenie, którego gra nie potwierdza: może być błędne.",
 	REPORTS_NOTE_UNKNOWN = "Nieznane: nic nie jest zgadywane.",
 	REPORTS_NO_SUMMARY = "Podsumowanie nie zostało jeszcze obliczone.",
 	REPORTS_NO_WORST = "Nie zapisano dla ciebie żadnego znanego stanu.",

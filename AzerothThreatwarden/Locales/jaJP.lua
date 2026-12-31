@@ -767,6 +767,8 @@ ns.Locale.Register("jaJP", {
 	REPORTS_NOTE_DETECTED = "ゲームから読み取ったか、アドオンが記録したもの。",
 	REPORTS_NOTE_CALCULATED = "読み取った内容から導いたもの。",
 	REPORTS_NOTE_ESTIMATED = "不完全な読み取りによるもの。",
+	REPORTS_NOTE_PREDICTED = "傾向からの予測：起こらない場合もあります。",
+	REPORTS_NOTE_HYPOTHESIS = "ゲームでは確認できない推測：外れる可能性があります。",
 	REPORTS_NOTE_UNKNOWN = "不明：推測はしません。",
 	REPORTS_NO_SUMMARY = "まとめはまだ計算されていません。",
 	REPORTS_NO_WORST = "あなたの分かっている状態は記録されていません。",

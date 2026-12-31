@@ -765,6 +765,8 @@ ns.Locale.Register("roRO", {
 	REPORTS_NOTE_DETECTED = "Citit din joc sau înregistrat de addon.",
 	REPORTS_NOTE_CALCULATED = "Derivat din ce s-a citit.",
 	REPORTS_NOTE_ESTIMATED = "Din citiri incomplete.",
+	REPORTS_NOTE_PREDICTED = "O prognoză după tendință: poate să nu se întâmple.",
+	REPORTS_NOTE_HYPOTHESIS = "O presupunere pe care jocul nu o confirmă: poate fi greșită.",
 	REPORTS_NOTE_UNKNOWN = "Necunoscut: nimic nu e ghicit.",
 	REPORTS_NO_SUMMARY = "Rezumatul nu a fost calculat încă.",
 	REPORTS_NO_WORST = "Nu s-a înregistrat nicio stare cunoscută pentru tine.",

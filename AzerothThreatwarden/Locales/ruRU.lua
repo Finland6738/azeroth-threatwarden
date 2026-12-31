@@ -764,6 +764,8 @@ ns.Locale.Register("ruRU", {
 	REPORTS_NOTE_DETECTED = "Прочитано из игры или записано аддоном.",
 	REPORTS_NOTE_CALCULATED = "Выведено из прочитанного.",
 	REPORTS_NOTE_ESTIMATED = "По неполным чтениям.",
+	REPORTS_NOTE_PREDICTED = "Прогноз по тенденции: может не сбыться.",
+	REPORTS_NOTE_HYPOTHESIS = "Догадка, которую игра не подтверждает: может быть неверной.",
 	REPORTS_NOTE_UNKNOWN = "Неизвестно: ничего не угадывается.",
 	REPORTS_NO_SUMMARY = "Сводка ещё не посчитана.",
 	REPORTS_NO_WORST = "Для тебя не записано ни одного известного статуса.",

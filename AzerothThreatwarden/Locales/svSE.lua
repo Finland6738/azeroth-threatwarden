@@ -764,6 +764,8 @@ ns.Locale.Register("svSE", {
 	REPORTS_NOTE_DETECTED = "Läst från spelet eller inspelat av tillägget.",
 	REPORTS_NOTE_CALCULATED = "Härlett från det som lästes.",
 	REPORTS_NOTE_ESTIMATED = "Från ofullständiga avläsningar.",
+	REPORTS_NOTE_PREDICTED = "En prognos utifrån trenden: den kanske inte slår in.",
+	REPORTS_NOTE_HYPOTHESIS = "En gissning som spelet inte bekräftar: den kan vara fel.",
 	REPORTS_NOTE_UNKNOWN = "Inte känt: inget gissas.",
 	REPORTS_NO_SUMMARY = "Sammanfattningen har inte beräknats ännu.",
 	REPORTS_NO_WORST = "Ingen känd status spelades in för dig.",

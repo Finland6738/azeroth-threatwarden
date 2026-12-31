@@ -764,6 +764,8 @@ ns.Locale.Register("daDK", {
 	REPORTS_NOTE_DETECTED = "Læst fra spillet eller optaget af tilføjelsen.",
 	REPORTS_NOTE_CALCULATED = "Udledt af det, der blev læst.",
 	REPORTS_NOTE_ESTIMATED = "Fra ufuldstændige aflæsninger.",
+	REPORTS_NOTE_PREDICTED = "En forudsigelse ud fra tendensen: den sker måske ikke.",
+	REPORTS_NOTE_HYPOTHESIS = "Et gæt, spillet ikke kan bekræfte: det kan være forkert.",
 	REPORTS_NOTE_UNKNOWN = "Ikke kendt: intet gættes.",
 	REPORTS_NO_SUMMARY = "Sammendraget er ikke beregnet endnu.",
 	REPORTS_NO_WORST = "Der blev ikke optaget nogen kendt status for dig.",

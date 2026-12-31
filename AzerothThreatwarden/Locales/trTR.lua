@@ -766,6 +766,8 @@ ns.Locale.Register("trTR", {
 	REPORTS_NOTE_DETECTED = "Oyundan okundu veya eklenti tarafından kaydedildi.",
 	REPORTS_NOTE_CALCULATED = "Okunanlardan türetildi.",
 	REPORTS_NOTE_ESTIMATED = "Eksik okumalardan.",
+	REPORTS_NOTE_PREDICTED = "Eğilimden bir tahmin: gerçekleşmeyebilir.",
+	REPORTS_NOTE_HYPOTHESIS = "Oyunun doğrulamadığı bir tahmin: yanlış olabilir.",
 	REPORTS_NOTE_UNKNOWN = "Bilinmiyor: hiçbir şey tahmin edilmez.",
 	REPORTS_NO_SUMMARY = "Özet henüz hesaplanmadı.",
 	REPORTS_NO_WORST = "Senin için bilinen bir durum kaydedilmedi.",

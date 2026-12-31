@@ -50,8 +50,6 @@ Timeline.NARROW_BAND = 8        -- a narrower dashed band shows one stripe in th
 -- Pool counts of every widget, for /atw debug.
 Timeline.regions = { lines = 0, textures = 0, widened = 0 }
 
-local CATEGORY_KEYS = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED",
-	predicted = "CAT_PREDICTED", unknown = "CAT_UNKNOWN" }
 local CONFIDENCE_KEYS = { high = "CONF_HIGH", medium = "CONF_MEDIUM", low = "CONF_LOW" }
 local STATE_TOKEN = { S = "state-safe", W = "state-warning", D = "state-danger" }
 local STATE_PRIO = { S = 1, W = 2, U = 3, D = 4 }
@@ -234,7 +232,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Words of the tooltip (ADR 0003: every value with its category)
 ---------------------------------------------------------------------------------------------------------------------
-local function categoryName(category) return L[CATEGORY_KEYS[category] or "CAT_UNKNOWN"] end
+local function categoryName(category) return L[ns.Session.CATEGORY_KEY[category] or "CAT_UNKNOWN"] end
 local function tagged(text, category) return L.TIP_TAGGED:format(text, categoryName(category)) end
 
 -- The icon of a marker and its token (§4.5); nil for a marker drawn as a line or a band.

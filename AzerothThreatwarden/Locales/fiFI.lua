@@ -766,6 +766,8 @@ ns.Locale.Register("fiFI", {
 	REPORTS_NOTE_DETECTED = "Luettu pelistä tai lisäosan tallentama.",
 	REPORTS_NOTE_CALCULATED = "Johdettu luetusta.",
 	REPORTS_NOTE_ESTIMATED = "Puutteellisista lukemista.",
+	REPORTS_NOTE_PREDICTED = "Suunnasta tehty ennuste: se ei välttämättä toteudu.",
+	REPORTS_NOTE_HYPOTHESIS = "Arvaus, jota peli ei vahvista: se voi olla väärä.",
 	REPORTS_NOTE_UNKNOWN = "Ei tiedossa: mitään ei arvata.",
 	REPORTS_NO_SUMMARY = "Yhteenvetoa ei ole vielä laskettu.",
 	REPORTS_NO_WORST = "Sinulle ei tallennettu tunnettua tilaa.",
