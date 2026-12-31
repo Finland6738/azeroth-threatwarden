@@ -11,6 +11,8 @@
 --   Session.Join(s)                     the close: the pieces and `buf` become one string per column; parts and buf go
 --   Session.Decode(s, pause)            the rows and events of a session, open, interrupted or closed -> table, or nil
 --                                       and why; `pause` is called between the frames of a large one (M8.6)
+--   Session.SavedName(name)             a player's name as a recording keeps it: "Name Surname" -> "Name-Surname-Forever"
+--   Session.NameOf(entry)               the name to show of an entry of `units` or `mobs`, nil when unknown
 --   Session.RowCode(rec, fresh)         the code of a read (SPEC-02 §4.2) and whether the row carries a number
 --
 -- While a session is open the rows and events wait in `buf` (arrays of numbers and one-character codes, reused: the
@@ -360,6 +362,21 @@ local function addEntry(s, list, max, zcode, entry, t)
 	end
 	list[#list + 1] = entry
 	return #list
+end
+
+-- The names of the players (ADR 0042): "Name Surname" on the screen, "Name-Surname-Forever" in the file, as WoW Forever
+-- has no realms. A name without a surname cannot be completed and stays as it is; so do the names saved before M18.16
+-- and a name that already has its dashes.
+function Session.SavedName(name)
+	if type(name) ~= "string" or not name:find("^[^ %-]+ ") then return name end
+	return (name:gsub(" ", "-", 1)) .. "-Forever"
+end
+
+function Session.NameOf(entry)
+	local name = entry and entry.name
+	if type(name) ~= "string" or name == "" then return nil end
+	local full = name:match("^(.+)%-Forever$")
+	return full and (full:gsub("%-", " ", 1)) or name
 end
 
 function Session.AddUnit(s, entry, t)

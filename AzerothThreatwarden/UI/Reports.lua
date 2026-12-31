@@ -173,8 +173,9 @@ local function rowValues(h)
 	end
 
 	local entry = sum and sum.mob and session and session.mobs[sum.mob]
-	if entry and type(entry.name) == "string" and entry.name ~= "" then
-		out.mob = { text = entry.name, category = "detected" }
+	local name = ns.Session.NameOf(entry)
+	if name then
+		out.mob = { text = name, category = "detected" }
 	elseif entry then
 		out.mob = { text = L.MON_UNKNOWN_MOB, category = "unknown", reason = L.REPORT_WHY_NAME }
 	else

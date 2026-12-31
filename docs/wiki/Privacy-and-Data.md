@@ -7,7 +7,7 @@ Azeroth Threatwarden works **only on your computer**.
   [crowd control announcement](#the-crowd-control-announcement). With it off, as it starts, the addon never posts in
   party, raid or public chat.
 - **What it keeps.** Your settings and the recordings of your fights (the threat samples, the
-  events and the names of the group members in that fight, which the report needs). They are stored in the game's
+  events and the names and surnames of the group members in that fight, which the report needs). They are stored in the game's
   saved variables on your computer (`<WoW folder>/_forever_/WTF/Account/<account>/SavedVariables/`).
 - **Limits.** Recordings have a limit you can change; the oldest are removed first.
 - **Deleting.** You can delete one recording or all of them from the addon.

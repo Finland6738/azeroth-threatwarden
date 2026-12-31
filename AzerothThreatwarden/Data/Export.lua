@@ -122,9 +122,7 @@ function Export.Names(replace, words)
 	return setmetatable({ replace = replace == true, words = words or CSV_WORDS, map = {}, players = 0, pets = 0 }, Names)
 end
 
-local function named(entry)
-	return type(entry.name) == "string" and entry.name ~= "" and entry.name or nil
-end
+local named = Session.NameOf
 
 -- The word of unit `index` of session `s`: its name (its token when the name is unknown), or its replacement. The same
 -- name keeps the same replacement in the whole export, across sessions too; a nameless unit has one per session.

@@ -10,8 +10,8 @@ basso.
   fogli di icone dell'addon (`AzerothThreatwarden/Media/`) e i font che l'addon distribuisce (SIL OFL 1.1,
   `AzerothThreatwarden/Media/Fonts/`). Nessun'immagine, icona o texture del gioco (i marker del raid nell'anteprima
   `call-icons` sono solo forme semplici disegnate per il confronto); nulla viene scaricato dalla rete.
-- **Dati inventati**: nessun giocatore, gilda o reame vero. Il gruppo inventato ha nomi in tre parti come su WoW Forever
-  (*Nome-Cognome-Reame*, per esempio `Bram-Ironhew-Duskmere`; il reame non esiste), scritti interi come li dà il gioco;
+- **Dati inventati**: nessun giocatore, gilda o reame vero. Il gruppo inventato ha nome e cognome come su WoW Forever, scritti
+  come li mostra l'addon (*Nome Cognome*, per esempio `Bram Ironhew`);
   il dungeon, i mob e i numeri sono inventati. Le icone delle abilità del gioco (consigli per classe e tattici) sono
   semplici segnaposto disegnati dallo strumento, mai l'arte del gioco; i nomi delle abilità sono quelli che il gioco
   scriverebbe.

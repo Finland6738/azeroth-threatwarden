@@ -120,7 +120,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 local function newUnit(index, entry)
 	return {
-		index = index, name = entry.name, class = entry.class, role = entry.role, token = entry.token,
+		index = index, name = Session.NameOf(entry), class = entry.class, role = entry.role, token = entry.token,
 		me = entry.me == true, pet = entry.pet == true,
 		numbered = {},              -- indexes of the rows with a number
 		others = {},                -- indexes of the rows without one, only with hooks.rows (M10.2)
@@ -465,7 +465,7 @@ local function newAcc(s, d)
 	local units, mobs = {}, {}
 	for i, entry in ipairs(s.units) do units[i] = newUnit(i, entry) end
 	for i, entry in ipairs(s.mobs) do
-		mobs[i] = { index = i, name = entry.name, class = entry.class, rows = 0, monitored = 0 }
+		mobs[i] = { index = i, name = Session.NameOf(entry), class = entry.class, rows = 0, monitored = 0 }
 	end
 	local last = type(s.dur) == "number" and s.dur or 0
 	if d.n > 0 then last = max(last, d.t[d.n]) end

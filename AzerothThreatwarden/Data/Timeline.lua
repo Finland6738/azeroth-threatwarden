@@ -446,7 +446,7 @@ local function knownStates(se)
 	return false
 end
 
-local function nameOf(entry) return type(entry.name) == "string" and entry.name ~= "" and entry.name or nil end
+local nameOf = Session.NameOf
 
 -- The model of `s` with nothing read yet, but who is in it.
 local function newModel(s, d)

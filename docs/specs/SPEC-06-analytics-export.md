@@ -549,8 +549,8 @@ Per incollarlo in una chat esterna o in un forum (come il *testo per Discord* di
 - Con la sostituzione: il giocatore è *You* / *Tu*; il suo famiglio (`pet = true`) *Your pet*; un'unità con un token da
   famiglio (`partypet1`, `raidpet3`…) *Pet 1, Pet 2…*; ogni altra unità *Player 1, Player 2…* nell'ordine in cui compare
   nell'esportazione. Lo stesso nome ha lo stesso numero in tutta l'esportazione (anche fra le sessioni di un confronto);
-  un'unità senza nome (segreto: si mostrava il token) ha un numero suo per sessione. Si sostituisce anche un nome con il
-  reame (`Nome-Reame`). Restano i nomi dei nemici e della zona, la classe e il ruolo (non sono dati personali; la
+  un'unità senza nome (segreto: si mostrava il token) ha un numero suo per sessione. Due giocatori con lo stesso nome e un
+  cognome diverso hanno numeri diversi (M18.16). Restano i nomi dei nemici e della zona, la classe e il ruolo (non sono dati personali; la
   composizione del gruppo resta leggibile, e il manuale lo dice).
 - Le sessioni nelle SavedVariables non cambiano: la sostituzione vale solo per il testo esportato.
 

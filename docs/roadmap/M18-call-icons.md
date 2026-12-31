@@ -58,6 +58,7 @@ colours of the theme).*
 | M18.8 Tooltips in the colours of the theme (a retouch, after `v1.0.0`) | Opus | medium |
 | M18.9 The cast bar says whether you can interrupt it (a retouch, after `v1.0.0`) | Opus | high |
 | M18.14 Holding without being the tank is Danger; *Ward* for the tank (a retouch, after `v1.2.0`, out in `v1.3.0`) | Sonnet | high |
+| M18.16 Name and surname of the players (a retouch, after `v1.3.0`) | Opus | medium |
 
 **Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R, **on** from `v0.18.0`. Off, the plates
 are those of the release before and nothing more is read.
@@ -417,3 +418,19 @@ are those of the release before and nothing more is read.
 - Real client: the page in the Settings window and in the game's own panel, its rows in a long language, the folder unticked.
 - *Done (2026-12-31)*: as above. The Italian texts are the ones approved on the mockup, not yet read in the game. Not tried in
   the game.
+
+### M18.16 — *Name Surname* on the screen, *Name-Surname-Forever* in the file
+
+- Branch: `step/m18-16-player-names`
+- Depends on: `M18.15`
+- Spec: SPEC-01 §9; SPEC-02 §4.1; SPEC-10; ADR 0042
+- Scope: the owner's rule for all their addons (2026-12-31). Every view shows a player's name and surname; a recording keeps them with `Forever`.
+- Done when:
+  - [x] Every view, and the export, shows *Name Surname*; pets, mobs and companions that are no players keep their names.
+  - [x] New recordings hold `Name-Surname-Forever`; the first names saved before are read as they are, with no new schema.
+  - [x] A surname that is missing or secret is never guessed.
+  - [x] The memory after loading stays under its limit, which is not raised (5 210 KB, 5 214 before; limit 5 218).
+- Tests: `test_names.lua` and the files of what shows, records or exports a name; `long/test_memory.lua`.
+- Real client: the surname of the **other** players, in a group and in a dungeon.
+- *Done (2026-12-31)*: as above. The memory came from the table of the game's functions, whose entries are now kept by position. Not tried in the
+  game.

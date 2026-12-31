@@ -128,7 +128,7 @@ sends or saves the text: nothing leaves the game unless you copy it.
 The box always says what the text holds. By default it holds the **names of your group**: share it only with people who
 agree. Switch on **Replace names with Player 1, Player 2…** (off by default, kept until the next `/reload`) and your
 character becomes *You*, your pet *Your pet*, other pets *Pet 1, Pet 2…* and everybody else *Player 1, Player 2…*, the
-same number for the same name everywhere in the text. In the CSV these words are always English. **Enemy names and zone
+same number for the same name and surname everywhere in the text. In the CSV these words are always English. **Enemy names and zone
 names stay**, and so do classes and roles, so the make-up of the group can still be read. Your saved recordings are not
 changed.
 

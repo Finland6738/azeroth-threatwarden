@@ -11,7 +11,7 @@
 | an *Aggro lost* card | a non-tank took the mob at that moment | open the replay at that moment to see how |
 
 The addon records what the monitor read during a fight and shows a short report of it, in the **Reports** window.
-Everything stays on your computer. The recordings keep the names of your companions
+Everything stays on your computer. The recordings keep the names and surnames of your companions
 ([[Privacy and Data|Privacy-and-Data]]).
 
 ## The Reports window

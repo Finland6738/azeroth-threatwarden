@@ -17,11 +17,9 @@ THEMES = ["nebula", "aurora", "warden"]
 # The default thresholds (Core/Config.lua MONITOR_DEFAULTS, SPEC-09 Q7, decided by the owner on 2026-11-26).
 WARNING, DANGER = 82, 91
 THEME_NAMES = {"nebula": "Nebula", "aurora": "Aurora", "warden": "Warden"}
-# The invented group (ADR 0013): WoW Forever characters are Name-Surname-Realm, shown whole as the game gives them (SPEC-09
-# Q111); the realm does not exist. The player is "You" in the window; ME is the player's own name where it is written out.
-REALM = "Duskmere"
-BRAM, KOR, SELA, LIO = (f"{n}-{REALM}" for n in ("Bram-Ironhew", "Kor-Ashwind", "Sela-Brightwater", "Lio-Fenwick"))
-ME = f"Maelis-Thornfield-{REALM}"
+# The invented group (ADR 0013), written as the addon shows a player: Name Surname (ADR 0042). The player is "You" in the window; ME is the player's own name where it is written out.
+BRAM, KOR, SELA, LIO = "Bram Ironhew", "Kor Ashwind", "Sela Brightwater", "Lio Fenwick"
+ME = "Maelis Thornfield"
 # The invented mobs of the Dungeon Focus pull (the demo's own names are only in the demo scenes).
 MOB_LOOSE, MOB_CLOSE, MOB_NO_TANK = "Ashfang Raider", "Ridgeback Prowler", "Dustplain Strider"
 MOB_SECRET, MOB_GONE = "Murkfen Lurker", "Hollowbark Sentinel"

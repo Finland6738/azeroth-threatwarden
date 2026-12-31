@@ -810,7 +810,7 @@ Session = {
         mode = "values",                        -- modalità del monitor all'apertura (MON-04)
         version = "v0.4.0",                     -- versione dell'addon che ha registrato
     },
-    units = { { name = "Thrall", class = "SHAMAN", role = "TANK", token = "party1", me = nil, pet = nil }, … },
+    units = { { name = "Anna-Bell-Forever", class = "SHAMAN", role = "TANK", token = "party1", me = nil, pet = nil }, … },
     mobs = { { name = "Hogger", class = "elite", npc = 448 }, … },
     n = 0,                   -- righe di campioni
     cols = { t = "", m = "", u = "", p = "", s = "" },   -- §4.2: stringhe in una sessione chiusa
@@ -824,12 +824,13 @@ Session = {
 }
 ```
 
-- `units[i]`: il nome (`nil` se segreto o assente), `classFile`, il ruolo (`TANK`, `HEALER`, `DAMAGER`, `nil`), il token
+- `units[i]`: il nome (`nil` se segreto o assente; di un giocatore *Nome-Cognome-Forever*, `Session.SavedName`, letto con
+  `Session.NameOf`, da M18.16, [ADR 0042](../adr/0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md); prima il solo nome, che resta com'è), `classFile`, il ruolo (`TANK`, `HEALER`, `DAMAGER`, `nil`), il token
   della prima lettura (`player`, `pet`, `party2`, `raid13`: l'etichetta quando il nome manca), `me = true` per il
   giocatore e `pet = true` per il suo famiglio. Le voci si aggiungono alla prima riga o al primo evento dell'unità, in
   quell'ordine; al più **61** (`Storage.LIMITS.units`). Nessun GUID di un giocatore si salva: `unitKey` resta in memoria
   (DAT-13), e i nomi stanno solo qui ([Q15](SPEC-09-risks-open-questions.md)).
-- `mobs[i]`: il nome (`nil` se segreto), la classificazione (`UnitClassification`) e `npc`, il numero della creatura
+- `mobs[i]`: il nome (`nil` se segreto; come sopra se il nemico è un giocatore), la classificazione (`UnitClassification`) e `npc`, il numero della creatura
   letto dal sesto campo di un GUID leggibile `Creature-…` o `Vehicle-…` (`nil` altrimenti); mai il GUID intero. Un
   `mobKey` nuovo (anche lo stesso mob ritrovato come `tgt:n` senza GUID) è una voce nuova; al più **61**.
 - `q.v[i]`, `q.s[i]`, `q.x[i]`: interi ≥ 0, uno per unità; danno la qualità dei dati del report (SPEC-05 §3.2).

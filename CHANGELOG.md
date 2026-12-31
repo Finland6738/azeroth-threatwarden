@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- M18.16: **players are shown with name and surname**, in the monitor, on the nameplates, in the reports, the replay and the exports: two
+  companions with the same first name no longer look the same. New recordings keep them as `Name-Surname-Forever`; pets and enemies keep
+  their names. Recordings made before hold first names only and are read as before
+  ([ADR 0042](docs/adr/0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md)). If the game does not give a
+  surname, the first name is shown alone. Not tried in the game.
+- M18.16: the addon takes about 4 KB less memory after loading.
+
+### Fixed
+
+- M18.16: in an export with replaced names two players with the same first name are now two players.
+- M18.16: `/atw debug` also takes out the names of other players written as in the recordings.
+
 ## [1.3.0] - 2026-12-31
 
 ### What you get

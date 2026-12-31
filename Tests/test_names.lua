@@ -151,7 +151,7 @@ describe("a three-part name stays out of the report, whatever the client answers
 end)
 
 ---------------------------------------------------------------------------------------------------------------------
--- The other characters: the name of UnitName's first return, whole
+-- The other characters: a name that comes in one piece stays whole
 ---------------------------------------------------------------------------------------------------------------------
 local FIRST, SECOND = "Anna-Ørsted-Argent Dawn", "Anna-Brøndum-Argent Dawn"
 
@@ -189,5 +189,141 @@ describe("another character's three-part name is kept whole (#189)", function()
 		Mock.units.Add("npc", { name = FIRST, hostile = true })
 		local plate = Mock.plates.Show("nameplate1", "npc")
 		eq(Mock.ns.PlateFrames.FrameOf(plate).parts.name:GetText(), FIRST)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- As the game answers on WoW Forever: no realm, the surname as the second return (M18.16, ADR 0042)
+---------------------------------------------------------------------------------------------------------------------
+describe("Name Surname on the screen, Name-Surname-Forever in the file (M18.16, ADR 0042)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true, analytics = true,
+			export = true, plates = true }
+		M.player.realm = ""
+	end)
+
+	local function names() return Mock.ns.Session end
+
+	-- A recorded fight: the player, two members with one first name, a companion of the game that is no player, a boss.
+	local function record(boss)
+		local pull = Fight.new{
+			player = { name = "Zoë", server = "Ørsted", class = "MAGE", role = "DAMAGER", ranged = true },
+			party = { { key = "one", name = "Anna", server = "Bell", role = "TANK" }, { key = "two", name = "Anna", server = "Moss-Lind" },
+				{ key = "lone", name = "Corin" }, { key = "npc", name = "Captain Garrick", isPlayer = false } },
+			mobs = { boss or { key = "boss", name = "Big Boss", tokens = { "target" } } },
+		}
+		if boss then Mock.units.Get("boss").isPlayer = true end   -- the mock's enemies are mobs unless told otherwise
+		pull:at(0):start():threat("boss", "one", 1000):threat("boss", "two", 500):threat("boss", "player", 400)
+			:threat("boss", "lone", 300):threat("boss", "npc", 200)
+		pull:at(10):stop()
+		pull:finish()
+		Mock.Advance(20)
+		local s = AzerothThreatwardenDB.sessions[#AzerothThreatwardenDB.sessions]
+		notNil(s, "recorded")
+		local at = {}
+		for i, u in ipairs(s.units) do at[u.token] = i end
+		return s, at
+	end
+
+	it("asks for the surname of players only, and never guesses one", function()
+		local U = Mock.ns.Compat.Unit
+		Mock.units.Add("a", { name = "Anna", server = "Bell", tokens = { "focus" } })
+		eq(U.Name("focus"), "Anna Bell")
+		Mock.units.Get("a").server = nil
+		eq(U.Name("focus"), "Anna", "no surname")
+		Mock.units.Get("a").server = ""
+		eq(U.Name("focus"), "Anna", "an empty one")
+		Mock.units.Get("a").server = Mock.Secret("string")
+		eq(U.Name("focus"), "Anna", "a secret one")
+		Mock.units.Get("a").name, Mock.units.Get("a").server = "Anna Bell", "Bell"
+		eq(U.Name("focus"), "Anna Bell", "already in the first answer")
+		Mock.units.Add("m", { name = "Gorrak", server = "Bell", hostile = true, tokens = { "mouseover" } })
+		eq(U.Name("mouseover"), "Gorrak", "a mob")
+		Mock.player.realm = "Test Realm"
+		Mock.units.Get("a").name = "Anna"
+		eq(U.Name("focus"), "Anna", "where there are realms the second answer is one")
+	end)
+
+	it("writes and reads the two forms, and leaves any other name alone", function()
+		local S = names()
+		for shown, saved in pairs({ ["Anna Bell"] = "Anna-Bell-Forever", ["Anna Moss-Lind"] = "Anna-Moss-Lind-Forever",
+			["Anna Van Bell"] = "Anna-Van Bell-Forever", ["Élodie Ørsted"] = "Élodie-Ørsted-Forever" }) do
+			eq(S.SavedName(shown), saved)
+			eq(S.SavedName(saved), saved, "again changes nothing")
+			eq(S.NameOf({ name = saved }), shown)
+			eq(S.NameOf({ name = shown }), shown)
+		end
+		for _, name in ipairs({ "Anna", "Anna-Bell", "Anna-Ørsted-Argent Dawn" }) do
+			eq(S.SavedName(name), name)
+			eq(S.NameOf({ name = name }), name)
+		end
+		eq(S.SavedName(nil), nil)
+		eq(S.NameOf(nil), nil)
+		eq(S.NameOf({}), nil)
+		eq(S.NameOf({ name = "" }), nil)
+	end)
+
+	it("in the monitor, the recording, the report, the timeline and the export", function()
+		local s, at = record()
+		eq(s.units[at.player].name, "Zoë-Ørsted-Forever")
+		eq(s.units[at.party1].name, "Anna-Bell-Forever")
+		eq(s.units[at.party2].name, "Anna-Moss-Lind-Forever")
+		eq(s.units[at.party3].name, "Corin", "no surname: nothing is added")
+		eq(s.units[at.party4].name, "Captain Garrick", "no player: as it is")
+		eq(s.mobs[1].name, "Big Boss", "a mob: as it is")
+		eq(Mock.ns.ThreatScanner.RecordOf("party1").unitName, "Anna Bell")
+		eq(Mock.ns.ThreatScanner.RecordOf("party2").unitName, "Anna Moss-Lind")
+		local report, model
+		Mock.ns.Report.Build(s.id, function(r) report = r end)
+		Mock.ns.Timeline.Build(s.id, function(m) model = m end)
+		Mock.Advance(3, 0.02)
+		notNil(report)
+		notNil(model)
+		for token, shown in pairs({ player = "Zoë Ørsted", party1 = "Anna Bell", party2 = "Anna Moss-Lind", party3 = "Corin",
+			party4 = "Captain Garrick" }) do
+			eq(Mock.ns.Report.UnitName(report, at[token]), shown)
+			eq(Mock.ns.Timeline.UnitName(model, at[token]), shown)
+			eq(Mock.ns.Export.Names(false):Unit(s, at[token]), shown)
+		end
+		eq(Mock.ns.Timeline.MobName(model, 1), "Big Boss")
+		local replaced = Mock.ns.Export.Names(true)
+		local one, two = replaced:Unit(s, at.party1), replaced:Unit(s, at.party2)
+		truthy(one ~= two, "the same first name is two players")
+		for _, word in ipairs({ one, two }) do without(word, "Anna", "Bell", "Moss", "Forever") end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("of an enemy player too", function()
+		local s = record({ key = "boss", name = "Dain", server = "Holt", tokens = { "target" } })
+		eq(s.mobs[1].name, "Dain-Holt-Forever")
+		for _, h in ipairs(Mock.ns.Storage.List()) do
+			if h.id == s.id then eq(h.enemy.name, "Dain Holt", "in the list of the recordings") end
+		end
+	end)
+
+	it("on a nameplate, a secret surname left out", function()
+		local U = Mock.units
+		U.Add("rival", { name = "Dain", server = "Holt", hostile = true })
+		U.Get("rival").isPlayer = true
+		local text = CreateFrame("Frame"):CreateFontString()
+		U.SetToken("nameplate1", "rival")
+		truthy(Mock.ns.Compat.Plates.FillName(text, "nameplate1", "Unknown"))
+		eq(text:GetText(), "Dain Holt")
+		U.Get("rival").server = Mock.Secret("string")
+		truthy(Mock.ns.Compat.Plates.FillName(text, "nameplate1", "Unknown"))
+		eq(text:GetText(), "Dain")
+	end)
+
+	it("reads the first names saved before", function()
+		local s, at = record()
+		s.units[at.party1].name = "Anna"
+		eq(Mock.ns.Export.Names(false):Unit(s, at.party1), "Anna")
+	end)
+
+	it("and the saved form of another player stays out of /atw debug", function()
+		local text = report({ name = "Zoë", server = "Ørsted", realm = "" }, { "a: Anna-Moss-Lind-Forever died, not WoW Forever",
+			"b: Zoë-Ørsted-Forever died" })
+		cleaned(text, "a: <player> died, not WoW Forever")
+		cleaned(text, "b: <player> died")
 	end)
 end)

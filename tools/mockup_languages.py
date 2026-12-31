@@ -230,7 +230,7 @@ def entries():
 
 CUT_SCRIPT = r"""<script>
 window.addEventListener('load', () => document.fonts.ready.then(() => setTimeout(() => {
-  const INVENTED = ['Duskmere', 'Gorrak', 'Vexhollow', 'Ashfang', 'Ridgeback', 'Dustplain', 'Murkfen'];
+  const INVENTED = ['Ironhew', 'Ashwind', 'Brightwater', 'Fenwick', 'Thornfield', 'Gorrak', 'Vexhollow', 'Ashfang', 'Ridgeback', 'Dustplain', 'Murkfen'];
   const cuts = [], stage = document.querySelector('.stage');
   const rect = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
   const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);

@@ -173,7 +173,10 @@ local function unitIndex(unitKey, rec)
 	rec = rec or recordOfKey(unitKey)
 	if not rec then return nil end
 	local token = rec.unitToken
-	u = Session.AddUnit(Recorder.current, { name = rec.unitName, class = rec.classFile, role = rec.role, token = token,
+	-- a pet and a companion of the game that is no player keep the name they have (ADR 0042)
+	local name = rec.unitName
+	if token ~= "pet" and Compat.Unit.IsPlayer(token) ~= false then name = Session.SavedName(name) end
+	u = Session.AddUnit(Recorder.current, { name = name, class = rec.classFile, role = rec.role, token = token,
 		me = token == "player" or nil, pet = token == "pet" or nil }, nowT())
 	rt.unitIdx[unitKey] = u or false
 	if u then rt.lastObs[u], rt.lastCode[u], rt.lastMob[u] = 0, nil, 0 end
@@ -188,6 +191,7 @@ local function mobIndex(mobKey)
 	local entry = {}
 	if mobKey == Tracker.mobKey and Tracker.mobToken then
 		entry.name = (Compat.Unit.Name(Tracker.mobToken))
+		if Compat.Unit.IsPlayer(Tracker.mobToken) == true then entry.name = Session.SavedName(entry.name) end
 		entry.class = (Compat.Unit.Classification(Tracker.mobToken))
 		entry.npc = (Compat.Unit.NpcID(Tracker.mobGUID))
 	end

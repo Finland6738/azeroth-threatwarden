@@ -456,7 +456,7 @@ local function newMetrics(x, outcome, units)
 		mobs = {},
 	}
 	for i, entry in ipairs(s.mobs) do
-		metrics.mobs[i] = { index = i, name = type(entry.name) == "string" and entry.name ~= "" and entry.name or nil,
+		metrics.mobs[i] = { index = i, name = Session.NameOf(entry),
 			class = entry.class }
 	end
 	for _, u in ipairs(units) do

@@ -180,7 +180,7 @@ Ogni riga ha la sua API (sempre attraverso `Core/Compat.lua`, voci di
 |---|---|---|---|---|---|---|
 | Mob: nome | `UnitName(mobToken)` | rilevata | nome nell'intestazione | uguale | *No target*; nome segreto → *Unknown mob* | P9 |
 | Mob: classificazione | `UnitClassification(mobToken)` | rilevata | *Elite*, *Rare*, *Rare elite*, *Boss* (`worldboss`); nulla per `normal` e `minus` | uguale | nessuna etichetta | P5 |
-| Nome del giocatore | `UnitName(unit)` | rilevata | nome | uguale | segreto o assente → etichetta del token: *Pet*, *Party 2*, *Raid 13* (mai vuoto) | P9 |
+| Nome del giocatore | `UnitName(unit)` | rilevata | *Nome Cognome* ([ADR 0042](../adr/0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md)) | uguale | segreto o assente → etichetta del token: *Pet*, *Party 2*, *Raid 13* (mai vuoto) | P9 |
 | Colore di classe | `UnitClass(unit)` → `C_ClassColor.GetClassColor` (`ui.ClassColor`) | rilevata | colore di classe del gioco sul nome | uguale | `text-1` | P9 |
 | Icona del ruolo | `UnitGroupRolesAssigned(unit)` | rilevata | icona tank, healer o DPS | uguale | nessuna icona (`NONE` o segreto) | P9 |
 | Percentuale scalata e barra | `UnitDetailedThreatSituation`, 3° valore (100 = prende l'aggro) | rilevata | barra larga `min(p, 100) %` e `87 %` | niente barra, `—` (tooltip *State only*) | barra tratteggiata, `?`, tooltip con il motivo | P2, P3, P4 |

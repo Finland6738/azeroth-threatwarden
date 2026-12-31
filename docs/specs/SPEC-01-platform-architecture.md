@@ -598,7 +598,7 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `unit.Exists` | `UnitExists` | esistenza | firma | target presente | M2 | P2 |
 | `unit.GUID` | `UnitGUID` | chiamata (`"player"`) | firma, nilable, argomento `UnitTokenPvPRestrictedForAddOns` | chiavi di unità e mob; da M18.4 anche il valore stabile delle icone di chiamata, dal GUID che PlateThreat ha già (nessuna chiamata in più, [SPEC-10 §16.3](SPEC-10-nameplates.md#163-il-valore-stabile-del-mob-una-funzione-pura)) | M2 | **P9, P17** |
 | `unit.TokenFromGUID` | `UnitTokenFromGUID` | esistenza | firma, nilable | ritrovare il token di un mob dal suo GUID ([SPEC-07 §1.3](SPEC-07-multi-target-heatmap-profiles.md#13-identità-e-chiavi)) | M7 | **P5, P9** |
-| `unit.Name` | `UnitName` | esistenza | firma | nome mostrato (mai salvato fuori dalle sessioni) | M2 | P9 |
+| `unit.Name` | `UnitName` | esistenza | firma | nome mostrato, *Nome Cognome* per un giocatore ([ADR 0042](../adr/0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md)); mai salvato fuori dalle sessioni | M2 | P9 |
 | `unit.NameUnmodified` | `UnitNameUnmodified` | esistenza | firma | solo `player`, per togliere il nome dal rapporto (§9), mai salvato | M18 | P9 |
 | `unit.FullName` | `UnitFullName` | esistenza | firma | solo `player`, come sopra | M18 | P9 |
 | `name.LinkForm` | `C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator` | esistenza | firma | il nome con il separatore del cognome scritto come nei link (§9) | M18 | P9 |
@@ -821,8 +821,9 @@ due ritorni di `UnitName`, `UnitNameUnmodified` e `UnitFullName`, e ripassa le r
   reame) e, se nessuna chiamata dà un cognome, la parola con l'iniziale maiuscola dopo il nome (*Nome Cognome*).
 
 Resta un limite: se nessuna chiamata dà il cognome, il cognome scritto **da solo** non si può riconoscere. I nomi degli
-altri personaggi (liste, targhe, sessioni, export) restano interi, come li dà il primo ritorno di `UnitName`: l'addon
-non li taglia a un trattino e non riconosce mai il giocatore dal nome, ma dal token.
+altri personaggi si mostrano *Nome Cognome* e si salvano *Nome-Cognome-Forever* ([ADR 0042](../adr/0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md));
+`Redact` toglie anche questa seconda forma, di chiunque sia. Un nome che arriva intero non si taglia, e l'addon non riconosce mai il
+giocatore dal nome, ma dal token.
 
 Sezioni, in ordine: intestazione (addon, versione, build di sviluppo sì/no); client (versione, build, interfaccia,
 Forever sì/no, lingua del client, lingua scelta e attiva); interruttori di `Features`; API di §8.2 con stato e

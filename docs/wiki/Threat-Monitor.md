@@ -95,6 +95,9 @@ healing, or lower spell ranks), from **91 %** they stop damage or healing for a 
 
 ![The heatmap of the rows: a tint of each state, stronger near the next one](../specs/mockups/previews/monitor-heat-nebula.webp)
 
+**The names.** Players are shown with name and surname, when the game gives both. A name too long for its column ends with
+"…": the tooltip of the row has it whole. Older recordings hold first names only, and show those.
+
 **The rows.** Each row gets a light tint of its own state behind its name, bar and badge, stronger as it nears the next
 state. It only repeats what the badge says: the icon and the word stay, and a row whose state is **Unknown** has no tint
 at all.

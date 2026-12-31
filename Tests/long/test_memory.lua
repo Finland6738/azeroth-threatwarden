@@ -43,6 +43,7 @@ local BUDGET = {
 -- M18.11 to M18.13 (the Reports window, its table, *By place*): 5 205 KB, 5 207 with no API dump: the limit went down to that.
 -- M18.15 (the legend): its page is in a folder loaded on demand, but its door in the core (UI/LegendPage.lua, the command and
 -- the texts of its name) weighs about 10 KB at the login: 5 216 KB with no API dump, and the limit went up to 5 218.
+-- M18.16 (name and surname): 5 210 KB; the names weigh about 3 KB, and the entries of Compat.APIS, by position, gave back 7.
 local LOADED_M25_2 = 5218
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)

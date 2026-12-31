@@ -67,6 +67,7 @@ detailed design is in the [specification](../specs/README.md) (Italian); how the
 | [0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md) | Of azeroth-lib only *Jobs* is taken now | accepted (*Jobs* embedded and running the queue since M26.3, the timeline since M26.4, which amends 0022; SPEC-09 Q166 and Q167) |
 | [0040](0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md) | The reports have a window of their own, and Escape closes one window at a time | accepted (M18.11; not tried in the game) |
 | [0041](0041-the-legend-is-a-folder-loaded-when-its-page-is-opened.md) | The legend is a folder the addon loads when its page is opened | accepted (owner's decision of 2026-12-31; not tried in the game) |
+| [0042](0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md) | Players are *Name Surname* on the screen and *Name-Surname-Forever* in the file | accepted (owner's rule of 2026-12-31; not tried in the game) |
 
 ## Writing a new ADR
 

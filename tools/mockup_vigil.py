@@ -244,8 +244,8 @@ def vigil_group(theme):
     """The same four party frames three times, one for each *Position* of SPEC-11 §12.4: over the power bar (the default),
     below the frame, top right. The frames stand apart, as the raid-style party frames do not: with none under it, a label
     *below* keeps its place."""
-    names = [("Bram-Ironhew-Duskmere", 0.9), ("Sela-Brightwater-Duskmere", 1.0), ("Corin-Ashdown-Duskmere", 0.75),
-             ("Mirel-Thornfield-Duskmere", 1.0)]
+    names = [("Bram Ironhew", 0.9), ("Sela Brightwater", 1.0), ("Corin Ashdown", 0.75),
+             ("Mirel Thornfield", 1.0)]
     bands = [(5, 10), (15, 20), (30, 35), None]
     out = []
     for x, place in ((40, "bar"), (420, "below"), (800, "corner")):

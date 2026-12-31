@@ -50,8 +50,7 @@ local function enemyName()
 	local id = Box.kind == "compare" and Box.result and Box.result.rows[1] and Box.result.rows[1].id or Box.id
 	local s = id and ns.Storage.Get(id)
 	local entry = s and type(s.sum) == "table" and s.mobs[s.sum.mob or 0]
-	if entry and type(entry.name) == "string" and entry.name ~= "" then return entry.name end
-	return L.MON_UNKNOWN_MOB
+	return ns.Session.NameOf(entry) or L.MON_UNKNOWN_MOB
 end
 
 -- The recordings the box shows are still there.

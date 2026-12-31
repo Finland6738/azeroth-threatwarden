@@ -62,10 +62,10 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 	it("has every API of the specification, once, in its order", function()
 		local ids = {}
 		for i, entry in ipairs(C().APIS) do
-			ids[i] = entry.id
-			truthy(entry.check == "call" or entry.check == nil or entry.check == "read", entry.id .. ": exists is not written")
-			local several = type(entry.paths) == "table"
-			truthy(several and #entry.paths > 1 or not several and entry.paths ~= "", entry.id .. ": one path is a string (M18.9)")
+			ids[i] = entry[1]
+			truthy(entry.check == "call" or entry.check == nil or entry.check == "read", entry[1] .. ": exists is not written")
+			local several = type(entry[2]) == "table"
+			truthy(several and #entry[2] > 1 or not several and entry[2] ~= "", entry[1] .. ": one path is a string (M18.9)")
 		end
 		deepEq(ids, SPEC_IDS)
 	end)
@@ -79,7 +79,7 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 		local ids, depth, last = {}, 0, nil
 		for line in (body .. "\n"):gmatch("([^\n]*)\n") do
 			local code = line:gsub("%s*%-%-.*$", "")
-			local id = depth == 0 and line:match('^\t{ id = "([^"]+)"')
+			local id = depth == 0 and line:match('^\t{ "([^"]+)"')
 			if id then ids[#ids + 1] = id; last = id end
 			local _, opens = code:gsub("{", "")
 			local _, closes = code:gsub("}", "")
@@ -91,7 +91,7 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 			end
 		end
 		eq(#ids, #C().APIS)
-		for i, entry in ipairs(C().APIS) do eq(ids[i], entry.id) end
+		for i, entry in ipairs(C().APIS) do eq(ids[i], entry[1]) end
 		eq(C().APIS[1].since, nil, "no table field any more")
 	end)
 
@@ -1792,17 +1792,17 @@ describe("the tactical reads (M17.3, SPEC-04 §10.1, §10.8, TA-05, TA-07-TA-10)
 	it("has no entry for a distance, a speed or the minimap, and none for a position but range.Member (TA-07, GD-01)",
 		function()
 		for _, entry in ipairs(C().APIS) do
-			for _, path in ipairs(type(entry.paths) == "table" and entry.paths or { entry.paths }) do
+			for _, path in ipairs(type(entry[2]) == "table" and entry[2] or { entry[2] }) do
 				for _, name in ipairs({ "UnitDistanceSquared",
 					"ClosestUnitPosition", "GetUnitSpeed", "C_Minimap" }) do
-					falsy(path:find(name, 1, true), entry.id .. " " .. name)
+					falsy(path:find(name, 1, true), entry[1] .. " " .. name)
 				end
 				-- the camera's side of a plate: one entry, for the hint behind the camera (SPEC-11 DR-01)
-				if path:find("IsNamePlateUnitBehindCamera", 1, true) then eq(entry.id, "plates.BehindCamera") end
+				if path:find("IsNamePlateUnitBehindCamera", 1, true) then eq(entry[1], "plates.BehindCamera") end
 				-- group members only (SPEC-09 Q134); test_api_boundary.lua checks how it is asked
-				if path:find("UnitPosition", 1, true) then eq(entry.id, "range.Member") end
+				if path:find("UnitPosition", 1, true) then eq(entry[1], "range.Member") end
 				-- a yes-or-no question of the distance bands only (ADR 0031)
-				eq(path:find("CheckInteractDistance", 1, true) ~= nil, entry.id == "range.Interact", entry.id)
+				eq(path:find("CheckInteractDistance", 1, true) ~= nil, entry[1] == "range.Interact", entry[1])
 			end
 		end
 	end)

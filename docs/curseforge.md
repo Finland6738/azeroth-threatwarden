@@ -30,8 +30,11 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
+> **2026-12-31, after `v1.3.0` (M18.16):** the header, the gallery and the tour are drawn again, with the new logo and the players' names and surnames.
+> The surnames come with the next version: upload the images with it. `06-dungeon-focus.jpg` and the tour still show a tank as *Safe* in place of *Ward*.
+
 > **2026-12-31:** the description below is updated for `v1.3.0`, ready to paste: the legend, *Ward*, *Danger* for whoever holds without the tank role,
-> the fifth folder; not tried in the game. No image is drawn again: `06-dungeon-focus.jpg` and the tour still show a tank holding an enemy as *Safe*
+> the fifth folder; not tried in the game. No image was drawn again for it: `06-dungeon-focus.jpg` and the tour still show a tank holding an enemy as *Safe*
 > (it now reads *Ward*), and every image shows the old logo in its title bars.
 
 > **2026-12-28:** the description below is updated for `v1.2.0`, ready to paste: the Reports window with its table, *Delete all...* and *By place*; not tried

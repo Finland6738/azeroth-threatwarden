@@ -35,7 +35,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, ccannounce, clicktarget, coach, coachpet, cursorthreat, "
-			.. "direction, explain, export, featuretoggles, groupdistance, heatmap, monitor, multitarget, news, poolalert, profiles, proximity, "
+			.. "direction, explain, export, featuretoggles, groupdistance, heatmap, legend, monitor, multitarget, news, poolalert, profiles, proximity, "
 			.. "rangebands, recording, replay, reports, restguard, rolesignals, timeline, vigilwarden, zeroclutter")
 		contains(text, "off: callicons, classadvice, coachflee, plates, platethreat, preaggro, tactics, timetopull")
 	end)

@@ -219,6 +219,8 @@ end
 function Diag.Redact(text)
 	if type(text) ~= "string" or text == "" then return text end
 	text = text:gsub("Player%-%d+%-%x+", "<guid>")
+	-- another player as the recordings keep one (Session.SavedName, ADR 0042)
+	text = text:gsub("[A-Za-z0-9'\128-\255%-]+%-Forever%f[^A-Za-z0-9_]", "<player>")
 	local terms, surnameKnown = identity()
 	for _, term in ipairs(terms) do text = replaceWord(text, term.text, term.marker) end
 	if text:find("[" .. PLAYER .. REALM .. "]") then

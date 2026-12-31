@@ -253,7 +253,8 @@ local function sessionOf(id) return id and ns.Storage.Get(id) or nil end
 local function mobOf(s, model)
 	local sum = type(s.sum) == "table" and s.sum or nil
 	local entry = sum and sum.mob and s.mobs[sum.mob]
-	if entry and type(entry.name) == "string" and entry.name ~= "" then return entry.name end
+	local name = ns.Session.NameOf(entry)
+	if name then return name end
 	if model and model.mobs[1] then return ns.Timeline.MobName(model, model.mobs[1][3]) end
 	return L.MON_UNKNOWN_MOB
 end

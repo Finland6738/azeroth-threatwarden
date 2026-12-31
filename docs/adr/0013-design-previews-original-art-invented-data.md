@@ -34,3 +34,8 @@ interface there carries the *Design preview, not a screenshot* strip and its cap
 addon's logo, has none. The icons of the game's abilities (class-aware and tactical advice) are plain stand-ins drawn
 by the tool, like the raid markers, never the game's art. The invented players have three-part names, as on WoW
 Forever (*Name-Surname-Realm*), with a realm that does not exist.
+
+## Update (2026-12-31)
+
+The invented players are written *Name Surname*, as the addon now shows a player
+([ADR 0042](0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md)).

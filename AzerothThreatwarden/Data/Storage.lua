@@ -749,7 +749,7 @@ function Storage.List()
 		for _, key in ipairs(Storage.HEADER) do h[key] = s[key] end
 		-- the main enemy of `sum` and the player's recorded role, for the comparison (SPEC-06 §2): nothing decoded
 		local mob = type(s.sum) == "table" and s.mobs[s.sum.mob or 0]
-		if type(mob) == "table" then h.enemy = { name = mob.name, class = mob.class, npc = mob.npc } end
+		if type(mob) == "table" then h.enemy = { name = Session.NameOf(mob), class = mob.class, npc = mob.npc } end
 		for _, u in ipairs(s.units) do
 			if type(u) == "table" and u.me then h.role = u.role break end
 		end
