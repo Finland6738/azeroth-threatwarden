@@ -81,6 +81,7 @@ ns.Locale.Register("csCZ", {
 	HELP_RESET = "obnovit pozici, velikost a měřítko okna",
 	HELP_SETTINGS = "otevřít nastavení",
 	HELP_ABOUT = "otevřít stránku Informace",
+	HELP_LEGEND = "otevřít legendu barev a symbolů",
 	HELP_DEBUG = "otevřít diagnostickou zprávu",
 	HELP_HELP = "vypsat příkazy",
 	HELP_DEMO = "přehrát vymyšlený souboj pro vyzkoušení monitoru (/atw demo stop ho ukončí)",
@@ -527,6 +528,8 @@ ns.Locale.Register("csCZ", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "Nastavení",
 	PAGE_ABOUT = "Informace",
+	PAGE_LEGEND = "Legenda",
+	LEGEND_FAILED = "Legendu teď nelze otevřít.",
 	SET_APPEARANCE = "Vzhled",
 	SET_THEME = "Motiv",
 	THEME_NEBULA = "Nebula",

@@ -81,6 +81,7 @@ ns.Locale.Register("ukUA", {
 	HELP_RESET = "скинути положення, розмір і масштаб вікна",
 	HELP_SETTINGS = "відкрити налаштування",
 	HELP_ABOUT = "відкрити сторінку «Інфо»",
+	HELP_LEGEND = "відкрити легенду кольорів і значків",
 	HELP_DEBUG = "відкрити діагностичний звіт",
 	HELP_HELP = "список команд",
 	HELP_DEMO = "запустити вигаданий бій, щоб випробувати монітор (/atw demo stop завершує його)",
@@ -527,6 +528,8 @@ ns.Locale.Register("ukUA", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Налаштування",
 	PAGE_ABOUT = "Інфо",
+	PAGE_LEGEND = "Легенда",
+	LEGEND_FAILED = "Зараз не можна відкрити легенду.",
 	SET_APPEARANCE = "Вигляд",
 	SET_THEME = "Тема",
 	THEME_NEBULA = "Nebula",

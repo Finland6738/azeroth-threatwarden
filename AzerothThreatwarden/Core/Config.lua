@@ -68,7 +68,7 @@ Config.FONT_SOURCES = { "addon", "game" }
 -- "settings" was a tab until M11.1c and "reports" until M18.11: a saved one stays valid and is not read, the Monitor
 -- window has one page and each of them has a window of its own.
 Config.TABS = { "monitor", "settings", "reports" }
-Config.PAGES = { "settings", "features", "about" }
+Config.PAGES = { "settings", "features", "legend", "about" }
 -- The monitor (schema 2, SPEC-02 §3.5): when the window shows itself (SPEC-03 §5.1) and the list orders (§3).
 -- "combat" (*In combat only*, schema 9, SPEC-03 §7.2) is used only with the `zeroclutter` switch on; off, it counts as
 -- "auto" (ZC-07) and the Monitor card does not offer it.

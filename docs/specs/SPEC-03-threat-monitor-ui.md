@@ -646,6 +646,27 @@ menu, poi dialoghi e riquadri, poi Settings, poi le finestre, l'ultima aperta pe
 regola va sotto quelle del giocatore. Che il client si comporti così dopo la rimostra del frame **non si può provare
 offline** **[da provare in gioco]**. Il kit prenderà il posto di questo modulo ([ADR 0040](../adr/0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)).
 
+### 4.12 La legenda (M18.15)
+
+Richiesta del proprietario (2026-12-31): una sezione che spieghi nel gioco ogni colore, icona, segno e simbolo che il giocatore
+vede. Disegno approvato dal proprietario. È una pagina della finestra Settings (*Settings · Features · **Legend** · Info*, anche nel
+pannello del gioco), aperta anche da `/atw legend`, in cinque schede ([ui-style §3.18](ui-style.md#318-la-legenda-m1815)).
+
+| Cosa | Regola |
+|---|---|
+| Cartella | `AzerothThreatwarden_Legend`, caricata solo quando la pagina si mostra la prima volta (`## LoadOnDemand`, come il popup delle novità): al login la legenda costa solo `UI/LegendPage.lua` nel core ([ADR 0041](../adr/0041-the-legend-is-a-folder-loaded-when-its-page-is-opened.md)) |
+| Solo ciò che si può incontrare | ogni riga, card e scheda ha la sua condizione: funzione in uso (`FeatureToggles.IsOn`: versione, modulo, client, scelta del giocatore), impostazione che la nasconde (`plates.cast`, `plates.level`, `plates.riskColour`), nostre targhette fermate da un altro addon. Una scheda senza righe non ha la sua voce |
+| Aggiornamento | ogni cambio di impostazione, tema, tavolozza o segni la ridisegna; le soglie di Attenzione e Pericolo nelle frasi sono quelle del giocatore |
+| Comandi e dati | nessun evento, tick o dato salvato; l'unica cosa ricordata è la scheda, finché il gioco resta aperto |
+| Cartella spuntata, mancante o di un'altra versione | la pagina c'è e dice che cosa fare |
+| Lingue | 25, nella cartella (`Locales/`), inglese più la lingua a schermo; nel core tre chiavi (`PAGE_LEGEND`, `HELP_LEGEND`, `LEGEND_FAILED`) |
+| Interruttore | `legend` (acceso); spento, niente pagina e niente comando |
+
+Le schede: *Stati e valori* (stati, lettere D/C/E, `~`, valori mancanti, previsioni), *In combattimento* (Threat Monitor, avvisi e
+Coach, Dungeon Focus, finestra e riquadri del gioco), *Targhette* (barra, nome, livello e classe, barra di lancio, la tua threat,
+icone di chiamata, rischio più vicino), *Vigilwarden* (vicinanza, dietro la telecamera, pozza, etichette), *Dopo il combattimento*
+(grafico, corsie, eventi, report, replay e Analytics).
+
 ## 5. Comandi e configurazione
 
 `/threatwarden` e `/atw` (Q1), con AceConsole (`Core/Commands.lua`; conta solo la prima parola, in qualsiasi

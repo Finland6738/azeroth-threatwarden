@@ -81,6 +81,7 @@ ns.Locale.Register("elGR", {
 	HELP_RESET = "επαναφορά της θέσης, του μεγέθους και της κλίμακας του παραθύρου",
 	HELP_SETTINGS = "άνοιγμα των ρυθμίσεων",
 	HELP_ABOUT = "άνοιγμα της σελίδας Πληροφορίες",
+	HELP_LEGEND = "άνοιγμα του υπομνήματος χρωμάτων και συμβόλων",
 	HELP_DEBUG = "άνοιγμα της διαγνωστικής αναφοράς",
 	HELP_HELP = "λίστα των εντολών",
 	HELP_DEMO = "παίξε μια φανταστική μάχη για να δοκιμάσεις τον επόπτη (/atw demo stop τη σταματά)",
@@ -527,6 +528,8 @@ ns.Locale.Register("elGR", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Ρυθμίσεις",
 	PAGE_ABOUT = "Πληροφορίες",
+	PAGE_LEGEND = "Υπόμνημα",
+	LEGEND_FAILED = "Το υπόμνημα δεν μπορεί να ανοίξει τώρα.",
 	SET_APPEARANCE = "Εμφάνιση",
 	SET_THEME = "Θέμα",
 	THEME_NEBULA = "Nebula",

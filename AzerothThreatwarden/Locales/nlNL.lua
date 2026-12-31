@@ -81,6 +81,7 @@ ns.Locale.Register("nlNL", {
 	HELP_RESET = "positie, grootte en schaal van het venster herstellen",
 	HELP_SETTINGS = "de instellingen openen",
 	HELP_ABOUT = "de Info-pagina openen",
+	HELP_LEGEND = "de legenda van kleuren en symbolen openen",
 	HELP_DEBUG = "het diagnoserapport openen",
 	HELP_HELP = "de opdrachten tonen",
 	HELP_DEMO = "een verzonnen gevecht spelen om de monitor te proberen (/atw demo stop beëindigt het)",
@@ -527,6 +528,8 @@ ns.Locale.Register("nlNL", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Instellingen",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legenda",
+	LEGEND_FAILED = "De legenda kan nu niet worden geopend.",
 	SET_APPEARANCE = "Uiterlijk",
 	SET_THEME = "Thema",
 	THEME_NEBULA = "Nebula",

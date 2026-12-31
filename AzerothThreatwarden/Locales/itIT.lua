@@ -80,6 +80,7 @@ ns.Locale.Register("itIT", {
 	HELP_RESET = "ripristina posizione, dimensioni e scala della finestra",
 	HELP_SETTINGS = "apre le impostazioni",
 	HELP_ABOUT = "apre la pagina Info",
+	HELP_LEGEND = "apri la legenda di colori e simboli",
 	HELP_DEBUG = "apre il rapporto diagnostico",
 	HELP_HELP = "elenca i comandi",
 	HELP_DEMO = "uno scontro inventato per provare il monitor (/atw demo stop lo chiude)",
@@ -528,6 +529,8 @@ ns.Locale.Register("itIT", {
 	-- Impostazioni (SPEC-03 §5): le due pagine della scheda e del pannello del gioco
 	PAGE_SETTINGS = "Impostazioni",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legenda",
+	LEGEND_FAILED = "Ora non si può aprire la legenda.",
 	SET_APPEARANCE = "Aspetto",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

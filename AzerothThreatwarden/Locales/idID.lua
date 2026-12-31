@@ -81,6 +81,7 @@ ns.Locale.Register("idID", {
 	HELP_RESET = "atur ulang posisi, ukuran, dan skala jendela",
 	HELP_SETTINGS = "buka setelan",
 	HELP_ABOUT = "buka halaman Info",
+	HELP_LEGEND = "buka legenda warna dan simbol",
 	HELP_DEBUG = "buka laporan diagnostik",
 	HELP_HELP = "daftar perintah",
 	HELP_DEMO = "mainkan pertarungan buatan untuk mencoba monitor (/atw demo stop untuk mengakhiri)",
@@ -527,6 +528,8 @@ ns.Locale.Register("idID", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Setelan",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legenda",
+	LEGEND_FAILED = "Legenda tidak bisa dibuka sekarang.",
 	SET_APPEARANCE = "Tampilan",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **A legend in the game**: a page *Legend* of the Settings window, or `/atw legend`, explains every colour, icon, mark and
+  symbol of the addon, with pictures drawn like the addon itself (they follow your theme, palette and *Marks* setting) and
+  only for what you have switched on, in 25 languages. It is a fifth folder, `AzerothThreatwarden_Legend`, loaded only when
+  you open the page. Not tried in the game.
 - **Ward**: a tank that holds an enemy with a safe margin reads *Ward* (*Guardia*) instead of *Safe*, in mauve (pink
   in the red-green palette) with a magnet, in the monitor, the Dungeon Focus, on the plates and beside the cursor. It
   is Safe in another look: alerts, Coach, recordings and reports are unchanged.

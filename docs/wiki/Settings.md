@@ -18,6 +18,7 @@ saved as you make it. It applies **at once**, except the font (complete after yo
 | [Alerts](#alerts), [Signals](#signals), [Advice](#advice) | warnings, sounds, the Coach and its tips |
 | [Crowd control announcement](#crowd-control-announcement) | a chat message to your group, off until you turn it on |
 | [Features](#features) | one switch for each function of the addon |
+| [Legend](#legend) | what every colour, icon and mark means |
 | [Recording](#recording), [Reset](#reset) | what is recorded, limits, and going back to the defaults |
 
 ## The Settings window
@@ -534,6 +535,21 @@ off. Turned on again it works at once, also in a fight, with no reload. A few ca
   combat; it hides them then anyway), and the distance labels of group members turned on in the middle of one.
 - With **everything** off, the addon keeps only the handful of game events it needs to load, to notice a fight and the
   group, and to redraw at a change of the screen size; nothing runs on a timer.
+
+## Legend
+
+> Not tried in the game yet.
+
+A page between *Features* and *Info*, in the same window, that explains **every colour, icon, mark and symbol** of the addon.
+`/atw legend` opens it. It has five tabs: *States and values*, *In combat*, *Nameplates*, *Vigilwarden* and *After the fight*.
+
+The pictures are drawn like the addon itself, so they follow your theme, palette and *Marks* setting, and the sentences use
+your own Warning and Danger thresholds. It explains **only what you can meet**: nothing of a function you have turned off, of
+a module you have unticked or of a setting that hides it (cast bar, level, *Risk colour on the bar*), and a tab with nothing
+left is not there.
+
+The legend is in a folder of its own, `AzerothThreatwarden_Legend`, that the game loads only when you open the page. If you
+untick it in the **AddOns** list, the page says so.
 
 ## Recording
 

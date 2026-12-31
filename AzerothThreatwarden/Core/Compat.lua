@@ -642,7 +642,8 @@ end
 -- The Version field of the TOC ("@project-version@" in a development copy), nil when unknown.
 function Compat.AddonVersion() return Compat.AddonField(ADDON_NAME, "Version") end
 
--- Loads an addon folder with LoadOnDemand (LoadAddOn, M25.3: only Data/WhatsNew.lua asks, only for the news folder): true,
+-- Loads an addon folder with LoadOnDemand (LoadAddOn, M25.3: Data/WhatsNew.lua asks for the news folder, UI/LegendPage.lua for
+-- the legend's, M18.15): true,
 -- false and the client's word ("DISABLED", "MISSING"...) or "error", "missing function", or nil when the client says neither
 -- yes nor why not (the dump lets both answers be absent). An error is kept for /atw debug. Never raises.
 function Compat.LoadAddon(folder)

@@ -399,3 +399,21 @@ are those of the release before and nothing more is read.
   magnet at the size of a plate badge.
 - *Done (2026-12-31)*: as above. The approved mauve `#9C729F` became `#9474A3`, too close to the *horn* call icon otherwise. Not
   tried in the game. A follow-up fix the same day: the tooltip of a mob the tank holds says the tank's state, not the non-tank one.
+
+### M18.15 — A legend of every colour, icon and mark, in the game
+
+- Branch: `step/m18-15-legend`
+- Depends on: `M18.14`
+- Spec: SPEC-03 §4.12; ui-style §3.18; ADR 0041
+- Scope: the owner's request of 2026-12-31. A page *Legend* of the Settings window (also `/atw legend`), in five tabs, drawn
+  with the interface's own widgets, icons and tokens, explaining only what the player can meet. In a folder loaded on demand.
+- Done when:
+  - [x] The design (place, tabs, texts) is approved by the owner on a mockup before the code.
+  - [x] Every colour, icon, mark and symbol found in the code has a row; a function, module or setting that is off takes its rows away.
+  - [x] The samples follow the theme, the palette and *Marks*; no colour outside `UI/Theme.lua`, no game API in the folder.
+  - [x] The 25 languages have every text.
+- Tests: `test_legend.lua`, `test_features.lua`, `test_features_page.lua`, `test_commands.lua`, `test_config.lua`,
+  `long/test_memory.lua`; `tools/check_addon.py`, `tools/check_package.py`, `tools/check_fonts.py`.
+- Real client: the page in the Settings window and in the game's own panel, its rows in a long language, the folder unticked.
+- *Done (2026-12-31)*: as above. The Italian texts are the ones approved on the mockup, not yet read in the game. Not tried in
+  the game.

@@ -151,6 +151,7 @@ FeatureToggles.NO_ROW = {
 	profiles = "the profiles hold part of these choices: one that turned off its own container would contradict itself",
 	rangebands = "shared by the proximity and the group distance, and shows nothing of its own",
 	featuretoggles = "the page itself",
+	legend = "a page of help, loaded when opened",
 }
 
 -- Never written by anything that turns on more than one function, whatever its default: what it does is read by other

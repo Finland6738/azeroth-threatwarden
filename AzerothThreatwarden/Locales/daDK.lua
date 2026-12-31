@@ -81,6 +81,7 @@ ns.Locale.Register("daDK", {
 	HELP_RESET = "nulstil vinduets position, størrelse og skala",
 	HELP_SETTINGS = "åbn indstillingerne",
 	HELP_ABOUT = "åbn siden Info",
+	HELP_LEGEND = "åbn forklaringen af farver og symboler",
 	HELP_DEBUG = "åbn diagnoserapporten",
 	HELP_HELP = "vis kommandoerne",
 	HELP_DEMO = "afspil en opdigtet kamp for at prøve monitoren (/atw demo stop afslutter den)",
@@ -527,6 +528,8 @@ ns.Locale.Register("daDK", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Indstillinger",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Forklaring",
+	LEGEND_FAILED = "Forklaringen kan ikke åbnes lige nu.",
 	SET_APPEARANCE = "Udseende",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

@@ -1055,7 +1055,7 @@ end
 -- pending closing of its show rule is cancelled.
 function Window:OpenPage(page)
 	if not ns.SettingsWindow then return end
-	ns.SettingsWindow.Open((page == "about" or page == "features") and page or "settings")
+	ns.SettingsWindow.Open(page)
 end
 
 -- Returns true, or false and the reason ("read-only").

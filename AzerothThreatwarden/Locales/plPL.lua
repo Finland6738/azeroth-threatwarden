@@ -81,6 +81,7 @@ ns.Locale.Register("plPL", {
 	HELP_RESET = "zresetuj pozycję, rozmiar i skalę okna",
 	HELP_SETTINGS = "otwórz ustawienia",
 	HELP_ABOUT = "otwórz stronę Info",
+	HELP_LEGEND = "otwórz legendę kolorów i symboli",
 	HELP_DEBUG = "otwórz raport diagnostyczny",
 	HELP_HELP = "wypisz polecenia",
 	HELP_DEMO = "odtwórz wymyśloną walkę, aby wypróbować monitor (/atw demo stop ją kończy)",
@@ -527,6 +528,8 @@ ns.Locale.Register("plPL", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "Ustawienia",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legenda",
+	LEGEND_FAILED = "Nie można teraz otworzyć legendy.",
 	SET_APPEARANCE = "Wygląd",
 	SET_THEME = "Motyw",
 	THEME_NEBULA = "Nebula",

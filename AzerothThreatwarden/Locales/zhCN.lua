@@ -83,6 +83,7 @@ ns.Locale.Register("zhCN", {
 	HELP_RESET = "重置窗口的位置、大小和缩放",
 	HELP_SETTINGS = "打开设置",
 	HELP_ABOUT = "打开信息页面",
+	HELP_LEGEND = "打开颜色和符号图例",
 	HELP_DEBUG = "打开诊断报告",
 	HELP_HELP = "列出命令",
 	HELP_DEMO = "播放一场虚构的战斗来试用监视（/atw demo stop 结束）",
@@ -529,6 +530,8 @@ ns.Locale.Register("zhCN", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "设置",
 	PAGE_ABOUT = "信息",
+	PAGE_LEGEND = "图例",
+	LEGEND_FAILED = "现在无法打开图例。",
 	SET_APPEARANCE = "外观",
 	SET_THEME = "主题",
 	THEME_NEBULA = "Nebula",

@@ -157,8 +157,8 @@ Requires **World of Warcraft: Forever** (`## Interface: 16001`); no other client
 
 1. Download the zip of the [latest release](https://github.com/Finland6738/azeroth-threatwarden/releases/latest)
    (`AzerothThreatwarden-….zip`, not the *Source code* archives).
-2. Extract all four folders, `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`,
-   `AzerothThreatwarden_Vigilwarden` and `AzerothThreatwarden_News`, into `<WoW folder>/_forever_/Interface/AddOns/`.
+2. Extract all five folders, `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`,
+   `AzerothThreatwarden_Vigilwarden`, `AzerothThreatwarden_News` and `AzerothThreatwarden_Legend`, into `<WoW folder>/_forever_/Interface/AddOns/`.
 3. Enable Azeroth Threatwarden in the game's AddOns list. Untick *Plateswarden* there if you prefer the game's
    nameplates, *Vigilwarden* if you do not want its comforts, and *News* if you never want the *What's new* window.
 
@@ -171,6 +171,7 @@ Details, updating and installing from source: [Installation](docs/wiki/Installat
 | `/atw` | shows or hides the window (`/threatwarden` works too) |
 | `/atw demo` | plays an invented fight, to see the monitor without a group |
 | `/atw settings` | opens the Settings window |
+| `/atw legend` | explains every colour, icon and mark of the addon |
 | `/atw mute` | silences the alerts until the end of the fight |
 | `/atw reports` | opens the combat reports |
 | `/atw replay` | replays the latest recorded fight |

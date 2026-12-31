@@ -184,6 +184,7 @@ Commands.LIST = {
 	{ name = "reset", help = "HELP_RESET", run = function() report(ns.Window:Reset(), "CMD_RESET") end },
 	{ name = "settings", help = "HELP_SETTINGS", run = function() ns.Window:OpenPage("settings") end },
 	{ name = "about", help = "HELP_ABOUT", run = function() ns.Window:OpenPage("about") end },
+	{ name = "legend", help = "HELP_LEGEND", feature = "legend", run = function() ns.Window:OpenPage("legend") end },
 	{ name = "debug", help = "HELP_DEBUG", run = function() ns.Diagnostics.Show() end },
 	{ name = "help", help = "HELP_HELP", run = function() Commands.Help() end },
 	{ name = "demo", help = "HELP_DEMO", feature = "monitor", version = "v0.2.0", window = true,

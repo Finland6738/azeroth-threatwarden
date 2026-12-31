@@ -81,6 +81,7 @@ ns.Locale.Register("nbNO", {
 	HELP_RESET = "tilbakestill vinduets posisjon, størrelse og skala",
 	HELP_SETTINGS = "åpne innstillingene",
 	HELP_ABOUT = "åpne Info-siden",
+	HELP_LEGEND = "åpne forklaringen av farger og symboler",
 	HELP_DEBUG = "åpne diagnoserapporten",
 	HELP_HELP = "vis kommandoene",
 	HELP_DEMO = "spill en oppdiktet kamp for å prøve monitoren (/atw demo stop avslutter den)",
@@ -527,6 +528,8 @@ ns.Locale.Register("nbNO", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Innstillinger",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Forklaring",
+	LEGEND_FAILED = "Forklaringen kan ikke åpnes nå.",
 	SET_APPEARANCE = "Utseende",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

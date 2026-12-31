@@ -23,15 +23,16 @@ local function A() return AzerothThreatwarden end
 -- `news` (M25.3) is on from v0.24.0 (M25.R, owner's answer of 2026-12-21, SPEC-09 Q162).
 -- `timetopull`, `preaggro` and `coachflee` are on from v1.0.0 (owner's decision of 2026-12-22, SPEC-09 Q31, Q151): every switch is
 -- on; `coachflee` stays silent while `Abilities.CREATURE` has no number for *humanoid* (probe P16).
+-- `legend` (M18.15, the in-game legend) is on from the start (owner's approval of 2026-12-31).
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "ccannounce", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "direction", "explain", "export", "featuretoggles", "groupdistance", "heatmap",
-	"monitor", "multitarget", "news",
+	"legend", "monitor", "multitarget", "news",
 	"plates", "platethreat", "poolalert", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true, coachpet = true, vigilwarden = true, explain = true,
 	cursorthreat = true, alertflash = true, rangebands = true, proximity = true, restguard = true, clicktarget = true,
 	direction = true, groupdistance = true, ccannounce = true, poolalert = true, featuretoggles = true, news = true,
-	timetopull = true, preaggro = true, coachflee = true }
+	timetopull = true, preaggro = true, coachflee = true, legend = true }
 
 local function switchNames()
 	local names = {}

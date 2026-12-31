@@ -75,6 +75,10 @@ flowchart LR
         NWUI["Offer, News"]
     end
 
+    subgraph LGM["AzerothThreatwarden_Legend/ (loaded on demand)"]
+        LGUI["Legend, Samples"]
+    end
+
     SV[("SavedVariables<br/>AzerothThreatwardenDB<br/>AzerothThreatwardenCharDB")]
 
     EV --> INIT
@@ -86,6 +90,7 @@ flowchart LR
     TT --> SCAN --> MODEL --> STATE
     COMPAT --> PLR --> PWUI
     WN["WhatsNew (M25)"] -. loads .-> NWUI
+    SET -. loads .-> LGUI
     COMPAT --> WN
     STATE --> BUS
     BUS --> LIST
@@ -175,6 +180,7 @@ copied from Azeroth Accord and renamed; each copied file says so in its header.
 | `AzerothThreatwarden_Vigilwarden/UI/PoolAlert.lua` | the window of the pool alert: *MOVE!* between chevrons, six segments, the school and *hypothesis*; locked and without the mouse in play, moved out of combat with the mouse or the arrow keys; its group on the *Vigilwarden* card ([SPEC-12 §2.4-§2.6](specs/SPEC-12-cc-announcement-and-pool-alert.md), Italian) | M24.6 (module interface 4) |
 | `Data/FeatureToggles.lua` | the functions the player sees, as data: the key that turns each one off (its own of before, or one of the twelve `settings.features.*`), the developer switch, the module and the functions it needs, whether it works now and, if not, the first reason; the choice written, and all but the optional ones turned on, one a frame; its section of `/atw debug`; no frame, no event and no listener ([SPEC-03 §8](specs/SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23), Italian, [ADR 0034](adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)) | M23.2 (switch `featuretoggles`, on from `v0.23.0`; the page is M23.3) |
 | `Data/WhatsNew.lua`, `AzerothThreatwarden_News/` (`Module.lua`, `Data/Offer.lua`, `UI/News.lua`) | the *What's new* popup ([ADR 0036](adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md), [SPEC-13](specs/SPEC-13-whats-new-popup.md), Italian): in the core whether there is news after an update, whether the moment is quiet, the loading of the folder and the last version seen, with no frame, event or listener and a 1 Hz tick only while there is something to show; in the folder, which the game does not load at the login, which versions an opening offers (the texts are M25.4, the window M25.5) | M25.3 (switch `news`, off; the folder is not in the package until M25.R) |
+| `UI/LegendPage.lua`, `AzerothThreatwarden_Legend/` (`Module.lua`, `Data/Texts.lua`, `UI/Samples.lua`, `UI/Legend.lua`) | the in-game legend ([ADR 0041](adr/0041-the-legend-is-a-folder-loaded-when-its-page-is-opened.md), [SPEC-03 §4.12](specs/SPEC-03-threat-monitor-ui.md#412-la-legenda-m1815), Italian): in the core the page of the Settings window, `/atw legend` and the loading of the folder; in the folder its 25 languages, the samples made with the core's widgets and tokens and the rows with the condition of each | M18.15 (switch `legend`) |
 | `AzerothThreatwarden_Plateswarden/` (`Module.lua`, `UI/Plates.lua`, `UI/PlateParts.lua`, `UI/PlateThreat.lua`, `UI/CallIcon.lua`) | the module addon the player can untick ([ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)): its own frame on each enemy plate with the game's unit frame hidden under it, health, name, cast bar, the threat badge and advice, the call icon; it draws from the core's data and reads nothing of the game itself | M14.4–M14.6, M15.3–M15.5, M18.5 |
 | `Data/Vigil.lua`, `AzerothThreatwarden_Vigilwarden/` (`Module.lua`, `UI/Vigil.lua`) | the module addon of the comforts ([ADR 0031](adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md), [SPEC-11 §3](specs/SPEC-11-vigilwarden.md), Italian): in the core its version, its state, the list of its parts and its section of `/atw debug`; in the module the view that starts and stops the parts. `JoinModule` refuses it while its switch is off (`ns.MODULE_SWITCH`) | M20.3 (switch `vigilwarden`, on from `v0.21.0`, the first release whose zip has the folder) |
 

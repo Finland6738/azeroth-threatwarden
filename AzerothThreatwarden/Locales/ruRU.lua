@@ -81,6 +81,7 @@ ns.Locale.Register("ruRU", {
 	HELP_RESET = "сбросить положение, размер и масштаб окна",
 	HELP_SETTINGS = "открыть настройки",
 	HELP_ABOUT = "открыть страницу «Инфо»",
+	HELP_LEGEND = "открыть легенду цветов и значков",
 	HELP_DEBUG = "открыть диагностический отчёт",
 	HELP_HELP = "список команд",
 	HELP_DEMO = "запустить выдуманный бой, чтобы опробовать монитор (/atw demo stop завершает его)",
@@ -527,6 +528,8 @@ ns.Locale.Register("ruRU", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Настройки",
 	PAGE_ABOUT = "Инфо",
+	PAGE_LEGEND = "Легенда",
+	LEGEND_FAILED = "Сейчас нельзя открыть легенду.",
 	SET_APPEARANCE = "Внешний вид",
 	SET_THEME = "Тема",
 	THEME_NEBULA = "Nebula",

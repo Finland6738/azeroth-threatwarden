@@ -1,0 +1,68 @@
+## Interface: 16001
+## Title: Azeroth Threatwarden: Legend
+## Notes: The legend: every colour, icon, mark and symbol of the addon, explained. The addon loads it only when you open it.
+## Notes-itIT: La legenda: ogni colore, icona, segno e simbolo dell'addon, spiegato. L'addon la carica solo quando la apri.
+## Notes-deDE: Die Legende: alle Farben, Symbole und Zeichen des Addons erklärt. Das Addon lädt sie nur beim Öffnen.
+## Notes-frFR: La légende : chaque couleur, icône et symbole de l'addon, expliqué. L'addon ne la charge que quand tu l'ouvres.
+## Notes-esES: La leyenda: cada color, icono y símbolo del addon, explicado. El addon solo la carga al abrirla.
+## Notes-esMX: La leyenda: cada color, icono y símbolo del addon, explicado. El addon solo la carga al abrirla.
+## Notes-ptBR: A legenda: cada cor, ícone e símbolo do addon, explicado. O addon só a carrega quando você a abre.
+## Notes-ruRU: Легенда: все цвета, значки и символы аддона с пояснениями. Аддон загружает её только при открытии.
+## Notes-ukUA: Легенда: усі кольори, значки та символи аддона з поясненнями. Аддон завантажує її лише під час відкриття.
+## Notes-elGR: Το υπόμνημα: κάθε χρώμα, εικονίδιο και σύμβολο του addon, με εξήγηση. Φορτώνεται μόνο όταν το ανοίγεις.
+## Notes-viVN: Chú giải: mọi màu sắc, biểu tượng và ký hiệu của addon. Addon chỉ tải khi bạn mở.
+## Notes-idID: Legenda: setiap warna, ikon, dan simbol addon, dijelaskan. Addon hanya memuatnya saat kamu membukanya.
+## Notes-zhCN: 图例：解释插件的每种颜色、图标、标记和符号。仅在打开时加载。
+## Notes-zhTW: 圖例：說明插件的每種顏色、圖示、標記和符號。僅在開啟時載入。
+## Notes-koKR: 범례: 애드온의 모든 색상, 아이콘, 표시와 기호를 설명합니다. 열 때만 불러옵니다.
+## Notes-jaJP: 凡例：アドオンのすべての色、アイコン、記号の説明。開いたときにだけ読み込みます。
+## Notes-plPL: Legenda: każdy kolor, ikona i symbol addonu z objaśnieniem. Addon wczytuje ją tylko po otwarciu.
+## Notes-csCZ: Legenda: každá barva, ikona a symbol addonu s vysvětlením. Addon ji načte jen při otevření.
+## Notes-roRO: Legenda: fiecare culoare, pictogramă și simbol al addonului, explicat. Se încarcă doar când o deschizi.
+## Notes-huHU: Jelmagyarázat: az addon minden színe, ikonja és jele. Az addon csak megnyitáskor tölti be.
+## Notes-trTR: Açıklamalar: eklentinin her rengi, simgesi ve işareti. Eklenti onu yalnızca açtığında yükler.
+## Notes-nlNL: De legenda: elke kleur, elk pictogram en symbool van de addon uitgelegd. Wordt alleen geladen als je hem opent.
+## Notes-svSE: Förklaringen: varje färg, ikon och symbol i addonet. Addonet laddar den bara när du öppnar den.
+## Notes-daDK: Forklaringen: hver farve, ikon og symbol i addonet. Addonet indlæser den kun, når du åbner den.
+## Notes-nbNO: Forklaringen: hver farge, ikon og symbol i addonet. Addonet laster den bare når du åpner den.
+## Notes-fiFI: Selitteet: lisäosan jokainen väri, kuvake ja merkki selitettynä. Ladataan vain, kun avaat ne.
+## Author: Finland6738
+## Version: @project-version@
+## Dependencies: AzerothThreatwarden
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\AzerothThreatwarden\Media\logo_64
+## X-Website: https://github.com/Finland6738/azeroth-threatwarden
+## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.
+## X-License: GPL-3.0
+# The in-game legend of Azeroth Threatwarden (M18.15, SPEC-03 §4.12): the game does not load it at the login, the core does
+# when the page Legend of the Settings window is opened. No SavedVariables, no media of its own.
+
+Module.lua
+Data\Texts.lua
+Locales\enUS.lua
+Locales\itIT.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\ukUA.lua
+Locales\elGR.lua
+Locales\viVN.lua
+Locales\idID.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Locales\koKR.lua
+Locales\jaJP.lua
+Locales\plPL.lua
+Locales\csCZ.lua
+Locales\roRO.lua
+Locales\huHU.lua
+Locales\trTR.lua
+Locales\nlNL.lua
+Locales\svSE.lua
+Locales\daDK.lua
+Locales\nbNO.lua
+Locales\fiFI.lua
+UI\Samples.lua
+UI\Legend.lua

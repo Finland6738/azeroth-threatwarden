@@ -131,6 +131,9 @@
 --                    something to show and loads the folder AzerothThreatwarden_News, which joins only while this is on. It
 --                    also needs the player's own switch (settings.features.news, on); off, nothing is asked, read or written, no tick
 --                    starts and there is no section of /atw debug; the keys exist anyway   M25.3; M25.R, on since v0.24.0 (SPEC-09 Q162)
+--   legend           the in-game legend (M18.15, SPEC-03 §4.13): UI/LegendPage.lua, the page *Legend* of the Settings window
+--                    and /atw legend; the folder AzerothThreatwarden_Legend joins only while this is on. Off, there is no page
+--                    and the command says it is not there
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -175,6 +178,7 @@ local Features = {
 	poolalert = true,
 	featuretoggles = true,
 	news = true,
+	legend = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

@@ -82,6 +82,7 @@ ns.Locale.Register("viVN", {
 	HELP_RESET = "đặt lại vị trí, kích thước và tỉ lệ cửa sổ",
 	HELP_SETTINGS = "mở cài đặt",
 	HELP_ABOUT = "mở trang Thông tin",
+	HELP_LEGEND = "mở chú giải màu sắc và ký hiệu",
 	HELP_DEBUG = "mở báo cáo chẩn đoán",
 	HELP_HELP = "liệt kê các lệnh",
 	HELP_DEMO = "chạy một trận đánh giả để thử bảng theo dõi (/atw demo stop để dừng)",
@@ -528,6 +529,8 @@ ns.Locale.Register("viVN", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Cài đặt",
 	PAGE_ABOUT = "Thông tin",
+	PAGE_LEGEND = "Chú giải",
+	LEGEND_FAILED = "Hiện không mở được chú giải.",
 	SET_APPEARANCE = "Giao diện",
 	SET_THEME = "Chủ đề",
 	THEME_NEBULA = "Nebula",

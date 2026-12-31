@@ -83,6 +83,7 @@ ns.Locale.Register("trTR", {
 	HELP_RESET = "pencerenin konumunu, boyutunu ve ölçeğini sıfırla",
 	HELP_SETTINGS = "ayarları aç",
 	HELP_ABOUT = "Bilgi sayfasını aç",
+	HELP_LEGEND = "renk ve simge açıklamalarını aç",
 	HELP_DEBUG = "tanılama raporunu aç",
 	HELP_HELP = "komutları listele",
 	HELP_DEMO = "monitörü denemek için uydurma bir savaş oynat (/atw demo stop bitirir)",
@@ -529,6 +530,8 @@ ns.Locale.Register("trTR", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "Ayarlar",
 	PAGE_ABOUT = "Bilgi",
+	PAGE_LEGEND = "Açıklamalar",
+	LEGEND_FAILED = "Açıklamalar şu anda açılamıyor.",
 	SET_APPEARANCE = "Görünüm",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

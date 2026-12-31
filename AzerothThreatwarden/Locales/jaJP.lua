@@ -84,6 +84,7 @@ ns.Locale.Register("jaJP", {
 	HELP_RESET = "ウィンドウの位置、サイズ、拡大率をリセット",
 	HELP_SETTINGS = "設定を開く",
 	HELP_ABOUT = "情報ページを開く",
+	HELP_LEGEND = "色とマークの説明を開く",
 	HELP_DEBUG = "診断レポートを開く",
 	HELP_HELP = "コマンドの一覧",
 	HELP_DEMO = "架空の戦闘を再生してモニターを試す（/atw demo stop で終了）",
@@ -530,6 +531,8 @@ ns.Locale.Register("jaJP", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "設定",
 	PAGE_ABOUT = "情報",
+	PAGE_LEGEND = "ガイド",
+	LEGEND_FAILED = "今はガイドを開けません。",
 	SET_APPEARANCE = "外観",
 	SET_THEME = "テーマ",
 	THEME_NEBULA = "Nebula",

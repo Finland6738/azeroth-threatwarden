@@ -83,6 +83,7 @@ ns.Locale.Register("koKR", {
 	HELP_RESET = "창의 위치, 크기, 배율 초기화",
 	HELP_SETTINGS = "설정 열기",
 	HELP_ABOUT = "정보 페이지 열기",
+	HELP_LEGEND = "색상과 기호 범례 열기",
 	HELP_DEBUG = "진단 보고서 열기",
 	HELP_HELP = "명령어 목록 보기",
 	HELP_DEMO = "가상의 전투를 재생해 모니터 체험하기(/atw demo stop으로 종료)",
@@ -529,6 +530,8 @@ ns.Locale.Register("koKR", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "설정",
 	PAGE_ABOUT = "정보",
+	PAGE_LEGEND = "범례",
+	LEGEND_FAILED = "지금은 범례를 열 수 없습니다.",
 	SET_APPEARANCE = "외형",
 	SET_THEME = "테마",
 	THEME_NEBULA = "Nebula",

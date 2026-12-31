@@ -83,6 +83,7 @@ ns.Locale.Register("fiFI", {
 	HELP_RESET = "palauta ikkunan sijainti, koko ja mittakaava",
 	HELP_SETTINGS = "avaa asetukset",
 	HELP_ABOUT = "avaa Tietoja-sivu",
+	HELP_LEGEND = "avaa värien ja merkkien selitteet",
 	HELP_DEBUG = "avaa vianmääritysraportti",
 	HELP_HELP = "luettele komennot",
 	HELP_DEMO = "toista keksitty taistelu seurannan kokeilemiseksi (/atw demo stop lopettaa sen)",
@@ -529,6 +530,8 @@ ns.Locale.Register("fiFI", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Asetukset",
 	PAGE_ABOUT = "Tietoja",
+	PAGE_LEGEND = "Selitteet",
+	LEGEND_FAILED = "Selitteitä ei voi nyt avata.",
 	SET_APPEARANCE = "Ulkoasu",
 	SET_THEME = "Teema",
 	THEME_NEBULA = "Nebula",

@@ -11,8 +11,8 @@
 -- character (`char.ui.settings.size`, `.pos`) and wins; /atw reset takes both away (SettingsWindow.Reset). The lock and
 -- the scale are the Monitor window's. Esc closes it. It does not open by itself, after a /reload either.
 --
---   SettingsWindow.Open(page)   builds, shows and raises it, on `page` ("settings" | "features" | "about"; nil: the page seen
---                               last; "features" only with the switch `featuretoggles`, else Settings)
+--   SettingsWindow.Open(page)   builds, shows and raises it, on `page` ("settings" | "features" | "legend" | "about"; nil:
+--                               the page seen last; one that is not there, its switch off, is Settings)
 --   SettingsWindow.Close() / Toggle() / IsShown()
 --   SettingsWindow.View()       the view of UI/Settings.lua, nil until the first opening
 --   SettingsWindow.DefaultSize(sw, sh)   the proportional size on a sw x sh screen (window units)
@@ -201,8 +201,8 @@ function SettingsWindow.IsShown() return SettingsWindow.frame ~= nil and Setting
 function SettingsWindow.Open(page)
 	if not ns.Settings then return nil end
 	if page ~= nil then
-		-- "features" only while the page is there (the switch `featuretoggles`); any other word is Settings
-		page = (page == "about" or (page == "features" and ns.Settings.HasPage("features"))) and page or "settings"
+		-- a page that is there (Features and Legend have a switch); any other word is Settings
+		page = ns.Settings.HasPage(page) and page or "settings"
 		SettingsWindow.page = page      -- shown also when the character's data cannot be written
 		save(PAGE_PATH, page)
 	end

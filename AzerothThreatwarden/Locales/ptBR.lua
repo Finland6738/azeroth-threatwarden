@@ -82,6 +82,7 @@ ns.Locale.Register("ptBR", {
 	HELP_RESET = "redefinir a posição, o tamanho e a escala da janela",
 	HELP_SETTINGS = "abrir os ajustes",
 	HELP_ABOUT = "abrir a página Info",
+	HELP_LEGEND = "abrir a legenda de cores e símbolos",
 	HELP_DEBUG = "abrir o relatório de diagnóstico",
 	HELP_HELP = "listar os comandos",
 	HELP_DEMO = "rodar um combate inventado para testar o monitor (/atw demo stop encerra)",
@@ -528,6 +529,8 @@ ns.Locale.Register("ptBR", {
 	-- Ajustes (SPEC-03 §5)
 	PAGE_SETTINGS = "Ajustes",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legenda",
+	LEGEND_FAILED = "Não é possível abrir a legenda agora.",
 	SET_APPEARANCE = "Aparência",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

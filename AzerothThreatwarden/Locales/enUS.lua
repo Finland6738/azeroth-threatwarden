@@ -85,6 +85,7 @@ ns.Locale.Register("enUS", {
 	HELP_RESET = "reset the window's position, size and scale",
 	HELP_SETTINGS = "open the settings",
 	HELP_ABOUT = "open the Info page",
+	HELP_LEGEND = "open the legend of colours and symbols",
 	HELP_DEBUG = "open the diagnostic report",
 	HELP_HELP = "list the commands",
 	HELP_DEMO = "play an invented fight to try the monitor (/atw demo stop ends it)",
@@ -534,6 +535,8 @@ ns.Locale.Register("enUS", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "Settings",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legend",
+	LEGEND_FAILED = "The legend cannot be opened now.",
 	SET_APPEARANCE = "Appearance",
 	SET_THEME = "Theme",
 	THEME_NEBULA = "Nebula",

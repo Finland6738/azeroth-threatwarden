@@ -82,6 +82,7 @@ ns.Locale.Register("huHU", {
 	HELP_RESET = "az ablak helyzetének, méretének és nagyításának visszaállítása",
 	HELP_SETTINGS = "a beállítások megnyitása",
 	HELP_ABOUT = "az Info oldal megnyitása",
+	HELP_LEGEND = "a színek és jelek magyarázatának megnyitása",
 	HELP_DEBUG = "a diagnosztikai jelentés megnyitása",
 	HELP_HELP = "a parancsok listája",
 	HELP_DEMO = "kitalált harc lejátszása a monitor kipróbálásához (/atw demo stop leállítja)",
@@ -528,6 +529,8 @@ ns.Locale.Register("huHU", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "Beállítások",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Jelmagyarázat",
+	LEGEND_FAILED = "A jelmagyarázat most nem nyitható meg.",
 	SET_APPEARANCE = "Megjelenés",
 	SET_THEME = "Téma",
 	THEME_NEBULA = "Nebula",

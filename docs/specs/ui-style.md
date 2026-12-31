@@ -441,6 +441,19 @@ subito, anche con il tooltip aperto.
 
 ![Il tooltip di una riga in Aurora (anteprima di progetto)](mockups/previews/monitor-values-aurora-it.webp)
 
+### 3.18 La legenda (M18.15)
+
+La pagina *Legenda* della finestra Settings ([SPEC-03 §4.12](SPEC-03-threat-monitor-ui.md#412-la-legenda-m1815)). Disegno approvato
+dal proprietario il 2026-12-31.
+
+| Parte | Aspetto |
+|---|---|
+| Schede | un `Segmented` a cinque voci sopra le colonne: *Stati e valori*, *In combattimento*, *Targhette*, *Vigilwarden*, *Dopo il combattimento*; va su più righe quando non ci sta |
+| Card | come quelle di Settings (`Settings.StackCard`), in due colonne quando c'è posto; titolo in `H2`, eventuale nota in `Small` `text-3` |
+| Riga | a sinistra i **campioni** (128 pt, 96 in una card stretta), a destra la frase in `Body` `text-2`; se accanto restano meno di 130 pt la frase va sotto |
+| Campioni | gli stessi widget, fogli di icone e token dell'interfaccia (badge di stato, barra della threat, parole dei segni, icone di chiamata, font dei nomi): nessun colore e nessuna immagine propri, così seguono tema, tavolozza e *Segni* |
+| Segni e forme scure | il segno del rischio più vicino e gli archi dietro la telecamera hanno l'inchiostro scuro che hanno sulle targhette, su fondo scuro |
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -767,6 +780,7 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M21.5** pannello della vicinanza, segni, token, anteprime | §3 (righe da pool), §8 (icone) | §3.13, §4.4; [SPEC-11 §6.5](SPEC-11-vigilwarden.md#65-il-pannello-disposizione-in-punti-e-token) |
 | **M24.6** finestra dell'allarme pozza, icone delle scuole, anteprime | §3 (card), §8 (icone) | §3.15, §4.3, §4.4; [SPEC-12 §2.4](SPEC-12-cc-announcement-and-pool-alert.md#24-la-finestra-uipoolalertlua-in-vigilwarden-m246) |
 | **M18.8** tooltip con i colori del tema, anteprime | §3 (tooltip) | §3.17, §4.3, §4.5 |
+| **M18.15** la pagina *Legenda* | §3 (card) | §3.18; [SPEC-03 §4.12](SPEC-03-threat-monitor-ui.md#412-la-legenda-m1815) |
 | **M25.5** finestra del popup delle novità, logo, font, anteprime | §3 (dialogo) | §3.16; [SPEC-13 §2, §8](SPEC-13-whats-new-popup.md#2-che-cosa-si-vede) |
 
 ## 7. Cosa non è verificato nel client

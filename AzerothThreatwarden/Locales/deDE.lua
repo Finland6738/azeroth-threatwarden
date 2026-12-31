@@ -81,6 +81,7 @@ ns.Locale.Register("deDE", {
 	HELP_RESET = "Position, Größe und Skalierung des Fensters zurücksetzen",
 	HELP_SETTINGS = "die Optionen öffnen",
 	HELP_ABOUT = "die Info-Seite öffnen",
+	HELP_LEGEND = "die Legende der Farben und Symbole öffnen",
 	HELP_DEBUG = "den Diagnosebericht öffnen",
 	HELP_HELP = "die Befehle auflisten",
 	HELP_DEMO = "einen erfundenen Kampf abspielen, um den Monitor auszuprobieren (/atw demo stop beendet ihn)",
@@ -527,6 +528,8 @@ ns.Locale.Register("deDE", {
 	-- Optionen (SPEC-03 §5)
 	PAGE_SETTINGS = "Einstellungen",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legende",
+	LEGEND_FAILED = "Die Legende kann gerade nicht geöffnet werden.",
 	SET_APPEARANCE = "Aussehen",
 	SET_THEME = "Thema",
 	THEME_NEBULA = "Nebula",

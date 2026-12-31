@@ -13,6 +13,7 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw reset` | puts the window's position, size and scale back to the defaults, turns [Auto height](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#the-height-of-the-window) on again and shows it in the centre; the [Settings window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#the-settings-window) goes back to its proportional size |
 | `/atw settings` | opens the [Settings window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#the-settings-window) |
 | `/atw about` | opens its [Info](https://github.com/Finland6738/azeroth-threatwarden/wiki/About) page |
+| `/atw legend` | opens the [Legend](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#legend) page: what every colour, icon and mark means |
 | `/atw debug` | opens the [diagnostic report](https://github.com/Finland6738/azeroth-threatwarden/wiki/Reporting-Bugs-and-Feedback), ready to copy (always in English) |
 | `/atw help` | lists the commands |
 | `/atw demo` | starts [demo mode](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#demo-mode), an invented fight (typed again, stops it). With the Threat Monitor window turned off in the [Features page](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#features)  it says so |

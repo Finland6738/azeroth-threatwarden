@@ -22,7 +22,8 @@ ROOT = os.path.dirname(TOOLS)
 SOURCE = os.path.join(ROOT, "AzerothThreatwarden")
 INI = os.path.join(TOOLS, "local.ini")
 NAME = "AzerothThreatwarden"
-FOLDERS = [NAME, NAME + "_Plateswarden", NAME + "_Vigilwarden", NAME + "_News"]   # the addon, its modules (ADR 0026, 0031, 0036)
+FOLDERS = [NAME, NAME + "_Plateswarden", NAME + "_Vigilwarden", NAME + "_News",
+           NAME + "_Legend"]   # the addon, its modules (ADR 0026, 0031, 0036, M18.15)
 
 
 def main():

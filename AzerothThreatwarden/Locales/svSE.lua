@@ -81,6 +81,7 @@ ns.Locale.Register("svSE", {
 	HELP_RESET = "återställ fönstrets position, storlek och skala",
 	HELP_SETTINGS = "öppna inställningarna",
 	HELP_ABOUT = "öppna Info-sidan",
+	HELP_LEGEND = "öppna förklaringen av färger och symboler",
 	HELP_DEBUG = "öppna diagnosrapporten",
 	HELP_HELP = "lista kommandona",
 	HELP_DEMO = "spela en påhittad strid för att prova monitorn (/atw demo stop avslutar den)",
@@ -527,6 +528,8 @@ ns.Locale.Register("svSE", {
 	-- Settings (SPEC-03 §5)
 	PAGE_SETTINGS = "Inställningar",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Förklaring",
+	LEGEND_FAILED = "Förklaringen kan inte öppnas just nu.",
 	SET_APPEARANCE = "Utseende",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

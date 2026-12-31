@@ -31,7 +31,7 @@ local TEXT = {
 	},
 }
 
-local NAMES = { "show", "hide", "lock", "unlock", "reset", "settings", "about", "debug", "help" }
+local NAMES = { "show", "hide", "lock", "unlock", "reset", "settings", "about", "legend", "debug", "help" }
 
 for _, code in ipairs({ "enUS", "itIT" }) do
 	local T = TEXT[code]

@@ -156,3 +156,4 @@ UI\ExportBox.lua
 UI\DeleteBox.lua
 UI\ReplayWindow.lua
 UI\About.lua
+UI\LegendPage.lua

@@ -29,6 +29,9 @@ it is* three lines, a step two) and the height of each page stays within the 600
 (its width, the rooms of each text, the line heights, the fixed parts of the two pages) are read from `News.METRICS` and
 `News.FONTS` of AzerothThreatwarden_News/UI/News.lua (M25.5), the very numbers it is drawn with.
 
+And the legend (M18.15) the 25 files of AzerothThreatwarden_Legend/Locales/: every character of every text has a font (the
+text roles of its page).
+
 It also checks the tables themselves: every script of SCRIPT_OF has its row in SCRIPT_FONTS, every role there names a
 font of UI/Assets.lua or "game".
 
@@ -606,6 +609,19 @@ def run(root, notes=None):
         for own in [script] + (clients if script == "latin" else []):
             problems.extend(f"{where}: {p}" for p in news_fit(code, strings, news.releases, own, fonts, assets, metrics,
                                                                  layout))
+        if script == "latin":
+            for client in clients:
+                problems.extend(f"{where} on a {client} client: {p}"
+                                for p in coverage(code, strings, client, fallback, fonts, assets, cmaps, NEWS_ROLES))
+    # the texts of the legend (M18.15): the same fonts, the text roles of its page
+    legend = os.path.join(root, check_addon.LEGEND, "Locales")
+    for name in sorted(f for f in os.listdir(legend) if f.endswith(".lua")) if os.path.isdir(legend) else []:
+        code = name[:-4]
+        lines = map(check_addon.LOCALE_LINE.match, read(os.path.join(legend, name)).splitlines())
+        strings = {m.group(1): check_addon.unescape(m.group(2)) for m in lines if m}
+        script = script_of.get(code, "latin")
+        where = f"{check_addon.LEGEND}/Locales/{name}"
+        problems.extend(f"{where}: {p}" for p in coverage(code, strings, script, fallback, fonts, assets, cmaps, NEWS_ROLES))
         if script == "latin":
             for client in clients:
                 problems.extend(f"{where} on a {client} client: {p}"

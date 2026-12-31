@@ -84,6 +84,7 @@ ns.Locale.Register("zhTW", {
 	HELP_RESET = "重設視窗的位置、大小和縮放",
 	HELP_SETTINGS = "開啟設定",
 	HELP_ABOUT = "開啟資訊頁面",
+	HELP_LEGEND = "開啟顏色與符號圖例",
 	HELP_DEBUG = "開啟診斷報告",
 	HELP_HELP = "列出指令",
 	HELP_DEMO = "播放一場虛構的戰鬥來試用監控（/atw demo stop 結束）",
@@ -530,6 +531,8 @@ ns.Locale.Register("zhTW", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "設定",
 	PAGE_ABOUT = "資訊",
+	PAGE_LEGEND = "圖例",
+	LEGEND_FAILED = "現在無法開啟圖例。",
 	SET_APPEARANCE = "外觀",
 	SET_THEME = "主題",
 	THEME_NEBULA = "Nebula",

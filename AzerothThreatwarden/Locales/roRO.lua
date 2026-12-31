@@ -82,6 +82,7 @@ ns.Locale.Register("roRO", {
 	HELP_RESET = "resetează poziția, mărimea și scara ferestrei",
 	HELP_SETTINGS = "deschide setările",
 	HELP_ABOUT = "deschide pagina Info",
+	HELP_LEGEND = "deschide legenda culorilor și simbolurilor",
 	HELP_DEBUG = "deschide raportul de diagnostic",
 	HELP_HELP = "listează comenzile",
 	HELP_DEMO = "rulează o luptă inventată ca să încerci monitorul (/atw demo stop o oprește)",
@@ -528,6 +529,8 @@ ns.Locale.Register("roRO", {
 	-- Settings (SPEC-03 §5): the two pages of the tab and of the game's panel
 	PAGE_SETTINGS = "Setări",
 	PAGE_ABOUT = "Info",
+	PAGE_LEGEND = "Legendă",
+	LEGEND_FAILED = "Legenda nu poate fi deschisă acum.",
 	SET_APPEARANCE = "Aspect",
 	SET_THEME = "Temă",
 	THEME_NEBULA = "Nebula",

@@ -81,6 +81,7 @@ ns.Locale.Register("frFR", {
 	HELP_RESET = "réinitialiser la position, la taille et l'échelle de la fenêtre",
 	HELP_SETTINGS = "ouvrir les réglages",
 	HELP_ABOUT = "ouvrir la page Infos",
+	HELP_LEGEND = "ouvrir la légende des couleurs et symboles",
 	HELP_DEBUG = "ouvrir le rapport de diagnostic",
 	HELP_HELP = "lister les commandes",
 	HELP_DEMO = "jouer un combat inventé pour essayer le moniteur (/atw demo stop l'arrête)",
@@ -527,6 +528,8 @@ ns.Locale.Register("frFR", {
 	-- Réglages (SPEC-03 §5)
 	PAGE_SETTINGS = "Réglages",
 	PAGE_ABOUT = "Infos",
+	PAGE_LEGEND = "Légende",
+	LEGEND_FAILED = "La légende ne peut pas s’ouvrir pour le moment.",
 	SET_APPEARANCE = "Apparence",
 	SET_THEME = "Thème",
 	THEME_NEBULA = "Nebula",

@@ -152,7 +152,7 @@ per **account** (gusti della persona, come in Accord); la finestra è per **pers
 | `ui.autoHeight` | booleano | `true` | — | la finestra del Monitor segue le righe (M8.4b, §3.12, [SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b)) |
 | `ui.maxRows` | intero | `10` | 3–25 | righe al massimo con l'altezza automatica (M8.4b) |
 | `ui.lastTab` | stringa | `"monitor"` | enum `Config.TABS` = `monitor`, `settings` (`reports` da M4) | scheda aperta per ultima fino a M18.10; da M18.11 il Monitor ha una sola pagina e il valore salvato resta, non letto e non riscritto |
-| `ui.lastPage` | stringa | `"settings"` | enum `settings`, `about` | pagina di Settings (selettore a pillole), dalla M11.1c nella sua finestra |
+| `ui.lastPage` | stringa | `"settings"` | enum `settings`, `features`, `legend`, `about` | pagina di Settings (selettore a pillole), dalla M11.1c nella sua finestra |
 
 Nessun nome di giocatore, gilda o reame nelle impostazioni: i nomi stanno solo nelle sessioni registrate (M4,
 [Q15](SPEC-09-risks-open-questions.md)).
@@ -762,7 +762,7 @@ usano quella di oggi, nel posto di oggi. I predefiniti in `Config.FEATURE_DEFAUL
   alla `v0.22.0` (DAT-21) senza proteggere nulla: quella versione lascia stare le chiavi che non conosce (§3.4, punto 7).
 - I tre preset hanno `true` per le quattro chiavi dei profili.
 - `char.ui.lastPage` accetta anche `features` (`Config.PAGES`, M23.3), senza schema nuovo del personaggio: una versione
-  precedente la riporta a `settings`, e non è una scelta che si perde.
+  precedente la riporta a `settings`, e non è una scelta che si perde. Lo stesso per `legend` (M18.15).
 - Non si salvano: perché una funzione non si può usare, quante sono accese, a che punto è il pulsante.
 
 ### 3.27 La versione delle novità e il suo interruttore (M25)

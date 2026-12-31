@@ -49,6 +49,15 @@ Chinese, Japanese or Korean letter counts two). The names of the pages and optio
 your language. `python -I -X utf8 tools/check_news.py` and `tools/check_fonts.py` check them like the rest. A correction is welcome
 in a pull request, which then sets `LANGUAGE_REVIEW` to `"reviewed"`.
 
+## The legend's texts
+
+The [[Legend|Settings#legend]] page has its own folder too, `AzerothThreatwarden_Legend/`, with one file for each of the 25
+languages in its `Locales/`, and `Legend.Register("deDE", { LANGUAGE_REVIEW = "machine" }, function() return { ... } end)`.
+A `%d` or `%s` stays where the sentence needs it (a percent sign in such a sentence is written `%%`). The names of pages,
+functions and states are copied from the core's file of your language. A missing text shows in English. A new language adds
+`<code>.lua` there and its line in `AzerothThreatwarden_Legend/AzerothThreatwarden_Legend.toc`; the tests fail while a
+language of the addon has no such file.
+
 ## Adding a language
 
 1. Copy `enUS.lua` to `<code>.lua`, for example `deDE.lua`.
