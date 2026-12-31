@@ -17,13 +17,13 @@
 --     frame, then at each PLATE_UPDATE of the unit. Forbidden or failing: the plate stays the game's, counted;
 --   * PLATE_REMOVED, an enemy that becomes something else, the plates turned off, PLAYER_LOGOUT: our frame hidden and
 --     the game's unit frame given back (SetAlpha(1)) at once, so the frame goes back to the game's pool clean (NP-03);
---   * the guard (Compat) puts the alpha back when the game raises it and tells this file: more than Plates.LEAK returns
---     in Plates.LEAK_WINDOW seconds for one plate is a *leak*: that plate goes back to the game until its next
---     PLATE_ADDED (SPEC-10 §5.3);
---   * the fallback of §5.3: a blocked action that names the addon in combat while the plates are on means the alpha
---     cannot be set in combat on this client (Compat.Plates.alphaInCombat false): from then on a new enemy in combat
---     keeps the game's plate until the fight ends, and a frame the game shows again in combat is given up (one image
---     per unit, NP-13);
+--   * the guard (Compat) puts the alpha back when the game raises it and tells this file, which only counts it: it
+--     is put back within the same call, so the game's frame is never drawn, and the game does it at every UNIT_FLAGS of
+--     the unit: however often it happens the plate stays ours (SPEC-10 §5.3);
+--   * the fallback of §5.3: a blocked SetAlpha that names the addon in combat while the plates are on (or a blocked
+--     action the client does not name) means the alpha cannot be set in combat on this client
+--     (Compat.Plates.alphaInCombat false): from then on a new enemy in combat keeps the game's plate until the fight
+--     ends, and a frame the game shows again in combat is given up (one image per unit, NP-13);
 --   * the player's threat on the plate (badge, number, change; M15.3) is UI/PlateThreat.lua's: this file tells it when
 --     our frame is shown or hidden and at PLATE_THREAT_CHANGED (Data/PlateThreat.lua, `nil` for every plate);
 --   * the call icon of a loose mob (M18.5) is UI/CallIcon.lua's: told at the same moments, since the advice line says
@@ -67,7 +67,7 @@ PlateFrames.enabled = false   -- the switch was on at login
 PlateFrames.active = false    -- switch, setting, no other addon: the plates are on
 
 -- Counters for /atw debug (numbers only).
-PlateFrames.stats = { made = 0, hides = 0, given = 0, returned = 0, lost = 0, leaks = 0, ["no-frame"] = 0,
+PlateFrames.stats = { made = 0, hides = 0, given = 0, returned = 0, lost = 0, ["no-frame"] = 0,
 	forbidden = 0, error = 0, waiting = 0, blocked = 0, fallback = 0, retries = 0 }
 local stats = PlateFrames.stats
 
@@ -124,8 +124,7 @@ local function make(plate)
 	f:SetScale(scale())
 	f:Hide()
 	f.plate = plate
-	f.unit, f.pending, f.waiting, f.leaked, f.restore = false, false, false, false, false
-	f.leakAt, f.leakCount = 0, 0
+	f.unit, f.pending, f.waiting, f.restore = false, false, false, false
 	frames[plate] = f
 	stats.made = stats.made + 1
 	return f
@@ -233,7 +232,7 @@ local function claim(unit)
 	local before = byUnit[unit]
 	if before and before ~= f then unbind(unit) end                          -- the unit came on another frame
 	byUnit[unit] = f
-	f.unit, f.leaked, f.leakAt, f.leakCount = unit, false, 0, 0
+	f.unit = unit
 	f.restore = false   -- a frame not given back in the fight (§5.3) now carries a live enemy: kept, not restored (#177)
 	return hide(f)
 end
@@ -378,8 +377,8 @@ local function repaint()
 	end
 end
 
--- Compat's guard: the game raised the alpha of a frame the addon keeps hidden ("returned": put back to 0), or put it
--- on screen where the alpha cannot be set now ("lost").
+-- Compat's guard: the game raised the alpha of a frame the addon keeps hidden ("returned": already put back to 0 in
+-- the same call, so never drawn), or put it on screen where the alpha cannot be set now ("lost").
 local function onGuard(plate, how)
 	local f = frames[plate]
 	if not f or not f.unit then return end
@@ -392,17 +391,6 @@ local function onGuard(plate, how)
 		return
 	end
 	stats.returned = stats.returned + 1
-	local now = Compat.Now()
-	if now - f.leakAt > Registry.LEAK_WINDOW then
-		f.leakAt, f.leakCount = now, 1
-	else
-		f.leakCount = f.leakCount + 1
-	end
-	if f.leakCount > Registry.LEAK then
-		stats.leaks = stats.leaks + 1
-		f.leaked = true
-		giveBack(f, false)
-	end
 end
 
 -- After a fight: the plates that waited (§5.3) become ours, the frames that could not be given back are.
@@ -415,7 +403,7 @@ local function afterCombat()
 		local f = byUnit[TOKENS[i]]
 		if f then
 			if f.restore then giveBack(f, false) end
-			if f.waiting and not f.leaked then
+			if f.waiting then
 				local e = Registry.Entry(f.unit)
 				if e and e.kind == "enemy" then hide(f) else unbind(f.unit) end
 			end
@@ -423,12 +411,18 @@ local function afterCombat()
 	end
 end
 
+-- Whether a blocked function may be the alpha of the game's frame: its name says SetAlpha, or the client gives no name
+-- (nil when it hides it, "UNKNOWN()" when it cannot tell), where the fallback is the side that never draws two images.
+local function mayBeAlpha(name)
+	return name == nil or name == "UNKNOWN()" or name:find("SetAlpha", 1, true) ~= nil
+end
+
 -- A blocked or forbidden action that names the addon while the plates are on (Core/Diagnostics.lua): counted; in
--- combat it turns the fallback of §5.3 on.
-local function onAction(_, ours)
+-- combat, when it may be the alpha, it turns the fallback of §5.3 on.
+local function onAction(_, ours, name)
 	if not (ours and PlateFrames.active) then return end
 	stats.blocked = stats.blocked + 1
-	if CPlates.alphaInCombat and lockdown() then
+	if mayBeAlpha(name) and CPlates.alphaInCombat and lockdown() then
 		CPlates.alphaInCombat = false
 		stats.fallback = stats.fallback + 1
 	end
@@ -565,9 +559,9 @@ function PlateFrames.DebugLines()
 	return {
 		("plates: %s · frames %d (made %d) · shown %d · scale %d %%"):format(why, made, stats.made, shown,
 			floor(scale() * 100 + 0.5)),
-		("game frames hidden %d (hides %d, given back %d), re-hidden %d, leaks %d, lost %d, no-frame %d, forbidden %d, "
+		("game frames hidden %d (hides %d, given back %d), re-hidden %d, lost %d, no-frame %d, forbidden %d, "
 			.. "error %d, waiting %d, retries %d"):format(CPlates.HiddenCount(), stats.hides, stats.given,
-			stats.returned, stats.leaks, stats.lost, stats["no-frame"], stats.forbidden, stats.error, stats.waiting,
+			stats.returned, stats.lost, stats["no-frame"], stats.forbidden, stats.error, stats.waiting,
 			stats.retries),
 		("guard: hooked %d, failed %d · blocked %d · alpha in combat: %s"):format(g.hooked, g.hookFailed,
 			stats.blocked, CPlates.alphaInCombat and "yes" or "no (fallback)"),

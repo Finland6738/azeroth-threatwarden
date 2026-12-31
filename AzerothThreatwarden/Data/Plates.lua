@@ -70,8 +70,6 @@ local type, pairs, pcall = type, pairs, pcall
 
 -- The constants of SPEC-10 §11 that the registry owns (one place each; P10 and P14 may change them).
 Plates.TOKENS = 40   -- nameplate1 .. nameplate40: the sweep
-Plates.LEAK = 5      -- the game's frame back on screen more than this many times in 10 s: the plate goes back (M14.4)
-Plates.LEAK_WINDOW = 10   -- the seconds of that count (SPEC-10 §5.3)
 
 Plates.KINDS = { "enemy", "friendly", "player", "personal", "widgets", "object", "unknown" }
 Plates.COLOURS = { "hostile", "neutral", "tapped", "unknown", "secret-tapped" }

@@ -262,39 +262,22 @@ describe("the guard (SPEC-10 §5.2)", function()
 		eq(CP().guardStats.returned, 0)
 	end)
 
-	it("gives a plate back to the game after more than LEAK returns in 10 s, until its next PLATE_ADDED", function()
+	it("keeps its plate however often the game puts its own back (every UNIT_FLAGS of a fight)", function()
 		local plate = show("nameplate1", "orc")
 		local uf, f = unitFrameOf(plate), V().FrameOf(plate)
-		for _ = 1, R().LEAK do
-			Mock.plates.GameSetAlpha(uf, 1)
-			Mock.Advance(1)
+		Mock.combat.Enter()
+		for _ = 1, 40 do
+			Mock.Fire("UNIT_FLAGS", "nameplate1")   -- the game's frame sets its alpha to 1 first (mock, as Forever's)
+			eq(alphaOf(uf), 0, "hidden again within the same event")
+			truthy(f:IsShown(), "and the plate stays ours")
+			Mock.Advance(0.1)
 		end
-		eq(alphaOf(uf), 0, "LEAK returns are still guarded")
-		eq(V().stats.leaks, 0)
-		Mock.plates.GameSetAlpha(uf, 1)
-		eq(V().stats.leaks, 1)
-		eq(alphaOf(uf), 1, "the game's plate")
-		falsy(f:IsShown(), "and not ours: one image (NP-13)")
-		Mock.plates.GameSetAlpha(uf, 1)
-		Mock.Fire("UNIT_HEALTH", "nameplate1")
-		eq(alphaOf(uf), 1, "not hidden again by an update")
-		eq(V().stats.leaks, 1)
-		Mock.plates.Hide("nameplate1")
-		show("nameplate1", "orc")
-		eq(alphaOf(uf), 0, "the next PLATE_ADDED tries again")
-		truthy(f:IsShown())
-		noOtherTouch()
-	end)
-
-	it("counts returns spread over more than 10 s as no leak", function()
-		local plate = show("nameplate1", "orc")
-		local uf = unitFrameOf(plate)
-		for _ = 1, 3 * R().LEAK do
-			Mock.plates.GameSetAlpha(uf, 1)
-			Mock.Advance(2.6)
-		end
-		eq(V().stats.leaks, 0)
+		eq(V().stats.returned, 40)
+		for _ = 1, 40 do Mock.plates.GameSetAlpha(uf, 1) end   -- in one instant too
 		eq(alphaOf(uf), 0)
+		truthy(f:IsShown())
+		Mock.combat.Leave()
+		noOtherTouch()
 	end)
 end)
 
@@ -503,6 +486,32 @@ describe("the fallback when the alpha cannot be set in combat (SPEC-10 §5.3)", 
 		end
 		eq(Mock.ns.Diagnostics.actions.blockedOurs, 1)
 		noOtherTouch()
+	end)
+
+	it("stays off after a blocked action that is not about the alpha", function()
+		show("nameplate1", "orc")
+		Mock.combat.Enter()
+		Mock.Fire("ADDON_ACTION_BLOCKED", "AzerothThreatwarden", "Button:SetAttribute()")
+		Mock.Fire("ADDON_ACTION_FORBIDDEN", "AzerothThreatwarden", "CastSpellByName()")
+		eq(V().stats.blocked, 2, "counted")
+		truthy(CP().alphaInCombat)
+		eq(V().stats.fallback, 0)
+		local a = show("nameplate2", "wolf")
+		eq(alphaOf(unitFrameOf(a)), 0)
+		truthy(V().FrameOf(a):IsShown(), "a new enemy in the fight gets our plate")
+		Mock.combat.Leave()
+		noOtherTouch()
+	end)
+
+	it("comes on when the client does not name the blocked function", function()
+		for _, name in ipairs({ "UNKNOWN()", Mock.Secret("string") }) do
+			CP().alphaInCombat = true
+			Mock.combat.Enter()
+			Mock.Fire("ADDON_ACTION_BLOCKED", "AzerothThreatwarden", name)
+			falsy(CP().alphaInCombat)
+			Mock.combat.Leave()
+		end
+		eq(V().stats.fallback, 2)
 	end)
 
 	it("keeps its own plate on screen when it cannot give the game's back in combat", function()

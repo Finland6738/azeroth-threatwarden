@@ -310,19 +310,22 @@ attiva, le impostazioni hanno comunque un tasto per spegnerla (la card di M14.7)
   `unitFrame:HookScript("OnShow", guard)`. La guardia guarda una tabella con chiavi deboli dei riquadri che l'addon
   tiene nascosti: se il riquadro c'è, richiama `SetAlpha(0)` (con un indicatore che evita di rientrare nel proprio
   gancio); altrimenti non fa nulla. Un gancio non si toglie: dopo lo spegnimento resta e non fa nulla.
-- Ogni intervento della guardia si conta (*re-hidden* in `/atw debug`); P14 dice quante volte il gioco rimette la
-  trasparenza **[probe P14]**.
+- La guardia interviene dentro la stessa chiamata del gioco: il riquadro torna a zero prima di essere disegnato. Ogni
+  intervento si conta soltanto (*re-hidden* in `/atw debug`), **non ha un limite** e la targa resta dell'addon.
+- Il gioco rimette la trasparenza a 1 di continuo: il `UnitFrame` di una targa chiama `SetAlpha(1)` su se stesso a ogni
+  `UNIT_FLAGS`, `UNIT_PHASE` e `UNIT_CTR_OPTIONS` della sua unità (`CompactUnitFrame_UpdateCenterStatusIcon`; letto il
+  2026-12-31 nella copia pubblica del codice dell'interfaccia di Forever, ramo `forever`; quante volte in uno scontro
+  vero resta **[probe P14]**). Fino alla `1.2.0` più di 5 ritorni in 10 s restituivano la targa al gioco fino alla
+  prossima aggiunta (*leak*): in combattimento alcuni mob, a caso, restavano con la targa del gioco.
 
 ### 5.3 In combattimento e quando qualcosa non va
 
 - `SetAlpha` si chiama anche in combattimento (non è protetta) **[probe P14]**. Se P14 o il registro di §12 vedono un
   `ADDON_ACTION_BLOCKED` sulla trasparenza, M14.4 la chiama solo fuori da `InCombatLockdown()`: in combattimento una
-  targa nuova resta allora **del gioco** fino alla fine dello scontro (NP-13: mai due immagini).
+  targa nuova resta allora **del gioco** fino alla fine dello scontro (NP-13: mai due immagini). Un blocco di un'altra
+  funzione si conta soltanto.
 - Un `UnitFrame` assente dopo il nuovo tentativo, proibito o in errore: la targa resta al gioco e il motivo
   (`no-frame`, `forbidden`, `error`) si conta.
-- Se la guardia non basta (il riquadro torna visibile più di `Plates.LEAK` volte in 10 s per la stessa targa), la
-  targa dell'addon per quell'unità si toglie e resta quella del gioco fino alla prossima aggiunta; si conta come
-  *leak*.
 
 ### 5.4 L'area cliccabile
 
@@ -550,7 +553,7 @@ il test dei contrasti.
   correzione una voce veniva ricostruita due volte per ogni targa tolta e aggiunta.
 - **Memoria**: un frame dell'addon e le sue parti per riquadro del gioco (al più quanti il gioco ne crea), una voce per
   token: non cresce con il tempo.
-- **Costanti, un solo punto ciascuna**: `Plates.TOKENS` (40, la spazzata), `Plates.LEAK` (5, §5.3),
+- **Costanti, un solo punto ciascuna**: `Plates.TOKENS` (40, la spazzata),
   le misure di §7.1 in `UI/Plates.lua` (la barra) e `UI/PlateParts.lua` (le parti), la scala in `Config.SCALE` (come la finestra). P10 e P14
   possono cambiarle.
 - **Con la threat sulle targhe** (M15): il limite dei dati di `Data/PlateThreat.lua`, quello del secondo con le parti
@@ -579,7 +582,7 @@ il test dei contrasti.
 - **`/atw debug`**, sezione *Nameplates* (solo conteggi, NP-12): *Nameplates: on · consumers plates, preaggro ·
   units 12 (enemy 9, friendly 2, player 0, personal 1, widgets 0, object 0, unknown 0) · colour: hostile 7, neutral 1,
   tapped 1, unknown 0 · class: dragon 0, skull 1, star 3, eye 0, crown 0, unknown 0 · game frames hidden 9, re-hidden
-  14, leaks 0, no-frame 0, forbidden 0 · blocked 0 · stopped by: none · enemy plates: shown*; spento: *Nameplates: off
+  14, no-frame 0, forbidden 0 · blocked 0 · stopped by: none · enemy plates: shown*; spento: *Nameplates: off
   (switch)* o *off (Plater)*.
 
 **Fatto in M14.3** (2026-12-02, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
@@ -611,7 +614,7 @@ il test dei contrasti.
 - **La vista** è `UI/Plates.lua` (`ns.PlateFrames`): un frame dell'addon per riquadro base del gioco, fatto a
   `NAME_PLATE_CREATED` (dopo `Compat.Plates.Usable`, che chiede solo `IsForbidden`) o alla prima targa nemica di un
   riquadro nato prima, grande quanto la barra di §7.1 (120 × 10), `SetPoint("CENTER", riquadro, "CENTER")`,
-  `EnableMouse(false)`, la scala di `plates.scale` (§7.1; `Plates.LEAK_WINDOW`, 10 s, è in `Data/Plates.lua`). Le parti
+  `EnableMouse(false)`, la scala di `plates.scale` (§7.1). Le parti
   (M14.5) e il cast (M14.6) mancano: il frame è vuoto. Il frame si fa anche per un riquadro che serve un amico
   (`NAME_PLATE_CREATED` arriva prima di sapere l'unità) ma resta nascosto e il suo `UnitFrame` non si tocca.
 - **Compat**: `Compat.Plates.HideGameFrame(riquadro)` → `true`, o `false` e il motivo (`no-frame`, `forbidden`,
@@ -622,15 +625,17 @@ il test dei contrasti.
   ha la sua riga del dump `plates.Hook` (SPEC-01 §8.2). La guardia ignora un `SetAlpha(0)` del gioco.
 - **Il ripiego di §5.3**: `Compat.Plates.ALPHA_IN_COMBAT` (vero, **[probe P14]**) e `Compat.Plates.alphaInCombat`, che
   la vista spegne al primo `ADDON_ACTION_BLOCKED` o `ADDON_ACTION_FORBIDDEN` che nomina l'addon **in combattimento**
-  mentre le targhe sono accese (`Core/Diagnostics.lua`, `Diag.OnAction`). Da allora, in combattimento: una targa nuova
+  mentre le targhe sono accese **e che può riguardare la trasparenza** (`Core/Diagnostics.lua`, `Diag.OnAction`, che dà
+  anche il nome della funzione): il nome contiene `SetAlpha`, oppure il client non lo dice (segreto, assente o
+  `UNKNOWN()`: dal lato che non mostra mai due immagini). Un'altra funzione si conta soltanto. Da allora, in
+  combattimento: una targa nuova
   resta del gioco fino a `COMBAT_ENDED`; un riquadro che il gioco rimostra si lascia al gioco (la nostra si nasconde);
   un riquadro che non si può restituire (spegnimento in combattimento) tiene la nostra targa sullo schermo fino alla
   fine dello scontro (NP-13). Fuori dal combattimento un'azione bloccata si conta soltanto.
 - **Il nuovo tentativo**: uno solo al frame successivo (`Compat.After(0, …)` dalla M26.3, non aspetta un report), poi a ogni
   `PLATE_UPDATE` dell'unità;
   `no-frame` si conta una volta per targa, quando anche il tentativo del frame successivo fallisce.
-- **Leak**: più di `Plates.LEAK` ritorni contati dalla guardia in `Plates.LEAK_WINDOW` secondi per la stessa targa (il
-  conteggio riparte quando la finestra è passata); la targa torna al gioco fino al prossimo `PLATE_ADDED` di quel token.
+- **I ritorni**: la guardia li conta (*re-hidden*) e la targa resta dell'addon, quanti che siano (§5.2).
 - **Accesa** quando l'interruttore era acceso al login ed è acceso, `account.settings.plates.enabled` non è `false` (la
   chiave mancante è accesa, [Q71](SPEC-09-risks-open-questions.md); le chiavi le scrive M14.7) e nessun addon di §9 è
   caricato; `CONFIG_CHANGED` di `account.settings.plates.*` la riaccende o la spegne, `.scale` cambia la scala (e le linee di un pixel di ogni targa, anche in combattimento; `DISPLAY_CHANGED` le ridisegna). Un addon
@@ -641,7 +646,7 @@ il test dei contrasti.
   guarda; le righe dicono *since first counted* invece di *since the overlay was first on*. Da M24.3 il blocco del messaggio
   in chat dell'annuncio dei CC si conta ma non arriva a `OnAction` (`Diag.ClaimActions`): non accende il ripiego delle targhe.
 - **`/atw debug`**, sezione *Nameplates*, le righe della vista (`Plates.viewLines`): *plates: on · frames N (made N) ·
-  shown N · scale 100 %*; *game frames hidden N (hides N, given back N), re-hidden N, leaks N, lost N, no-frame N,
+  shown N · scale 100 %*; *game frames hidden N (hides N, given back N), re-hidden N, lost N, no-frame N,
   forbidden N, error N, waiting N, retries N*; *guard: hooked N, failed N · blocked N · alpha in combat: yes* (o
   *no (fallback)*). Dal 2026-12-20 anche *raid markers: on screen N · readings: readable N, secret N, none N, failed N
   (missing N, error N, refused N)*: le letture dal caricamento, a ogni targa riempita e a ogni `RAID_TARGET_UPDATE`.
@@ -793,7 +798,7 @@ il test dei contrasti.
 |---|---|
 | **M14.2** | `tools/check_probe.py` (sintassi, TOC, mai distribuito; nessun `SetCVar`; le scritture sui riquadri del gioco solo dentro il comando di prova di P14); la corsa del probe con il client finto: P14 offerta con il timbro di contesto, l'esportazione come P1–P13, nessun nome, GUID, vita o nome d'incantesimo nell'esportazione |
 | **M14.3** | `test_plates.lua`: ogni riga di §2.1 (ogni genere, ogni risposta non nota che dà `unknown` con il motivo, l'ordine: una risposta che decide prima di una segreta), la reazione non nota di un nemico, *tapped* leggibile e segreto, ogni riga di §6 (drago in raid, teschio nel mondo e in dungeon, stella per un boss dichiarato `elite` senza `UnitIsBossMob`, `boss` segreto, `inst` non noto, corona, stella, occhio, nessuna, classificazione segreta), i tre eventi e quelli di §4.2 con i loro `PLATE_*` e argomenti senza nomi, la spazzata al primo consumatore, nulla registrato senza consumatori, il consumatore `preaggro` senza eventi di visualizzazione, nessuna allocazione dopo il riscaldamento; aggiunte a `test_compat.lua` (le domande, i riempimenti con i valori segreti finti, `FrameFor`, `OthersLoaded`, la capacità), `test_api_boundary.lua` (nessun file `UI/` chiama il gioco; nessuna funzione di NP-02 nominata nell'addon), `test_features.lua`, `test_diagnostics.lua` (la sezione), `test_mock_game.lua` |
-| **M14.4** | `test_plate_frame.lua`: un frame per riquadro e mai di più, il riuso dal pool con il `UnitFrame` di nuovo nascosto per un nemico e restituito per un amico, il nuovo tentativo quando il `UnitFrame` manca, nessun tocco su un riquadro proibito, la guardia (il gioco rimette la trasparenza: torna a zero; spento: non fa nulla; nessun rientro), *leak* oltre `LEAK`, nemico che diventa amico e viceversa, spegnimento che restituisce tutto subito anche in combattimento, un addon di §9 (nessuna targa, il motivo), nessun mouse, scala e trasparenza non copiate, la misura di §11; aggiunte a `test_mock.lua` (il registro dei tocchi: **ogni** tocco su un riquadro del gioco diverso da `rawget` di `UnitFrame`, `IsForbidden`, `IsProtected`, `SetAlpha`, `hooksecurefunc(…, "SetAlpha")`, `HookScript("OnShow")` e la creazione del nostro figlio fa fallire il test), `test_diagnostics.lua` |
+| **M14.4** | `test_plate_frame.lua`: un frame per riquadro e mai di più, il riuso dal pool con il `UnitFrame` di nuovo nascosto per un nemico e restituito per un amico, il nuovo tentativo quando il `UnitFrame` manca, nessun tocco su un riquadro proibito, la guardia (il gioco rimette la trasparenza: torna a zero; spento: non fa nulla; nessun rientro), la targa resta dell'addon per quanti ritorni ci siano (anche quelli di `UNIT_FLAGS`, che il client finto imita), il ripiego solo per un blocco di `SetAlpha` o senza nome, nemico che diventa amico e viceversa, spegnimento che restituisce tutto subito anche in combattimento, un addon di §9 (nessuna targa, il motivo), nessun mouse, scala e trasparenza non copiate, la misura di §11; aggiunte a `test_mock.lua` (il registro dei tocchi: **ogni** tocco su un riquadro del gioco diverso da `rawget` di `UnitFrame`, `IsForbidden`, `IsProtected`, `SetAlpha`, `hooksecurefunc(…, "SetAlpha")`, `HookScript("OnShow")` e la creazione del nostro figlio fa fallire il test), `test_diagnostics.lua` |
 | **M14.5** | `test_plate_parts.lua`: ogni parte di §7.1 e la sua forma *non nota* di §2.2, i valori segreti finti mai confrontati, salvati o stampati (vita, nome, *tapped*), il livello segreto senza testo e `-1` come `??`, ogni icona di §6 o nessuna con il dischetto solo con l'icona, il colore dell'icona uguale alla barra, il marker leggibile, segreto (dal 2026-12-20 disegnato senza leggerlo) e assente, il bersaglio dal riquadro senza `UnitIsUnit`, i posti vuoti di M15 che non si vedono; aggiunte a `test_theme.lua` (i token di §8 in ogni tavolozza, i contrasti), `test_assets.lua` (l'icona `dragon` e la sua provenienza), `test_ui_texts.lua` |
 | **M14.6** | `test_plate_cast.lua`: cast e canali, interrotti, falliti, ritardati, un'unità tolta durante il cast, una targa riusata con un cast vecchio (nessuna barra rimasta), *non interrompibile* leggibile vero e falso, segreto (passato ai due metodi *FromBoolean*) e `nil` (nessun segno), la durata segreta mai confrontata, nessun `OnUpdate`, con `plates.cast` spento nessun evento di cast registrato, `PLATE_CAST_*` senza dati dell'incantesimo; aggiunte a `test_compat.lua`, `test_mock_game.lua` |
 | **M14.6b** | `test_plates_module.lua`: l'aggancio una volta sola, una cartella sconosciuta e un'altra versione rifiutate, nessuna globale del modulo, le impostazioni nella variabile del core, il core senza modulo (nessun file del modulo, il consumatore `plates` rifiutato, nessun evento di visualizzazione, nessun tocco, il `preaggro` che funziona, `/atw pw` e `/atw debug`), acceso e spento con il modulo; tutti i test delle targhe di M14.3–M14.6 dal nuovo posto; aggiunte a `test_init.lua`, `test_api_boundary.lua`, `test_diagnostics.lua`; `tools/check_addon.py` e `tools/check_package.py` con i loro casi |

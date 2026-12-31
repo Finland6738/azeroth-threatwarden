@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Enemy nameplates no longer turn back into the game's in a fight** (Plateswarden). The game redraws its own plate at every change of a mob's
+  state; the addon hid it again at once, but after more than 5 times in 10 seconds it gave that plate back to the game until the plate was taken
+  away and shown again, so some mobs, at random, had the game's plate among ours. Now it stays ours. Found in the game's interface code and
+  reproduced offline; not tried in the game.
+- **A blocked action that has nothing to do with the plates no longer changes them.** Any action of the addon that the game blocked in a fight
+  left every enemy that appeared in later fights with the game's plate, until a `/reload`. Now only a blocked change of the plate's transparency
+  does, or a blocked action the game does not name. Not tried in the game.
+
 ### Changed
 
 - **A clearer logo in the game**: the shield is drawn again for small sizes, with a plain background and less empty margin. You see it on the

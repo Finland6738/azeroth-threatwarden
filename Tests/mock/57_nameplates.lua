@@ -42,7 +42,9 @@
 -- M14.4 adds what the plate frames need:
 --   Mock.plates.AsGame(fn, ...)   runs fn as the game's own code: its touches are not logged
 --   Mock.plates.GameShow(frame)   the game shows a frame of its plates again (its OnShow script and hooks run)
---   Mock.plates.GameSetAlpha(frame, alpha)   the game's own SetAlpha on a frame of its plates (hooks included)
+--   Mock.plates.GameSetAlpha(frame, alpha)   the game's own SetAlpha on a frame of its plates (hooks included); the game
+--                                 also does it by itself (alpha 1) when UNIT_FLAGS, UNIT_PHASE or
+--                                 UNIT_CTR_OPTIONS of the plate's unit is fired
 --   Mock.plates.BlockAlpha(mode)  "combat" (or "always"): SetAlpha on a game frame does nothing in combat lockdown and
 --                                 fires ADDON_ACTION_BLOCKED(addon, "UnitFrame:SetAlpha()"), as a blocked action; nil: never
 --   Mock.plates.GiveUnitFrame(token)   the game's handler makes the unit frame of a plate shown without one
@@ -610,6 +612,22 @@ end
 -- The game's own SetAlpha on a frame of its plates (through the hooks the addon put on it).
 function plates.GameSetAlpha(frame, alpha)
 	plates.AsGame(function() frame:SetAlpha(alpha) end)
+end
+
+-- The game's unit frame of a nameplate puts its own alpha back to 1 at these events of its unit
+-- (CompactUnitFrame_OnEvent -> CompactUnitFrame_UpdateCenterStatusIcon -> frame:SetAlpha(1); the nameplates' option
+-- tables have no range fading), read in the public copy of Forever's interface code, branch `forever`, on 2026-12-31.
+-- The game registered first, so it runs before the addon's handlers.
+local RESTORES = { UNIT_FLAGS = true, UNIT_PHASE = true, UNIT_CTR_OPTIONS = true }
+local fire = Mock.Fire
+function Mock.Fire(event, ...)
+	if RESTORES[event] then
+		local unit = ...
+		local plate = unit ~= nil and byToken[unit]
+		local unitFrame = plate and rawget(plate, "UnitFrame")
+		if unitFrame and not defs[plate].forbidden then plates.GameSetAlpha(unitFrame, 1) end
+	end
+	return fire(event, ...)
 end
 local plainHookScript = Widget.HookScript
 function Widget:HookScript(name, fn)
