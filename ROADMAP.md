@@ -68,6 +68,7 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M26 – The shared library](docs/roadmap/M26-azeroth-lib.md)** | `step/m26-…` | The module *Jobs* of `azeroth-lib` `v0.5.0` in place of the long builds driven by hand, after a step that frees the memory it needs; the other seven modules are not taken ([ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)) | the same results and saved data as `v1.1.0`, no limit raised | `v1.2.0`, with the changes of `v1.1.1` (Q166) and the Reports window |
 | **[M27 – The reports on demand](docs/roadmap/M27-reports-on-demand.md)** | `step/m27-…` | The reports, the replay, the timeline, the analytics and the export in a folder loaded when they are opened ([ADR 0043](docs/adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)), to make room for the kit | about 990 KB less at the login (4 230 KB), the same reports and saved data: built, not tried in the game | with the next release |
 | **[M28 – The kit](docs/roadmap/M28-the-kit.md)** | `step/m28-…` | The common base of the owner's addons, `azeroth-kit`, in two rounds ([ADR 0044](docs/adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)): first fetched and checked, then the tools, the look and the widgets made again with it | round 1: nothing changes for the player, the memory and the package stay as they are (done); round 2: planned in nine steps, not started, the owner opens it | nothing to release for round 1 |
+| **[M29 – The refactor](docs/roadmap/M29-refactor.md)** | `step/m29-…` | The files and functions too long to change safely become smaller, in three groups: `Compat` and `Config` in files by topic behind the same names; Settings, the threat list, the window and the reports along with round 2 of the kit; three functions that run in a fight after the owner's test in the game | planned in twelve steps, **not started** ([SPEC-09 Q174 to Q176](docs/specs/SPEC-09-risks-open-questions.md)); nothing changes for the player, no limit raised | nothing of its own |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
@@ -100,6 +101,9 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2027-01-01 (M29 planned):** the owner asked for the plan of the refactor, not for the work. It is [M29](docs/roadmap/M29-refactor.md): documents only,
+no step started; when each group starts is asked in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md) (Q174 to Q176).
 
 **2026-12-31 (`v1.3.0`):** the owner said yes to preparing the next version, with what had reached `main` since `v1.2.0`; the number is
 `v1.3.0` because the legend is a new function. The in-game checks move to it; the tag is a separate word.

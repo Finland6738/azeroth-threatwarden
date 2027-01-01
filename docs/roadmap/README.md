@@ -36,6 +36,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M26** | [M26-azeroth-lib.md](M26-azeroth-lib.md) | The shared library (**built, its [session in the game](../checklists/M26.md) not run**): the *Jobs* module of `azeroth-lib` in place of our own code for the long builds; nothing changes for the player, except large reports that can be ready sooner | 10 + R | `v1.2.0`, with the changes of `v1.1.1` and the Reports window ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)) |
 | **M27** | [M27-reports-on-demand.md](M27-reports-on-demand.md) | The reports, the replay and the charts in a folder loaded only when they are opened: about 990 KB less at the login, to make room for the kit (**built, its [session in the game](../checklists/M27.md) not run**) | 5 | with the next release |
 | **M28** | [M28-the-kit.md](M28-the-kit.md) | The common base `azeroth-kit`, in two rounds: first fetched and checked, not loaded and not in the package (**done**); then the tools, the look and the widgets made again with it (**planned, not started: the owner opens it**) | 1, then 9 | nothing to release for round 1 |
+| **M29** | [M29-refactor.md](M29-refactor.md) | The refactor: smaller files and functions, nothing changes for the player (**planned, not started**): `Compat` and `Config` first, the windows along with round 2 of M28, what runs in a fight after the owner's test | 12 | nothing of its own ([SPEC-09 Q174 to Q176](../specs/SPEC-09-risks-open-questions.md)) |
 
 ```mermaid
 flowchart LR
@@ -50,6 +51,9 @@ flowchart LR
   V120 --> V130[v1.3.0: M18.14, M18.15]
   V130 --> CHECKS[In-game checks on the latest published version]
 ```
+
+**2027-01-01 (M29 planned):** the refactor has its plan. Its group 1 does not need the kit; each step of its group 2 has its place between two steps of M28, and no
+step of M28 changes; its group 3 waits for the owner's test in the game.
 
 **2026-12-31 (`v1.3.0`):** M18.14 and M18.15, with the fix of the enemy nameplates and the clearer logo, come out as `v1.3.0` (the legend is
 new for a player). The in-game checks move to it.
