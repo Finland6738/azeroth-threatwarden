@@ -266,7 +266,7 @@ Incorporate, fissate in `.pkgmeta` e mai nel repository: LibStub, CallbackHandle
 **AceConsole** (comandi), LibDataBroker e LibDBIcon (pulsante della minimappa).
 ([ADR 0005](../adr/0005-embedded-ace3-savedvariables-and-schema-versions.md), aggiornamento di M1.1).
 
-Dalla M26.3 anche **azeroth-lib** (`v0.7.1` dal 2027-01-01, prima `v0.5.0`; MIT, [ADR 0038](../adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md)), solo
+Dalla M26.3 anche **azeroth-lib** (`v1.0.0` dal 2027-01-01, prima `v0.7.1` e `v0.5.0`; MIT, [ADR 0038](../adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md)), solo
 nella cartella principale: si carica dopo Ace3 il **solo** modulo `AzerothLib-Jobs-1.0`
 ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)). Gli altri sette stanno nella cartella della libreria ma non si
 caricano mai, *Comm* per primo (`test_jobs.lua` controlla che LibStub non li conosca); la cartella arriva nello zip senza i

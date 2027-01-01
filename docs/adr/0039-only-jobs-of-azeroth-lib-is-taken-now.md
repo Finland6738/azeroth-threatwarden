@@ -138,3 +138,5 @@ frames where none may run, such as those of a fight. Still only *Jobs* is loaded
 It weighs 11 KB more: 5 221 KB after loading, 5 210 before. That is over the limit of 5 218, so the owner was asked, and chose to **raise
 the limit** of `Tests/long/test_memory.lua` to **5 225** rather than free memory first or stay at `v0.5.0`. This changes point 6 for this
 one limit only; the ceiling of 5 400 and the limits of work and allocation are the same.
+
+The same day the tag went to `v1.0.0`, the final version: its modules are the same files as in `v0.7.1`, so memory and limits do not change.
