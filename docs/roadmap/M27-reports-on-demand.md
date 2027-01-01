@@ -83,4 +83,4 @@ These are orders of size: the numbers of the kit come from its own mock client, 
 | The settings in a folder of their own, if the owner wants it | about 300 less, from the weight of each file: about 5 240 |
 
 With only the core of the kit: about 5 005. The charts of the kit (about 870) would have to go with the folder of the reports. Nothing of this is started:
-the kit waits for its first tag, and the settings and the ceiling are the owner's ([SPEC-09 Q169](../specs/SPEC-09-risks-open-questions.md)).
+the kit has its first tag since 2027-01-01 and is not loaded yet ([M28](M28-the-kit.md)), and the settings and the ceiling are the owner's ([SPEC-09 Q169](../specs/SPEC-09-risks-open-questions.md)).

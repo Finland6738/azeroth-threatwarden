@@ -1,6 +1,6 @@
 # 0038. Shared code comes from azeroth-lib and the kit, embedded in the package
 
-- Status: Accepted (the owner's decision; the *Jobs* module is embedded since M26.3, the kit does not exist yet). Which modules are taken, and what *not embedded* means in point 6, is [ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md). Amends points 2 and 3 of [ADR 0012](0012-reuse-accord-and-unspoken-foundations.md) and point 2 of [ADR 0015](0015-interface-follows-the-ecosystem-style.md)
+- Status: Accepted (the owner's decision; the *Jobs* module is embedded since M26.3; the kit is fetched since M28.1 and not loaded yet, [ADR 0044](0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)). Which modules are taken, and what *not embedded* means in point 6, is [ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md). Amends points 2 and 3 of [ADR 0012](0012-reuse-accord-and-unspoken-foundations.md) and point 2 of [ADR 0015](0015-interface-follows-the-ecosystem-style.md)
 - Date: 2026-12-26
 
 ## Context
@@ -13,7 +13,7 @@ On 2026-12-26 the owner's six addons were compared. The copies have drifted apar
 
 1. **Shared code comes from two repositories** ([azeroth-lib ADR 0003](https://github.com/Finland6738/azeroth-lib/blob/main/docs/adr/0003-one-library-for-everybody-one-kit-for-the-owners-addons.md)):
    - **`azeroth-lib`** (MIT), generic modules that run in the game, each a LibStub library: events, long messages, and in time timers, guarded calls, the player's identity, saved variables, long work and the error report;
-   - **the kit** (working name `azeroth-kit`, GPL-3.0), the interface of the family (theme engine, common themes, motion, widgets, media) and the development tools (mock client, checks, release scripts, workflows). Its interface files are embedded and run in this addon's own namespace, so another addon never changes the look of this one.
+   - **the kit** ([`azeroth-kit`](https://github.com/Finland6738/azeroth-kit), GPL-3.0), the interface of the family (theme engine, common themes, motion, widgets, media) and the development tools (mock client, checks, release scripts, workflows). Its interface files are embedded and run in this addon's own namespace, so another addon never changes the look of this one.
 2. **The addon stays independent.** Both are embedded at a fixed tag. The player installs nothing more, there is no load order between addons, and no addon comes to need another one because of them.
 3. **Our own code stays until its replacement is ready:** the module or the kit part is released, the tests of this addon pass with it, and one pull request makes the change. Only what the addon uses is embedded.
 4. **Until then the copies are valid.** A fix found in one copy is carried to the others by hand, and to the shared module when there is one. No new code is copied from another addon when the library or the kit already has it.

@@ -274,6 +274,9 @@ nella cartella principale: si carica dopo Ace3 il **solo** modulo `AzerothLib-Jo
 caricano mai, *Comm* per primo (`test_jobs.lua` controlla che LibStub non li conosca); la cartella arriva nello zip senza i
 test, i documenti e gli strumenti della libreria.
 
+Dalla M28.1 anche **azeroth-kit** (`v1.0.0`, GPL-3.0) è fissato in `.pkgmeta`, ma per ora il gioco **non lo carica** e non entra nello zip
+([ADR 0044](../adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md), `tools/check_package.py` lo controlla).
+
 Non incorporate, come in Accord: AceComm (nessun messaggio, [ADR 0001](../adr/0001-local-only-addon-no-network.md));
 AceDB (Config gestisce le tabelle salvate direttamente, per le regole di schema e di sola lettura); AceTimer (i timer
 del client passano da Compat); AceConfig (Settings è una pagina nello stile dell'ecosistema). Nuovo rispetto ad Accord:

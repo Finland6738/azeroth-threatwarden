@@ -17,7 +17,8 @@ with Italian, one locale file each ([ADR 0009](docs/adr/0009-interface-and-docum
   [ADR 0002](docs/adr/0002-wow-forever-target-and-api-dump.md)).
 - Shared code comes from the library `azeroth-lib`, embedded at the tag in `.pkgmeta`, no more from a new copy of another
   addon ([ADR 0038](docs/adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md); only the modules of
-  [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md) are taken). Only what neither it nor the kit has is
+  [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md) are taken). The kit, `azeroth-kit`, is fetched by `tools/kit.py fetch`, not loaded and
+  not shipped until its second round ([ADR 0044](docs/adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)); `tools/kit.py` is never edited here. Only what neither it nor the kit has is
   copied, from the sibling projects, read only: `../azeroth-accord` (process, tools, Core, UI kit, tests) and
   `../azeroth-unspoken` (architecture document, UI review, assets pipeline); same owner, GPL-3.0
   ([ADR 0012](docs/adr/0012-reuse-accord-and-unspoken-foundations.md)). Each copied file says where it comes from.

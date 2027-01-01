@@ -4,7 +4,8 @@ Copies the addon (AzerothThreatwarden/, including the fetched Libs) and its modu
 the drawn plates, ADR 0026, and AzerothThreatwarden_Vigilwarden/, the comforts, ADR 0031) into the WoW AddOns folder, as
 folders next to each other like the release zip (Vigilwarden is in it from v0.21.0), and AzerothThreatwarden_News/ (the What's
 new popup, which the addon loads by itself, ADR 0036; in the zip from v0.24.0). Of the shared library (Libs/AzerothLib,
-ADR 0039) it copies only what a release holds: not its tests, documents and tools.
+ADR 0039) it copies only what a release holds: not its tests, documents and tools. What the `ignore:` of .pkgmeta keeps out of the
+release stays out here too: today the kit (Libs/AzerothKit, ADR 0044).
 
 The folder is read from tools/local.ini (git-ignored); see tools/local.example.ini.
 Run tools/fetch_libs.py first. Usage: python -I -X utf8 tools/install_addon.py
@@ -50,12 +51,14 @@ def main():
         return 1
     with open(rules, encoding="utf-8") as f:
         patterns = check_package.parse_pkgmeta(f.read())["ignore"]
+    with open(check_package.PKGMETA, encoding="utf-8") as f:
+        of_addon = check_package.left_out_of_library(ROOT, check_package.parse_pkgmeta(f.read())["ignore"])
     common = shutil.ignore_patterns(".fetched", "*.md", "tests", ".git*")
     of_library = check_package.left_out_of_library(library, patterns)
 
     def ignore(folder, names):
         inside = folder == library or folder.startswith(library + os.sep)
-        return common(folder, names) | (of_library(folder, names) if inside else set())
+        return common(folder, names) | of_addon(folder, names) | (of_library(folder, names) if inside else set())
 
     for name in FOLDERS:
         target = os.path.join(addons, name)

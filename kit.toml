@@ -1,0 +1,24 @@
+# What the tools of azeroth-kit need to know about this addon (ADR 0044; the entries are explained in tools/README.md of the kit).
+# No [allow] and no [skip] yet: the only commands used are `fetch` and `check`, and they have no exceptions.
+name = "Azeroth Threatwarden"
+prefix = "AzerothThreatwarden"
+folders = [
+  "AzerothThreatwarden",
+  "AzerothThreatwarden_Plateswarden",
+  "AzerothThreatwarden_Vigilwarden",
+  "AzerothThreatwarden_News",
+  "AzerothThreatwarden_Legend",
+  "AzerothThreatwarden_Reports",
+]
+toc = [
+  "AzerothThreatwarden/AzerothThreatwarden.toc",
+  "AzerothThreatwarden_Plateswarden/AzerothThreatwarden_Plateswarden.toc",
+  "AzerothThreatwarden_Vigilwarden/AzerothThreatwarden_Vigilwarden.toc",
+  "AzerothThreatwarden_News/AzerothThreatwarden_News.toc",
+  "AzerothThreatwarden_Legend/AzerothThreatwarden_Legend.toc",
+  "AzerothThreatwarden_Reports/AzerothThreatwarden_Reports.toc",
+]
+languages = [
+  "csCZ", "daDK", "deDE", "elGR", "enUS", "esES", "fiFI", "frFR", "huHU", "idID", "itIT", "jaJP", "koKR",
+  "nbNO", "nlNL", "plPL", "ptBR", "roRO", "ruRU", "svSE", "trTR", "ukUA", "viVN", "zhCN", "zhTW",
+]

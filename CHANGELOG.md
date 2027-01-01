@@ -20,6 +20,8 @@ All notable changes to this project are documented here. The format follows
   login or a `/reload` takes a moment longer, about a tenth of a second. Recordings, settings and commands are the same; without the folder the
   fights are still recorded and a sentence says what to do ([ADR 0043](docs/adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)). Not tried in the game.
 - M27.1: the addon reaches the reports, the replay and the charts through one door.
+- M28.1: the common base of the owner's addons, `azeroth-kit` `v1.0.0`, is in the development tools. The game does not load it and it is not in the package: nothing
+  changes for the player ([ADR 0044](docs/adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)). For developers: `tools/kit.py fetch` is now what downloads the libraries, and it needs Python 3.11 or later.
 
 ### Fixed
 

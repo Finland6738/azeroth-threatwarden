@@ -23,8 +23,8 @@ Usage, from the repository root, on the step branch (never on main):
 
 Steps:
   1. refuses to run on main or with a dirty tree (unless --commit);
-  2. runs the local checks: tools/check_docs.py, check_probe.py, check_fonts.py and check_package.py, and with --suite
-     Tests/run_tests.py;
+  2. runs the local checks: tools/check_docs.py, check_probe.py, check_fonts.py, check_package.py and kit.py check (the
+     kit is the one of its tag, ADR 0044; kit.py fetch first, for a working copy without it), and with --suite Tests/run_tests.py;
   3. merges origin/main into the branch if main moved (a conflict stops the script);
   4. squashes the branch into one commit on top of origin/main, message = --title, noreply author and committer,
      and applies the docs rule (tools/check_pr_docs.py) to the files it changes;
@@ -70,6 +70,8 @@ def local_checks(dry, suite):
     # check_docs.py runs isolated and does not see a fontTools in the user site: so they are checked on their own.
     run([sys.executable, "-X", "utf8", "tools/check_fonts.py"], capture=False, dry=dry)
     run([sys.executable, "-I", "-X", "utf8", "tools/check_package.py"], capture=False, dry=dry)
+    run([sys.executable, "-I", "-X", "utf8", "tools/kit.py", "fetch"], capture=False, dry=dry)
+    run([sys.executable, "-I", "-X", "utf8", "tools/kit.py", "check"], capture=False, dry=dry)
     tests = os.path.join(ROOT, "Tests", "run_tests.py")
     if not suite:
         print("The full test suite is not run.")

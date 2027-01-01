@@ -34,6 +34,9 @@ The shared library (ADR 0039): embeds.xml loads Jobs, the one module taken of az
 library's MIT licence and without what the library's own .pkgmeta leaves out. left_out_of_library gives
 tools/install_addon.py the same rule for a copy of the fetched library.
 
+The kit (ADR 0044): while nothing loads it, its 13 MB must stay out of the package. KIT_HELD says so, the `ignore:` of
+.pkgmeta does it, and the check fails when the kit would ship or when a TOC or embeds.xml loads it.
+
 Also called by tools/check_docs.py (with a self-test of the rules on small made-up packages).
 """
 import argparse
@@ -74,19 +77,20 @@ MODULE_MEDIA = {"AzerothThreatwarden_News": ["Media/logo_news_256.tga"]}
 LIBRARY = "Libs/AzerothLib/"
 LIBRARY_LOADED = LIBRARY + "AzerothLib-Jobs-1.0/AzerothLib-Jobs-1.0.xml"
 LIBRARY_FILES = [LIBRARY + "LICENSE", LIBRARY_LOADED, LIBRARY + "AzerothLib-Jobs-1.0/AzerothLib-Jobs-1.0.lua"]
+KIT_HELD = "Libs/AzerothKit"   # fetched but neither loaded nor shipped (ADR 0044). Round 2: remove it, its uses and the `ignore` entry
 LIBRARY_LEFT_OUT = {"Examples", "Tests", "assets", "docs", "tools"}   # the `ignore:` of its own .pkgmeta
 
 # Never in a package, whatever .pkgmeta says (matched on the path inside the package, folder by folder).
 FORBIDDEN_DIRS = {"Tests", "docs", "tools", "probe", "assets", ".github", ".git", ".idea", ".vscode", ".claude", "__pycache__"}
 FORBIDDEN_FILES = {".pkgmeta", ".gitignore", ".gitattributes", ".luarc.json", "local.ini"}
-FORBIDDEN_SUFFIXES = (".md", ".pyc", ".ini")
+FORBIDDEN_SUFFIXES = (".md", ".pyc", ".ini", ".toml")
 
 
 # --- .pkgmeta -----------------------------------------------------------------------------------------------------
 
 def parse_pkgmeta(text):
     """{'package-as': str, 'move-folders': {src: dest}, 'ignore': [patterns], 'externals': {path: (url, tag)}}.
-    A deliberately small YAML subset: the same one tools/fetch_libs.py reads."""
+    A deliberately small YAML subset. As in the packager, a comment at the end of an `ignore` line is part of the value."""
     meta = {"package-as": None, "move-folders": {}, "ignore": [], "externals": fetch_libs.parse_externals(text)}
     phase = None
     for raw in text.splitlines():
@@ -101,7 +105,7 @@ def parse_pkgmeta(text):
             continue
         item = line.strip()
         if phase == "ignore" and item.startswith("- "):
-            meta["ignore"].append(item[2:].strip().strip('"').strip("'"))
+            meta["ignore"].append(raw.strip()[2:].strip().strip('"').strip("'"))
         elif phase == "move-folders" and ":" in item:
             src, _, dest = item.partition(":")
             meta["move-folders"][src.strip()] = dest.strip()
@@ -271,6 +275,10 @@ def check_contents(files, texts, problems, zip_mode, tag=None):
                     problems.append(f"{rel} loads {inc} but it is not in the package")
     if LIBRARY_LOADED not in loaded:
         problems.append(f"embeds.xml does not load {LIBRARY_LOADED} (ADR 0039)")
+    if any(rel.startswith(KIT_HELD + "/") for rel in loaded):
+        problems.append(f"the game would load {KIT_HELD}, which is held back from the package (KIT_HELD, ADR 0044)")
+    if any(rel.startswith(KIT_HELD + "/") for rel in files):
+        problems.append(f"{KIT_HELD} would ship while nothing loads it: keep it in `ignore` of .pkgmeta (KIT_HELD, ADR 0044)")
     if zip_mode:
         for rel in LIBRARY_FILES:
             if rel not in files:
@@ -349,6 +357,22 @@ def simulate(meta, tracked):
     return package, result
 
 
+def shipped_externals(meta):
+    """The folders of the externals that ship, as paths in the package. The packager matches `ignore:` against the files of an
+    external too, by their path before move-folders."""
+    result = []
+    for path in meta["externals"]:
+        if ignored(path, meta["ignore"]):
+            continue
+        inside = meta["package-as"] + "/" + path
+        for src, dest in meta["move-folders"].items():
+            if inside.startswith(src + "/"):
+                inside = dest + "/" + inside[len(src) + 1:]
+                break
+        result.append(inside)
+    return result
+
+
 def check_source():
     problems = []
     with open(PKGMETA, encoding="utf-8") as f:
@@ -385,17 +409,12 @@ def check_source():
             continue
         check_module(name, module_files, module_texts, problems, zip_mode=False)
         files.update(f"../{name}/{rel}" for rel in module_files)   # for --list only
-    # Externals are fetched into Libs/ by the packager (fetch_libs puts them in the same place for development).
-    for ext_path in meta["externals"]:
-        dest = package + "/" + ext_path
-        for src, d in meta["move-folders"].items():
-            if dest.startswith(src + "/"):
-                dest = d + "/" + dest[len(src) + 1:]
-        if dest.startswith(prefix):
-            files.add(dest[len(prefix):] + "/")
-    files_for_rules = {f for f in files if not f.endswith("/") and not f.startswith("../")}
+    # Externals are fetched into Libs/ by the packager (tools/kit.py fetch puts them in the same place for development).
+    files.update(dest[len(prefix):] + "/" for dest in shipped_externals(meta) if dest.startswith(prefix))
+    files_for_rules = {f for f in files if (not f.endswith("/") or f == KIT_HELD + "/") and not f.startswith("../")}
     check_contents(files_for_rules, texts, problems, zip_mode=False)
-    return problems, {"files": sorted(files), "externals": meta["externals"]}
+    left = [path for path in meta["externals"] if ignored(path, meta["ignore"])]
+    return problems, {"files": sorted(files), "externals": meta["externals"], "left_out": left}
 
 
 # --- zip mode -----------------------------------------------------------------------------------------------------
@@ -511,6 +530,7 @@ def _self_test(problems):
         "the probe": ({**GOOD, "AzerothThreatwarden/tools/probe/a.lua": ""}, "development folder tools/"),
         "the logo sources": ({**GOOD, "AzerothThreatwarden/assets/logo.webp": ""}, "development folder assets/"),
         "a Markdown file": ({**GOOD, "AzerothThreatwarden/README.md": ""}, "documentation file"),
+        "the settings of the kit's tools": ({**GOOD, "AzerothThreatwarden/kit.toml": ""}, "development or documentation file"),
         "an unfilled version": ({**GOOD, toc: GOOD[toc].replace("v1.0.0", "@project-version@")}, "did not fill it in"),
         "development mode left on": ({**GOOD, "AzerothThreatwarden/Core/Config.lua": "Config.DEV = true\n"}, "DEV = true"),
         "a Lua file nothing loads": ({**GOOD, "AzerothThreatwarden/Extra.lua": ""}, "nothing loads it"),
@@ -524,6 +544,9 @@ def _self_test(problems):
                                 "does not load Libs/AzerothLib"),
         "the shared library's tests": ({**GOOD, f"AzerothThreatwarden/{LIBRARY}Tests/a.lua": ""},
                                        "development file of the shared library"),
+        "the kit": ({**GOOD, f"AzerothThreatwarden/{KIT_HELD}/Kit.xml": ""}, "would ship while nothing loads it"),
+        "embeds with the kit": ({**GOOD, "AzerothThreatwarden/embeds.xml": GOOD["AzerothThreatwarden/embeds.xml"].replace(
+            "</Ui>", '<Include file="Libs\\AzerothKit\\Kit.xml"/></Ui>')}, "which is held back from the package"),
         "no Plateswarden": ({k: v for k, v in GOOD.items() if "_Plateswarden/" not in k}, "top folders"),
         "no Vigilwarden": ({k: v for k, v in GOOD.items() if "_Vigilwarden/" not in k}, "top folders"),
         "no News": ({k: v for k, v in GOOD.items() if "_News/" not in k}, "top folders"),
@@ -564,7 +587,7 @@ def _self_test(problems):
     # What .pkgmeta keeps out, whatever is tracked; the addon moves to the top and the licence ships.
     with open(PKGMETA, encoding="utf-8") as f:
         meta = parse_pkgmeta(f.read())
-    tracked = ["LICENSE", "README.md", ".gitignore", "assets/logo-source.webp", "tools/probe/AzTw_Probe/AzTw_Probe.lua",
+    tracked = ["LICENSE", "README.md", ".gitignore", "kit.toml", "assets/logo-source.webp", "tools/probe/AzTw_Probe/AzTw_Probe.lua",
                "docs/RELEASING.md", "Tests/run_tests.py", "AzerothThreatwarden/Core/Init.lua",
                "AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Vigilwarden/Module.lua",
                "AzerothThreatwarden_News/Module.lua", "AzerothThreatwarden_Legend/Module.lua",
@@ -577,6 +600,16 @@ def _self_test(problems):
                 "AzerothThreatwarden_Reports/Module.lua"}
     if set(shipped) != expected:
         problems.append(f"tools/check_package.py: .pkgmeta would ship {sorted(shipped)}, expected {sorted(expected)}")
+    # The kit is pinned and stays out; an entry the packager does not honour (a slash or a comment at its end) is caught.
+    kit_path = f"{ADDON}/{KIT_HELD}"
+    if kit_path not in meta["externals"]:
+        problems.append(f".pkgmeta: {kit_path} is not one of the externals")
+    with open(PKGMETA, encoding="utf-8") as f:
+        text = f.read()
+    for entry, ships in ((kit_path, False), (f'"{kit_path}"', False), (kit_path + "/", True), (kit_path + "  # why", True), ("docs", True)):
+        changed = parse_pkgmeta(text.replace(f"  - {kit_path}\n", f"  - {entry}\n"))
+        if (kit_path in shipped_externals(changed)) != ships:
+            problems.append(f"tools/check_package.py: with the `ignore` entry {entry!r} the kit was read as {'left out' if ships else 'shipped'}")
     # A held module that .pkgmeta does not ignore is caught, moved to the top or not.
     held_file = f"{SELF_TEST_HELD}/Module.lua"
     for moves in ({}, {f"{meta['package-as']}/{SELF_TEST_HELD}": SELF_TEST_HELD}):
@@ -586,7 +619,7 @@ def _self_test(problems):
         check_held({part for inside in shipped for part in inside.split("/")[:-1]}, probe)
         if len(probe) != 1:
             problems.append(f"tools/check_package.py: a held module out of `ignore` was not caught (moves {moves})")
-    # The one parser of the externals refuses an entry without a tag (tools/fetch_libs.py).
+    # The one parser of the externals refuses an entry without a tag (tools/kit.py, through tools/fetch_libs.py).
     try:
         fetch_libs.parse_externals("externals:\n  A/Libs/B:\n    url: https://github.com/a/b\n")
         problems.append("tools/fetch_libs.py: an external without a tag was accepted")
@@ -629,7 +662,8 @@ def main(argv=None):
         for f in info.get("files", []):
             print(f)
         for path, (url, tag) in info.get("externals", {}).items():
-            print(f"(external) {path} <- {url} @ {tag}")
+            out = " (fetched, left out of the package)" if path in info["left_out"] else ""
+            print(f"(external) {path} <- {url} @ {tag}{out}")
         if "bytes" in info:
             print(f"{len(info['files'])} files, {info['bytes']:,} bytes unpacked")
         print("```")

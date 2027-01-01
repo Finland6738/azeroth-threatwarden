@@ -1,8 +1,8 @@
 # Adapted from Azeroth Accord (.pkgmeta), same owner, GPL-3.0 (ADR 0012).
 package-as: AzerothThreatwarden
 
-# One source of truth for library versions: tools/fetch_libs.py reads this block for local development and CI (from
-# M1.2); the BigWigs packager reads it for releases. Each entry is a whole repository at a tag (ADR 0005).
+# One source of truth for library versions: tools/kit.py fetch reads this block for local development (ADR 0044); the
+# BigWigs packager reads it for releases. Each entry is a whole repository at a tag (ADR 0005).
 externals:
   AzerothThreatwarden/Libs/Ace3:
     url: https://github.com/WoWUIDev/Ace3
@@ -17,6 +17,10 @@ externals:
   # `ignore:`, so its tests, documents and tools stay out of the zip.
   AzerothThreatwarden/Libs/AzerothLib:
     url: https://github.com/Finland6738/azeroth-lib
+    tag: v1.0.0
+  # The kit of the family (ADR 0044): fetched for its tools, loaded by nothing yet, and kept out of the zip by `ignore` below.
+  AzerothThreatwarden/Libs/AzerothKit:
+    url: https://github.com/Finland6738/azeroth-kit
     tag: v1.0.0
 
 # The addon lives in a subfolder of the repository: the packager moves it to the top level of the package. Its module
@@ -46,3 +50,7 @@ ignore:
   - .luarc.json
   - "*.md"
   - prompt.txt
+  - kit.toml
+  # Round 1 of the kit (ADR 0044): nothing loads it, so its 13 MB stay out of the zip. ROUND 2: remove this entry, and KIT_HELD of
+  # tools/check_package.py, when the game loads the kit. No slash at the end: with one the packager leaves nothing out.
+  - AzerothThreatwarden/Libs/AzerothKit

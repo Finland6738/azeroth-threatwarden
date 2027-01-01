@@ -69,6 +69,7 @@ detailed design is in the [specification](../specs/README.md) (Italian); how the
 | [0041](0041-the-legend-is-a-folder-loaded-when-its-page-is-opened.md) | The legend is a folder the addon loads when its page is opened | accepted (owner's decision of 2026-12-31; not tried in the game) |
 | [0042](0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md) | Players are *Name Surname* on the screen and *Name-Surname-Forever* in the file | accepted (owner's rule of 2026-12-31; not tried in the game) |
 | [0043](0043-the-reports-are-a-folder-loaded-when-they-are-opened.md) | The reports are a folder the addon loads when they are opened | accepted (owner's yes of 2027-01-01; not tried in the game) |
+| [0044](0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md) | The kit enters in two rounds: first fetched, not loaded and not shipped; one fetcher (applies 0038, amends 0005) | accepted (the owner's yes of 2027-01-01) |
 
 ## Writing a new ADR
 

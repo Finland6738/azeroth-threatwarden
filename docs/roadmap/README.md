@@ -35,6 +35,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M25** | [M25-whats-new.md](M25-whats-new.md) | The *What's new* popup (built, M25.R prepared `v0.24.0`): after an update, once and in a quiet moment, the news of the release in a summary with detail pages, in 25 languages, in a folder loaded only when there is something to show | 7 + R | `v0.24.0` ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md)) |
 | **M26** | [M26-azeroth-lib.md](M26-azeroth-lib.md) | The shared library (**built, its [session in the game](../checklists/M26.md) not run**): the *Jobs* module of `azeroth-lib` in place of our own code for the long builds; nothing changes for the player, except large reports that can be ready sooner | 10 + R | `v1.2.0`, with the changes of `v1.1.1` and the Reports window ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)) |
 | **M27** | [M27-reports-on-demand.md](M27-reports-on-demand.md) | The reports, the replay and the charts in a folder loaded only when they are opened: about 990 KB less at the login, to make room for the kit (**built, its [session in the game](../checklists/M27.md) not run**) | 5 | with the next release |
+| **M28** | [M28-the-kit.md](M28-the-kit.md) | The common base `azeroth-kit`, in two rounds: first fetched and checked, not loaded and not in the package (**done**); then what to make again with it, decided with the owner | 1, then round 2 | nothing to release for round 1 |
 
 ```mermaid
 flowchart LR

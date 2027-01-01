@@ -89,7 +89,7 @@ python -I -X utf8 tools/check_package.py --list
 ## Installing a development copy
 
 ```bash
-python -I -X utf8 tools/fetch_libs.py
+python -I -X utf8 tools/kit.py fetch
 python -I -X utf8 tools/install_addon.py
 ```
 

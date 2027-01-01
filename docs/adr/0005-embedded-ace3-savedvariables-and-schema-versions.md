@@ -66,3 +66,5 @@ One module of `azeroth-lib` (`v0.5.0` at first, `v1.0.0` since 2027-01-01; MIT) 
 never committed, in the main folder only ([ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md),
 [ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md)). Saved data are not touched.
 
+Since M28.1 `tools/fetch_libs.py` hands the download to `tools/kit.py fetch`, the one fetcher ([ADR 0044](0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)).
+

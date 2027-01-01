@@ -22,7 +22,7 @@ licence text.
 
 ## Libraries (`AzerothThreatwarden/Libs/`, fetched, never committed)
 
-Each library is a whole repository at a tag, pinned in [`.pkgmeta`](../.pkgmeta): `tools/fetch_libs.py` downloads it for
+Each library is a whole repository at a tag, pinned in [`.pkgmeta`](../.pkgmeta): `tools/kit.py fetch` downloads it for
 development and CI, the BigWigs packager embeds it in a release. The licence is the library's own; its licence file or
 header travels inside its folder. [SPEC-01 §4](specs/SPEC-01-platform-architecture.md#4-librerie) says which parts the
 addon loads (`AzerothThreatwarden/embeds.xml`), [ADR 0039](adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md) says which part of
@@ -39,6 +39,9 @@ The folders come whole, so the package also holds parts of these repositories th
 libraries, the copies of LibStub, CallbackHandler and LibDataBroker inside LibDBIcon, the other seven modules of
 azeroth-lib, which are never loaded). azeroth-lib's own `.pkgmeta` keeps its tests, documents and tools out of the
 package, and `tools/install_addon.py` leaves the same files out of a local copy.
+
+**[azeroth-kit](https://github.com/Finland6738/azeroth-kit)** (`v1.0.0`, GPL-3.0, same owner) is fetched into the same folder for development and is **not in the
+package**: nothing loads it yet ([ADR 0044](adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)). When it ships, its fonts and icons and their licences are added to this page.
 
 ## Fonts (`AzerothThreatwarden/Media/Fonts/`)
 
