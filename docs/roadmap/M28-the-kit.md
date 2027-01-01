@@ -4,12 +4,13 @@
 ([ADR 0038](../adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md)), in two rounds
 ([ADR 0044](../adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)).
 
-**Exit criterion:** round 1: the kit is in the repository at its tag, and the player and the game notice nothing. Round 2 gets its criterion with its steps.
+**Exit criterion:** round 1: the kit is in the repository at its tag, and the player and the game notice nothing. Round 2: no copy of what the kit has is left
+here, the player keeps the settings as written below, and the memory after loading is under 5 400 KB.
 
 | Step | What it does | Memory after loading |
 |---|---|---|
 | M28.1 The kit enters | the kit at `v1.0.0`, fetched and checked; not loaded, not in the package | as before, 4 230 KB |
-| Round 2 | what to make again with the kit: not planned, decided with the owner | to be measured |
+| M28.2 – M28.10 | round 2, [below](#round-2): **planned, not started: the owner opens it** | at most 5 400 KB, estimated 5 330 |
 
 ### M28.1 — The kit enters
 - Branch: `step/m28-1-kit-enters`
@@ -22,8 +23,96 @@
 - Real client: nothing new.
 - *Done (2027-01-01)*: as above. No theme, widget, mock client or tool of this repository was replaced, but the download of `tools/fetch_libs.py`.
 
-## Before round 2
+## Round 2
 
-- **The memory.** The estimate is in [M27](M27-reports-on-demand.md#what-is-left-before-the-kit); the kit now has its first tag, so it can be measured. The ceiling and the
-  Settings in a folder of their own are the owner's ([SPEC-09 Q169](../specs/SPEC-09-risks-open-questions.md)).
-- **What the step that loads the kit removes:** the entry of the kit in `ignore:` of `.pkgmeta`, and `KIT_HELD` with its uses in `tools/check_package.py`.
+**Planned, not started: the owner opens it.** The owner asked for this plan, not for the work. Every number below marked *measured* was
+measured on 2027-01-01 with the kit at `v1.0.0`; the others are estimates.
+
+### What each part becomes
+
+| Ours | From the kit | Stays ours, and why |
+|---|---|---|
+| `UI/Theme.lua`, `Motion.lua`, `Assets.lua` | the theme, the motion and the media of its core | the colours of our own signs, if the kit has no token for them |
+| `Widgets/Core.lua`, `Controls.lua` | Button, Card, Badge, Tabs, ButtonGroup (our Segmented), TitleBar, Dialog, TextBox, CopyBox, RadioGroup and List (our ChoiceList), Switch, Range (our slider), Select, Menu, ScrollArea | nothing |
+| `Widgets/ThinBar.lua`, `Tooltip.lua`, `Escape.lua` | Progress, Tooltip, its keys | nothing |
+| `Widgets/Threat.lua`, `FocusList`, `ThreatList`, `CoachStrip`, `PreAggroLine`, `RaidOverlay` | the theme only | the threat bar, the marks of a state, the calls, the Coach: only this addon has them |
+| `Window`, `MobWindow`, `SettingsWindow`, `ReportsWindow`, the windows of the other folders | Window, in its compact style for the monitor and the mob window | what is in them, and when they show |
+| `ReportsTable`, the charts of `Analytics` | Table, LineChart, BarChart, Heatmap | the words and the numbers |
+| `Timeline`, `ReplayWindow` | the theme and the controls | the chart: the kit has no timeline to drag, zoom and play |
+| Plateswarden, Vigilwarden | the theme only | their frames and signs. The family *Game* of the kit (289 KB) is not taken |
+| `Media/`: shapes, glows, text fonts, common icons | its `Media/`, and its `Media/Alphabets` as one more external | the logos, `direction.tga`, `dash.tga`, `blob_radial.tga`, the icons the kit does not have |
+| `Tests/mock`: core, secrets, clock, frames, font metrics, timers, client | its mock client | threat, units, nameplates, ranges, spells, tactics, raid frames, pets, combat; taint and secure frames until compared |
+| `tools/`: `check_addon`, `check_docs`, `check_package`, `check_pr_docs`, `install_addon`, `release_notes`, `ship_step`, `sync_wiki`, the test runner, the workflows | the tools of the same name | `check_colour_vision`, `check_fonts`, `check_news`, the probe, `make_curseforge`, `make_fixtures`, `make_animation`, the mockups; `make_fonts` and `make_media` for what stays in `Media/` |
+
+### The steps
+
+One thing in each pull request. A step deletes our copy in the same pull request that takes the kit's: the two are
+never both on `main`. Each one lowers or raises the limit of `Tests/long/test_memory.lua` to what it measures, never over 5 400 KB.
+
+| Step | What it does | What it deletes | After loading (estimate) | Model, effort |
+|---|---|---|---|---|
+| [ ] M28.2 The tools | our checks, installer and shipping script become the kit's, with our own rules kept as settings of them | our copies of those tools | 4 232 (measured) | Sonnet, high |
+| [ ] M28.3 The mock client | the tests run on the kit's, with our domains added | the common files of `Tests/mock` | the same; the limit is measured again, as the mock client changes | Sonnet, high |
+| [ ] M28.4 The look | **the game loads the core of the kit**: theme, fonts, motion, media; the settings of the player are converted | `Theme`, `Motion`, `Assets`, the media the kit has; the entry of the kit in `ignore:` of `.pkgmeta`; `KIT_HELD` in `tools/check_package.py` | 4 704 | Opus, high |
+| [ ] M28.5 Buttons, badges, bars, tooltips | the families Base, Actions, Feedback | ours of the same kind | 4 933 | Sonnet, medium |
+| [ ] M28.6 Choices and fields | Choices, Inputs | switches, sliders, selects, text boxes | 5 137 | Sonnet, medium |
+| [ ] M28.7 Windows | Windows, Navigation, the Escape key | title bar, tabs, dialogs, menu, `Escape` | 5 256 | Opus, high |
+| [ ] M28.8 Cards and lists | Content | cards, choice lists | 5 345 | Sonnet, medium |
+| [ ] M28.9 The reports | Data and Charts, **in `AzerothThreatwarden_Reports`** | `ReportsTable`, the charts of `Analytics` | the same: loaded with the reports | Sonnet, high |
+| [ ] M28.10 No copy left | what is still ours twice, the licences, the manual, a checklist for the game | the last copies, `Widgets/Core.lua`, `Controls.lua` | 5 330 | Sonnet, medium |
+
+M28.4 also adds the media of the kit to the licences and to [third-party](../third-party.md). The whole suite does not run in a step: it runs once, with the
+code finished, before the next release.
+
+### The memory
+
+Measured with `Tests/long/test_memory.lua`, the kit loaded in a throwaway copy and nothing drawn with it:
+
+| | KB |
+|---|---|
+| The addon today | 4 232, measured |
+| The core of the kit | 632 more, measured (the 1 200 of [M27](M27-reports-on-demand.md#what-is-left-before-the-kit) was too much) |
+| Its families, without Charts and Game | 957 more, measured |
+| Everything of ours that goes | at most 425 less, from the weight of each file |
+| **At the login, with the table of the kit (72) in the folder of the reports** | **about 5 330: 70 under the ceiling** |
+| The charts of the kit (531) and its table | only when the reports are opened |
+
+- 70 KB is little: frames drawn at the login are not in the numbers. A step that would pass 5 400 stops and asks.
+- The Settings in a folder of their own would give about 300 KB back. It is still open, as it was ([SPEC-09 Q169](../specs/SPEC-09-risks-open-questions.md)).
+- The folder of the reports is an addon of its own: it takes `UI/Charts` and `UI/Data` with one external each (`path:`), and its `Module.lua` has to
+  hand them the kit of the core before they load. Read in the code of the kit, **not tried**.
+
+### What the player keeps
+
+The saved settings are converted once, in M28.4, to the nearest of the kit.
+
+| Setting | Becomes |
+|---|---|
+| Theme Nebula, Aurora | the same |
+| Theme Warden | Comet, which the kit made from it |
+| Colours for colour blindness | the same two |
+| Font of the addon or of the game; effects; animations | the same |
+| Marks: icon and word, one of them | the same: they are on our own signs |
+| Size of the windows, 50 – 200 % by 5 | 80 – 150 % by 10: the nearest (Q171) |
+| Colour of what is on: theme or teal | always teal (Q172) |
+| Places and sizes of the windows, Plateswarden and its size | the same |
+
+New for the player: high contrast, the size of the text, a more readable font. Text boxes and menus become square. The colours of the threat, the calls
+and the casts are identical in the kit; those of hostile and neutral nameplates and of the levels are not (Q173).
+
+### What is missing in the kit
+
+To be asked of `azeroth-kit`, never copied here:
+
+1. Mock client, before M28.3: `Mock.StepClock`, `Mock.Listeners`, `Mock.FinishAnimations`; the getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`,
+   `GetMinMaxValues`, `GetTextureSliceMargins`; a way to add a method to every widget. In the kit's own trial, 1 180 of 1 317 of our tests passed on it; 33 of the
+   others read inside our mock widgets and are rewritten here.
+2. Names in other alphabets, before M28.4: the engine does not choose the font from the text, as our `Theme.SetNameText` does
+   ([ADR 0035](../adr/0035-the-font-of-a-name-follows-the-text-and-korean-and-chinese-are-bundled.md)); `Media.SetAlphabetFont` has to be called by hand. Its alphabets have the regular weight only.
+3. How a folder loaded on demand takes a family of the kit: not written in its documents, before M28.9.
+4. A timeline: not asked, ours stays.
+
+### What the owner decides
+
+Written with their proposed answers in [SPEC-09](../specs/SPEC-09-risks-open-questions.md): when round 2 opens and how far the memory may go up (Q170), the size of the
+windows (Q171), the colour of what is on (Q172), the colours of nameplates and levels (Q173). Q169 stays open.
