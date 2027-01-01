@@ -62,7 +62,7 @@ data of schemas 9 and 8 and finds every saved choice unchanged
 
 ## Update (2026-12-28, M26.3): the shared library
 
-One module of `azeroth-lib` `v0.5.0` (MIT) is embedded as Ace3 is: pinned in `.pkgmeta`, fetched by `tools/fetch_libs.py`,
+One module of `azeroth-lib` (`v0.5.0`, and `v0.7.1` since 2027-01-01; MIT) is embedded as Ace3 is: pinned in `.pkgmeta`, fetched by `tools/fetch_libs.py`,
 never committed, in the main folder only ([ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md),
 [ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md)). Saved data are not touched.
 

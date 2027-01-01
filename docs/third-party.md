@@ -33,7 +33,7 @@ azeroth-lib and why.
 | **Ace3** | `Release-r1403` | <https://github.com/WoWUIDev/Ace3> | LibStub, CallbackHandler-1.0, AceAddon-3.0, AceEvent-3.0, AceConsole-3.0 | BSD-style, `Libs/Ace3/LICENSE.txt` (no standalone redistribution of Ace3) |
 | **LibDataBroker-1.1** | `v1.1.4` | <https://github.com/tekkub/libdatabroker-1-1> | `LibDataBroker-1.1.lua` | the repository carries no licence file; it is distributed by its author for embedding in addons |
 | **LibDBIcon-1.0** | `v8.0.4` | <https://github.com/wowace-clone/LibDBIcon-1.0> | `LibDBIcon-1.0/lib.xml` | `X-License: GPLv2 or later` in `LibDBIcon-1.0.toc` |
-| **azeroth-lib** | `v0.5.0` | <https://github.com/Finland6738/azeroth-lib> | `AzerothLib-Jobs-1.0` only | MIT, Copyright (c) 2026 Finland6738, `Libs/AzerothLib/LICENSE` |
+| **azeroth-lib** | `v0.7.1` | <https://github.com/Finland6738/azeroth-lib> | `AzerothLib-Jobs-1.0` only | MIT, Copyright (c) 2026 Finland6738, `Libs/AzerothLib/LICENSE` |
 
 The folders come whole, so the package also holds parts of these repositories that the addon does not load (other Ace3
 libraries, the copies of LibStub, CallbackHandler and LibDataBroker inside LibDBIcon, the other seven modules of

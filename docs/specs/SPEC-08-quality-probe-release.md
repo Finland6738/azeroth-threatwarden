@@ -1327,6 +1327,8 @@ numeri in SPEC-01 §5.1.
   *M18.15 (2026-12-31)*: la legenda è in una cartella caricata a richiesta ([ADR 0041](../adr/0041-the-legend-is-a-folder-loaded-when-its-page-is-opened.md)),
   ma la sua porta nel core pesa circa 10 KB al login: 5 216 KB senza il dump delle API, il limite **sale** da 5 207 a **5 218**
   (il budget resta 5 400).
+  *azeroth-lib `v0.7.1` (2027-01-01)*: il suo *Jobs* pesa 11 KB in più: **5 221 KB**, e il limite **sale** da 5 218 a **5 225**, per scelta
+  del proprietario ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)).
 - *La timeline come lavoro* (M26.4, 2026-12-28, `test_timeline_budget.lua`): tre registrazioni al limite in **15–16** frame (32–36
   prima), al più 837 000 istruzioni in un frame (2 122 000 prima, con una sola unità), e nessun pezzo fra due sguardi all'orologio oltre 62 000 (limite nuovo: **150 000**; ne
   aveva uno di 713 000). Tre registrazioni al limite danno lo stesso modello di `v1.1.0` (`Tests/fixtures/v1_1_0/limits.txt`). La

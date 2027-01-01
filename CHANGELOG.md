@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
   ([ADR 0042](docs/adr/0042-players-are-name-surname-on-the-screen-and-name-surname-forever-in-the-file.md)). If the game does not give a
   surname, the first name is shown alone. Not tried in the game.
 - M18.16: the addon takes about 4 KB less memory after loading.
+- The shared library `azeroth-lib` goes from `v0.5.0` to `v0.7.1`; only its module *Jobs* is loaded, as before. In a fight it no longer looks
+  at the work that waits for the end of the fight. It takes 11 KB more memory. Not tried in the game.
 
 ### Fixed
 

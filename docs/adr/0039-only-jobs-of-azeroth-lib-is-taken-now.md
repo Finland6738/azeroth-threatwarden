@@ -128,3 +128,13 @@ So the adoption makes sense here for **one module of eight**. The other seven wo
 - Six modules, *Bus* included, get **no proof in a released addon** from Threatwarden, and neither does *Comm*. The next addon that takes them is their first.
 - The newest copy of a module embedded by any addon is the one that runs, so a later release of another addon can change ours. The tag fixes only what we ship.
 - Not verified in the game: nothing of this has run there with Threatwarden.
+
+## Update (2027-01-01): `v0.7.1`, and the limit of the memory goes up
+
+The owner's rule in azeroth-lib: every release of the library goes into every addon that embeds it. Between `v0.5.0` and `v0.7.1` *Jobs*
+gained a limit for one addon and groups of jobs, which Threatwarden does not use, and it no longer looks at the waiting jobs in the
+frames where none may run, such as those of a fight. Still only *Jobs* is loaded.
+
+It weighs 11 KB more: 5 221 KB after loading, 5 210 before. That is over the limit of 5 218, so the owner was asked, and chose to **raise
+the limit** of `Tests/long/test_memory.lua` to **5 225** rather than free memory first or stay at `v0.5.0`. This changes point 6 for this
+one limit only; the ceiling of 5 400 and the limits of work and allocation are the same.

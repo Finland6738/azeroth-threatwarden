@@ -44,7 +44,9 @@ local BUDGET = {
 -- M18.15 (the legend): its page is in a folder loaded on demand, but its door in the core (UI/LegendPage.lua, the command and
 -- the texts of its name) weighs about 10 KB at the login: 5 216 KB with no API dump, and the limit went up to 5 218.
 -- M18.16 (name and surname): 5 210 KB; the names weigh about 3 KB, and the entries of Compat.APIS, by position, gave back 7.
-local LOADED_M25_2 = 5218
+-- azeroth-lib v0.7.1 (2027-01-01): its Jobs weighs 11 KB more than in v0.5.0: 5 221 KB, 5 222 with no API dump. The owner
+-- chose to raise the limit to 5 225.
+local LOADED_M25_2 = 5225
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
 local GROWTH_KB = 16      -- how much the Lua state may grow over a long pull of twelve mobs after its warm-up
