@@ -93,8 +93,8 @@ The saved settings are converted once, in M28.4, to the nearest of the kit.
 | Colours for colour blindness | the same two |
 | Font of the addon or of the game; effects; animations | the same |
 | Marks: icon and word, one of them | the same: they are on our own signs |
-| Size of the windows, 50 – 200 % by 5 | 80 – 150 % by 10: the nearest (Q171) |
-| Colour of what is on: theme or teal | always teal (Q172) |
+| Size of the windows, 50 – 200 % by 5 | the same: asked of the kit, which has 80 – 150 % by 10 (Q171) |
+| Colour of what is on: theme or teal | the same: asked of the kit, which has teal only (Q172) |
 | Places and sizes of the windows, Plateswarden and its size | the same |
 
 New for the player: high contrast, the size of the text, a more readable font. Text boxes and menus become square. The colours of the threat, the calls
@@ -110,9 +110,11 @@ To be asked of `azeroth-kit`, never copied here:
 2. Names in other alphabets, before M28.4: the engine does not choose the font from the text, as our `Theme.SetNameText` does
    ([ADR 0035](../adr/0035-the-font-of-a-name-follows-the-text-and-korean-and-chinese-are-bundled.md)); `Media.SetAlphabetFont` has to be called by hand. Its alphabets have the regular weight only.
 3. How a folder loaded on demand takes a family of the kit: not written in its documents, before M28.9.
-4. A timeline: not asked, ours stays.
+4. Before M28.4: windows from 50 to 200 %, by 5 (Q171), and the colour of what is on, of the theme or teal (Q172).
+5. A timeline: not asked, ours stays.
 
-### What the owner decides
+### What the owner decided
 
-Written with their proposed answers in [SPEC-09](../specs/SPEC-09-risks-open-questions.md): when round 2 opens and how far the memory may go up (Q170), the size of the
-windows (Q171), the colour of what is on (Q172), the colours of nameplates and levels (Q173). Q169 stays open.
+On 2027-01-01, in [SPEC-09](../specs/SPEC-09-risks-open-questions.md): the memory goes up one step at a time, never over 5 400 KB (Q170), and the Settings stay in the
+addon (Q169); the windows keep their sizes, 50 to 200 % (Q171); the player keeps the choice of the colour of what is on (Q172); the nameplates and the levels take the
+colours of the kit, orange for a neutral enemy and violet for a boss, after the owner has seen them on a picture (Q173). When round 2 opens is still the owner's word.
