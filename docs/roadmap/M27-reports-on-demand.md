@@ -10,8 +10,9 @@ reports, replays, exports and saved data as `v1.3.0`.
 |---|---|---|
 | M27.1 The door | the core asks the files of the reports for nothing, except through one door | as before |
 | M27.2 The folder | the twelve files move to `AzerothThreatwarden_Reports` | 4 312 KB, measured (5 221 before) |
-| M27.3 What is left | the calculations of `Data/Report.lua` only a view uses, and the texts if they are worth it | to measure |
-| M27.4 The checklist | what to try in the game, and the manual | |
+| M27.3 The rest of the code | the build and the words of a report, and its threat drops | 4 279 KB, measured |
+| M27.4 The texts | the sentences only the reports say, in the folder, in the 25 languages | about 60 KB less expected |
+| M27.5 The checklist | what to try in the game, and the manual | |
 
 ## Rules of these steps
 
@@ -42,14 +43,23 @@ reports, replays, exports and saved data as `v1.3.0`.
 - *Done (2027-01-01)*: 4 312 KB after loading, 909 less; the limit goes from 5 225 to 4 315. The sentence is printed in the player's own chat,
   as for a function that is off. The tests of the reports ask for the folder with `Mock.reports`; the others run without it.
 
-### M27.3 — What is left
+### M27.3 — The rest of the code
 - Branch: `step/m27-3-reports-rest`
 - Depends on: M27.2
 - Done when:
-  - [ ] What only a view uses is in the folder, or the step says why it stays.
+  - [x] What only a view uses is in the folder, or the step says why it stays.
+- *Done (2027-01-01)*: `Data/ReportBuild.lua` and `Data/ReportDrops.lua` in the folder; 4 279 KB, 33 less, limit 4 282. `Report.Compute`, `Walk` and the
+  cells stay in the core: they make the summary kept with each recording, which the list and the end-of-fight notice read.
+  584 of the 1 668 texts are said only by the reports: worth it, in a step of their own because they touch 25 files.
 
-### M27.4 — The checklist
-- Branch: `step/m27-4-reports-checklist`
+### M27.4 — The texts
+- Branch: `step/m27-4-reports-texts`
 - Depends on: M27.3
+- Done when:
+  - [ ] The sentences only the reports say are loaded with the folder, in the 25 languages, with the same checks as before.
+
+### M27.5 — The checklist
+- Branch: `step/m27-5-reports-checklist`
+- Depends on: M27.4
 - Done when:
   - [ ] Every *Real client* line of M27 is in `docs/checklists/`.

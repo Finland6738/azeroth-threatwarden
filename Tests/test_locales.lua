@@ -562,7 +562,7 @@ describe("the language tables (ADR 0009 rule 3)", function()
 			end
 		end
 		truthy(seen >= 3, "the sources were really scanned")
-		eq(reports, 13, "Module.lua and the twelve files of the reports")
+		eq(reports, 15, "Module.lua and the fourteen files of the reports")
 		deepEq(missing, {})
 	end)
 

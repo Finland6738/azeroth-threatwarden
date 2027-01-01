@@ -544,6 +544,7 @@ describe("the role signals off", function()
 	end)
 
 	it("follow nothing, make no drop, and the report has no drops row", function()
+		truthy(ns().ReportsDoor.Load())
 		set(A .. "features.signals", false)
 		falsy(ns().ThreatDrop.On())
 		falsy(ns().Coach.SignalOn())

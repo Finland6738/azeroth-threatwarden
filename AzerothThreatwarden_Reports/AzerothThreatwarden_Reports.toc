@@ -38,6 +38,8 @@
 # not load them at the login, Data/ReportsDoor.lua of the core does when one is opened. No SavedVariables, no texts, no media.
 
 Module.lua
+Data\ReportBuild.lua
+Data\ReportDrops.lua
 Data\AggroLoss.lua
 Data\Timeline.lua
 Data\Metrics.lua

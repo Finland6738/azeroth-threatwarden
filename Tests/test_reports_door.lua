@@ -4,10 +4,9 @@
 local MODULE = "AzerothThreatwarden_Reports"
 local NAMES = { "AggroLoss", "Timeline", "Metrics", "Compare", "Export", "Replay", "ReportsTable", "Reports", "Analytics", "ExportBox",
 	"ReplayWindow" }
--- Where the core may name them: the door, the window that holds the view, two calls made only by a report being built, and a
--- question that takes an absent window for a closed one.
-local MAY = { ["Data/ReportsDoor"] = true, ["UI/ReportsWindow"] = true, ["Data/Report"] = true, ["Data/ThreatDrop"] = true,
-	["Data/WhatsNew"] = true }
+-- Where the core may name them: the door, the window that holds the view, and a question that takes an absent window for
+-- a closed one.
+local MAY = { ["Data/ReportsDoor"] = true, ["UI/ReportsWindow"] = true, ["Data/WhatsNew"] = true }
 
 local function ns() return Mock.ns end
 local function loads()
@@ -63,6 +62,9 @@ describe("the door of the reports (M27, ADR 0043)", function()
 		contains(text, "== Analytics and export ==\nnot opened since the login")
 		eq(loads(), 0)
 		for _, name in ipairs(NAMES) do isNil(ns()[name], name) end
+		isNil(ns().Report.Build, "the whole report is the folder's")
+		isNil(ns().ThreatDrop.ReportHooks)
+		notNil(ns().Storage.List()[1].sum, "the summary is the core's")
 	end)
 
 	it("loads them once, at the first report, and the sections of /atw debug fill", function()
