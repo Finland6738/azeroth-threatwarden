@@ -156,7 +156,8 @@ version; on this one:
 | [M25](M25.md) | the What's new popup: the *What's new* button, the switch, the window | `news` is on from `v0.24.0`; one step edits a line of your saved file; best run first on a character that has not seen it | | |
 | [abilities.md](abilities.md) | the ability table, class by class (M16) | one character per class you have; with check P15 | | |
 
-[M26](M26.md), the shared library, is not in this table: it changes only how the long work runs. Run it on this version too; the Reports
+[M26](M26.md), the shared library, is not in this table: it changes only how the long work runs. Run it on this version too, and
+[M27](M27.md), the reports loaded when they are opened, on the release after `v1.3.0`; the Reports
 window, new in `v1.2.0`, and what is new in `v1.3.0` (section 11, the first thing to run) are in [M18](M18.md).
 
 ## 5. Definition of Done, item by item

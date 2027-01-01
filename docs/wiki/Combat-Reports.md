@@ -17,7 +17,8 @@ Everything stays on your computer. The recordings keep the names and surnames of
 ## The Reports window
 
 The reports have a window of their own, beside the Monitor. Opening it, closing it or moving it changes nothing in the
-Monitor. It never opens by itself, also not after a reload.
+Monitor. It never opens by itself, also not after a reload. After `v1.3.0` the reports are
+[[a folder of their own|Installation#a-sixth-folder-after-v130-reports]]: the first opening after a login takes a moment longer.
 
 | | |
 |---|---|

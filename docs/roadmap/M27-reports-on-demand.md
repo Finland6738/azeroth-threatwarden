@@ -12,7 +12,7 @@ reports, replays, exports and saved data as `v1.3.0`.
 | M27.2 The folder | the twelve files move to `AzerothThreatwarden_Reports` | 4 312 KB, measured (5 221 before) |
 | M27.3 The rest of the code | the build and the words of a report, and its threat drops | 4 279 KB, measured |
 | M27.4 The texts | the sentences only the reports say, in the folder, in the 25 languages | 4 230 KB, measured |
-| M27.5 The checklist | what to try in the game, and the manual | |
+| M27.5 The checklist | what to try in the game, and the manual | as before |
 
 ## Rules of these steps
 
@@ -66,4 +66,21 @@ reports, replays, exports and saved data as `v1.3.0`.
 - Branch: `step/m27-5-reports-checklist`
 - Depends on: M27.4
 - Done when:
-  - [ ] Every *Real client* line of M27 is in `docs/checklists/`.
+  - [x] Every *Real client* line of M27 is in `docs/checklists/`.
+- *Done (2027-01-01)*: [`docs/checklists/M27.md`](../checklists/M27.md), four sections, about 15 minutes with one character. **Not run.**
+
+## What is left before the kit
+
+These are orders of size: the numbers of the kit come from its own mock client, ours from `Tests/long/test_memory.lua`, and they were not measured together.
+
+| | KB |
+|---|---|
+| The addon after M27 | 4 230, measured |
+| Our theme, windows and widgets that the kit would replace | at most 425 less, from the weight of each file |
+| The core of the kit | about 1 200 more |
+| Its windows, messages and navigation | at most 533 more |
+| **With all of these** | **about 5 540, over the ceiling of 5 400** |
+| The settings in a folder of their own, if the owner wants it | about 300 less, from the weight of each file: about 5 240 |
+
+With only the core of the kit: about 5 005. The charts of the kit (about 870) would have to go with the folder of the reports. Nothing of this is started:
+the kit waits for its first tag, and the settings and the ceiling are the owner's ([SPEC-09 Q169](../specs/SPEC-09-risks-open-questions.md)).
