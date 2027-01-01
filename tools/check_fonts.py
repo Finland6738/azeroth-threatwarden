@@ -580,6 +580,7 @@ def run(root, notes=None):
     for name in sorted(f for f in os.listdir(folder) if f.endswith(".lua")):
         code = name[:-4]
         strings = check_addon.locale_strings(addon, os.path.join(folder, name), []) or {}
+        strings.update(check_addon.reports_strings(addon, code, []))   # the texts of the reports join them (ADR 0043)
         script = script_of.get(code, "latin")
         problems.extend(f"Locales/{name}: {p}" for p in coverage(code, strings, script, fallback, fonts, assets, cmaps))
         if rooms:

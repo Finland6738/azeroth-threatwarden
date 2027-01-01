@@ -34,7 +34,7 @@ _LINE = re.compile(r'^\s*([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*,', re.M)
 
 def strings(lang):
     if lang not in _cache:
-        text = _read("Locales", lang + ".lua")
+        text = _read("Locales", lang + ".lua") + _read("..", "AzerothThreatwarden_Reports", "Locales", lang + ".lua")
         _cache[lang] = {k: v.replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\") for k, v in _LINE.findall(text)}
     return _cache[lang]
 

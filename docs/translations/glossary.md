@@ -1,6 +1,6 @@
 # Glossary of the interface translations
 
-The words every translation of `AzerothThreatwarden/Locales/` writes the same way in every key
+The words every translation of `AzerothThreatwarden/Locales/` and `AzerothThreatwarden_Reports/Locales/` writes the same way in every key
 ([SPEC-08 §11.3](../specs/SPEC-08-quality-probe-release.md#113-come-si-traduce), [SPEC-09 Q122](../specs/SPEC-09-risks-open-questions.md),
 [ADR 0029](../adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)). Each translation step of
 [M19](../roadmap/M19-translations.md) adds the column of its languages; a native speaker who corrects a file corrects

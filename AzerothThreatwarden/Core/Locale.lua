@@ -14,6 +14,8 @@
 -- every other builder is dropped, so the garbage collector frees it with its strings, and the addon weighs the same
 -- however many languages ship. Another language is shown after a /reload, which the Language card says and offers. A
 -- file may still register a plain table (a translator's partial file): it is kept as it is.
+-- The texts only the reports say are in their folder (M27.4, ADR 0043): its Locales/ call Locale.Add when it is loaded, and
+-- the strings of a language that is built join its table, so `L` answers with them like any other.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -26,6 +28,7 @@ local missing = {}         -- keys with no English string, [key] = true (for /at
 local active = {}          -- the table of the active language
 local activeCode = Locale.BASE
 local builders = {}        -- [code] = function returning the strings of a language not built yet
+local whole = {}           -- [code] = true for a language that is built (not only its marks)
 local applied = false      -- Locale.Apply has run: a file registered later (a test reloading it) is built at once
 
 -- What every language keeps, built or not: the marks the Language card reads (Locale.Name, Locale.Text, Locale.Review).
@@ -34,6 +37,7 @@ Locale.HEADER = { "LANGUAGE_NAME", "LANGUAGE_NAME_EN", "LANGUAGE_REVIEW", "LANGU
 -- Builds a registered language: its marks and the rest in one table. Returns that table.
 local function build(code)
 	local make = builders[code]
+	whole[code] = true
 	if make then
 		builders[code] = nil
 		local strings = make()
@@ -116,7 +120,7 @@ function Locale.Release()
 			-- the client's language, built while the files loaded, shrinks back to its marks when another was chosen
 			local marks = {}
 			for _, key in ipairs(Locale.HEADER) do marks[key] = rawget(strings, key) end
-			tables[code], builders[code] = marks, nil
+			tables[code], builders[code], whole[code] = marks, nil, nil
 			count = count + 1
 		end
 	end
@@ -125,7 +129,7 @@ end
 
 -- Called once by each file of Locales/: Register(code, marks, builder), or Register(code, strings) for a plain table.
 function Locale.Register(code, strings, builder)
-	tables[code], builders[code] = strings, builder
+	tables[code], builders[code], whole[code] = strings, builder, nil
 	-- After Apply only a test reloads a file: it gets the whole language at once, and the language on screen stays.
 	if applied then
 		build(code)
@@ -136,6 +140,19 @@ function Locale.Register(code, strings, builder)
 	if (ALIASES[client] or client) == code then
 		activeCode, active = code, build(code)
 	end
+end
+
+-- Called once by each file of Locales/ of a folder loaded while playing: its strings join those of the core when the language
+-- is built (English and the one on screen); of any other the builder is dropped, and the garbage collector frees it.
+-- Returns whether they joined.
+function Locale.Add(code, builder)
+	if not whole[code] then return false end
+	local own = tables[code]
+	for key, text in pairs(builder()) do
+		own[key] = text
+		if code == activeCode then active[key] = text end   -- the same table, unless a test registered the file again
+	end
+	return true
 end
 
 function Locale.Active()

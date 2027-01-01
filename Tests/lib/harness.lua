@@ -322,6 +322,12 @@ function H.boot(opts)
 				chunk(cfg.addonName, ns)
 			end
 		end
+		-- then the texts of the reports, which join them (Locale.Add, ADR 0043), whether their folder is loaded or not
+		for _, module in ipairs(H.modules) do
+			for _, entry in ipairs(module.name == cfg.addonName .. "_Reports" and module.plan or {}) do
+				if entry.name:find("/Locales/", 1, true) then loadChunk(entry.path, entry.name)(module.name, { ns = ns }) end
+			end
+		end
 	end
 	-- Once per boot: every language whole, for the tests that read them all.
 	function Mock.WholeLocales()

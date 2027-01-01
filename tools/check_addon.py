@@ -187,6 +187,8 @@ def check_toc(addon, problems):
 # Register("xxXX", { the marks }, function() return { the rest } end) (SPEC-08 LOC-11), or one plain table
 REGISTER = re.compile(r'^ns\.Locale\.Register\(\s*"(\w+)"\s*,\s*\{[ \t]*\n(.*?)^\}'
                       r'(?:,\s*function\s*\(\)\s*return\s*\{[ \t]*\n(.*?)^\}\s*end)?\)', re.M | re.S)
+# Add("xxXX", function() return { the strings } end): a file of the folder of the reports (M27.4, ADR 0043)
+ADD = re.compile(r'^ns\.Locale\.Add\(\s*"(\w+)"\s*,\s*function\s*\(\)\s*return\s*\{[ \t]*\n(.*?)^\}\s*end\)', re.M | re.S)
 LOCALE_LINE = re.compile(r'^\s*([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*,?\s*(?:--.*)?$')
 ESCAPE = re.compile(r"\\(\d{1,3}|.)")
 PLACEHOLDER = re.compile(r"%(?:%|[-+ #0]*\d*(?:\.\d+)?[cdiouxXeEfgGqs])")
@@ -204,17 +206,10 @@ def unescape(text):
     return ESCAPE.sub(one, text)
 
 
-def locale_strings(addon, path, problems):
-    """{key: text} of one file of Locales/, None when it has no table."""
-    code = os.path.splitext(os.path.basename(path))[0]
-    m = REGISTER.search(_read(path))
-    if not m:
-        problems.append(f"{addon.rel(path)}: no ns.Locale.Register(\"{code}\", {{ ... }}) table")
-        return None
-    if m.group(1) != code:
-        problems.append(f"{addon.rel(path)}: registers {m.group(1)!r}, the file name says {code!r}")
+def table_strings(addon, path, body, problems):
+    """{key: text} of the lines of a table of texts: one KEY = "text" each, no key twice, no empty text, no game code."""
     strings = {}
-    for line in (m.group(2) + (m.group(3) or "")).splitlines():
+    for line in body.splitlines():
         if not line.strip() or line.strip().startswith("--"):
             continue
         entry = LOCALE_LINE.match(line)
@@ -224,6 +219,38 @@ def locale_strings(addon, path, problems):
             problems.append(f"{addon.rel(path)}: {entry.group(1)} is defined twice")
         else:
             strings[entry.group(1)] = unescape(entry.group(2))
+    for key, text in strings.items():
+        if not text.strip():
+            problems.append(f"{addon.rel(path)}: {key} is an empty string")
+        if GAME_CODE.search(text):
+            problems.append(f"{addon.rel(path)}: {key} holds a colour or texture code (colours are UI/Theme.lua's)")
+    return strings
+
+
+def reports_strings(addon, code, problems):
+    """{key: text} of the texts the folder of the reports adds to a language of the core (ADR 0043); none without the file."""
+    path = os.path.join(addon.root, REPORTS, "Locales", code + ".lua")
+    if not os.path.isfile(path):
+        return {}
+    m = ADD.search(_read(path))
+    if not m:
+        problems.append(f"{addon.rel(path)}: no ns.Locale.Add(\"{code}\", function() return {{ ... }} end)")
+        return {}
+    if m.group(1) != code:
+        problems.append(f"{addon.rel(path)}: adds to {m.group(1)!r}, the file name says {code!r}")
+    return table_strings(addon, path, m.group(2), problems)
+
+
+def locale_strings(addon, path, problems):
+    """{key: text} of one file of Locales/, None when it has no table."""
+    code = os.path.splitext(os.path.basename(path))[0]
+    m = REGISTER.search(_read(path))
+    if not m:
+        problems.append(f"{addon.rel(path)}: no ns.Locale.Register(\"{code}\", {{ ... }}) table")
+        return None
+    if m.group(1) != code:
+        problems.append(f"{addon.rel(path)}: registers {m.group(1)!r}, the file name says {code!r}")
+    strings = table_strings(addon, path, m.group(2) + (m.group(3) or ""), problems)
     if "LANGUAGE_NAME" not in strings:
         problems.append(f"{addon.rel(path)}: LANGUAGE_NAME (the language's name in that language) is missing")
     english_name = strings.get("LANGUAGE_NAME_EN")
@@ -237,11 +264,6 @@ def locale_strings(addon, path, problems):
                         "(SPEC-08 LOC-08)")
     elif (review == "source") != (code == BASE_LOCALE):
         problems.append(f"{addon.rel(path)}: LANGUAGE_REVIEW \"source\" belongs to {BASE_LOCALE} only")
-    for key, text in strings.items():
-        if not text.strip():
-            problems.append(f"{addon.rel(path)}: {key} is an empty string")
-        if GAME_CODE.search(text):
-            problems.append(f"{addon.rel(path)}: {key} holds a colour or texture code (colours are UI/Theme.lua's)")
     return strings
 
 
@@ -277,12 +299,32 @@ def check_locales(addon, problems, warnings):
             if rel in listed and listed.index(rel) > listed.index("Core/Init.lua"):
                 problems.append(f"TOC: {rel} must be listed before Core\\Init.lua, with the other languages")
     base = locale_strings(addon, os.path.join(folder, BASE_LOCALE + ".lua"), problems) or {}
+    reports = reports_strings(addon, BASE_LOCALE, problems)
+    for key in sorted(base.keys() & reports.keys()):
+        problems.append(f"{key} is in the core's Locales/ and in {REPORTS}/Locales/: one of the two only (ADR 0043)")
+    own_folder = os.path.join(addon.root, REPORTS, "Locales")
+    for name in sorted(os.listdir(own_folder)) if os.path.isdir(own_folder) else []:
+        if name not in names:
+            problems.append(f"{REPORTS}/Locales/{name}: the core has no language {name[:-4]}")
     for name in names:
         if name == BASE_LOCALE + ".lua":
             continue
         strings = locale_strings(addon, os.path.join(folder, name), problems)
         if strings is None:
             continue
+        own = reports_strings(addon, name[:-4], problems)
+        for key in sorted(own.keys() - reports.keys()):
+            problems.append(f"{REPORTS}/Locales/{name}: {key} is not a key of its enUS.lua")
+        for key in sorted(own.keys() & reports.keys()):
+            if placeholders_differ(reports[key], own[key]):
+                problems.append(f"{REPORTS}/Locales/{name}: {key} has other placeholders than English "
+                                f"({' '.join(PLACEHOLDER.findall(reports[key])) or 'none'}, in this order)")
+        if strings.get("LANGUAGE_REVIEW") == "machine" or name[:-4] in COMPLETE_LOCALES:
+            for key in sorted(reports.keys() - own.keys()):
+                problems.append(f"{REPORTS}/Locales/{name}: {key} is missing (this language is complete, SPEC-08 LOC-08)")
+        elif reports.keys() - own.keys():
+            warnings.append(f"{REPORTS}/Locales/{name}: {len(reports.keys() - own.keys())} of {len(reports)} keys missing "
+                            "(they show in English)")
         for key in sorted(strings.keys() - base.keys()):
             problems.append(f"Locales/{name}: {key} is not an English key (typo?)")
         for key in sorted(strings.keys() & base.keys()):
@@ -300,16 +342,22 @@ def check_locales(addon, problems, warnings):
             warnings.append(f"Locales/{name}: {len(missing)} of {len(base)} keys missing (they show in English)")
     news_keys = on_demand_keys(addon)
     on_demand = os.path.join(addon.root, ON_DEMAND) + os.sep
+    of_reports = os.path.join(addon.root, REPORTS) + os.sep
     for path in addon.all_lua_files():
-        if os.path.dirname(path) == folder:
+        if os.path.dirname(path) in (folder, own_folder):
             continue
         code = "\n".join(line.split("--", 1)[0] for line in _read(path).splitlines())
         used = {a or b for a, b in KEY_USE.findall(code)} | set(re.findall(r'labelKey\s*=\s*"(\w+)"', code))
         # the folder loaded on demand has texts of its own (M25.4): its `L` answers with its own table, then the core's
         known = base.keys() | news_keys if path.startswith(on_demand) else base.keys()
+        if path.startswith(of_reports):
+            known = base.keys() | reports.keys()   # its texts join the core's when it is loaded (Locale.Add, ADR 0043)
+        else:
+            used |= set(re.findall(r'"([A-Z][A-Z0-9_]*)"', code)) & reports.keys()   # a key kept in a table, too
         for key in sorted(used - known):
             problems.append(f"{addon.rel(path)}: L[\"{key}\"] has no string in Locales/{BASE_LOCALE}.lua"
-                            + (f" or in {ON_DEMAND}/Locales/{BASE_LOCALE}.lua" if path.startswith(on_demand) else ""))
+                            + (f" or in {ON_DEMAND}/Locales/{BASE_LOCALE}.lua" if path.startswith(on_demand) else "")
+                            + (f": only the folder {REPORTS} can say it" if key in reports else ""))
 
 
 # --- colours -------------------------------------------------------------------------------------------------------
@@ -572,7 +620,25 @@ def self_test(problems):
     if found:
         problems.append(f"tools/check_addon.py: a texture of the news folder's own was refused: {found}")
 
+    # the texts of the folder of the reports join the core's: only that folder may say them
+    rtoc, rview, rde = f"{REPORTS}/{REPORTS}.toc", f"{REPORTS}/UI/View.lua", f"{REPORTS}/Locales/itIT.lua"
+    add = 'local ns = select(2, ...).ns\nns.Locale.Add("%s", function() return {\n\tREPLAY = "%s",\n} end)\n'
+    reports = {**change(rtoc, "UI\\View.lua", "Locales\\enUS.lua\nLocales\\itIT.lua\nUI\\View.lua"),
+               f"{REPORTS}/Locales/enUS.lua": add % ("enUS", "Replay %d"), rde: add % ("itIT", "Rivedi %d"),
+               rview: 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["HELLO"], L["REPLAY"])\n'}
+    found = _run_files(reports)
+    if found:
+        problems.append(f"tools/check_addon.py: a key of the reports' own texts was refused: {found}")
+
     cases = {
+        "a key of the reports said by the core": ({**reports, init: good[init] + 'print(L["REPLAY"])\n'}, "only the folder " + REPORTS),
+        "a key of the reports kept in a table of the core": ({**reports, init: good[init] + 'local t = { "REPLAY" }\n'},
+                                                             "only the folder " + REPORTS),
+        "a key in the core and in the reports": ({**reports, f"{REPORTS}/Locales/enUS.lua": add.replace("REPLAY", "HELLO") % ("enUS", "x"),
+                                                  rde: add.replace("REPLAY", "HELLO") % ("itIT", "x")}, "one of the two only"),
+        "a text of the reports without its Italian": ({**reports, rde: add.replace("REPLAY", "OTHER") % ("itIT", "x")}, "REPLAY is missing"),
+        "other placeholders in the reports": ({**reports, rde: add % ("itIT", "Rivedi %s")}, "REPLAY has other placeholders"),
+        "a text of the reports for another language": ({**reports, rde: add % ("frFR", "Rejouer %d")}, "adds to 'frFR'"),
         "a news texture that is not there": ({**picture, f"{ON_DEMAND}/Media/pic.tga": None}, "file is missing in " + ON_DEMAND),
         "a news texture nobody names": ({**picture, view: own[view]}, "is not named in the folder's own Lua"),
         "a news texture without its source": ({**picture, "docs/third-party.md": ""}, "is not described in docs/third-party.md"),

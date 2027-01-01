@@ -58,6 +58,12 @@ functions and states are copied from the core's file of your language. A missing
 `<code>.lua` there and its line in `AzerothThreatwarden_Legend/AzerothThreatwarden_Legend.toc`; the tests fail while a
 language of the addon has no such file.
 
+## The texts of the reports
+
+The sentences only the reports, the replay, the charts and the export say are in `AzerothThreatwarden_Reports/Locales/`, loaded when you open one
+of them. Each file is `ns.Locale.Add("deDE", function() return { ... } end)`, with no marks: the name of the language and who wrote it are in the
+core's file. A key is in one of the two folders, never in both. A missing text shows in English.
+
 ## Adding a language
 
 1. Copy `enUS.lua` to `<code>.lua`, for example `deDE.lua`.
@@ -73,6 +79,8 @@ language of the addon has no such file.
 6. For the What's new window, also copy `AzerothThreatwarden_News/Locales/enUS.lua` to `<code>.lua`, translate it the same way
    and list it in `AzerothThreatwarden_News/AzerothThreatwarden_News.toc`. `tools/check_news.py` (part of `tools/check_docs.py`)
    fails while a language of the addon has no such file, so a new language is two files and two TOC lines.
+7. For the reports, do the same with `AzerothThreatwarden_Reports/Locales/enUS.lua` and `AzerothThreatwarden_Reports/AzerothThreatwarden_Reports.toc`.
+   You may leave it for later: without it the reports are in English.
 
 Optionally, add `## Notes-deDE: …` to the same file: the description in the game's list of addons.
 

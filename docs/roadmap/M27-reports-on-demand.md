@@ -3,7 +3,7 @@
 **Goal:** the reports, the replay, the timeline, the analytics and the export leave the memory of the login
 ([ADR 0043](../adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)), to make room for the kit.
 
-**Exit criterion:** about 900 KB less after loading, with the limit of `Tests/long/test_memory.lua` lowered to the new number; the same
+**Exit criterion:** at least 900 KB less after loading, with the limit of `Tests/long/test_memory.lua` lowered to the new number; the same
 reports, replays, exports and saved data as `v1.3.0`.
 
 | Step | What it does | Memory after loading |
@@ -11,7 +11,7 @@ reports, replays, exports and saved data as `v1.3.0`.
 | M27.1 The door | the core asks the files of the reports for nothing, except through one door | as before |
 | M27.2 The folder | the twelve files move to `AzerothThreatwarden_Reports` | 4 312 KB, measured (5 221 before) |
 | M27.3 The rest of the code | the build and the words of a report, and its threat drops | 4 279 KB, measured |
-| M27.4 The texts | the sentences only the reports say, in the folder, in the 25 languages | about 60 KB less expected |
+| M27.4 The texts | the sentences only the reports say, in the folder, in the 25 languages | 4 230 KB, measured |
 | M27.5 The checklist | what to try in the game, and the manual | |
 
 ## Rules of these steps
@@ -56,7 +56,11 @@ reports, replays, exports and saved data as `v1.3.0`.
 - Branch: `step/m27-4-reports-texts`
 - Depends on: M27.3
 - Done when:
-  - [ ] The sentences only the reports say are loaded with the folder, in the 25 languages, with the same checks as before.
+  - [x] The sentences only the reports say are loaded with the folder, in the 25 languages, with the same checks as before.
+- *Done (2027-01-01)*: 586 of the 1 668 texts are in `AzerothThreatwarden_Reports/Locales/`, word for word; `Locale.Add` joins them to the core's when
+  the folder is loaded, so the code asks `L` as before. 4 230 KB in English, 49 less, limit 4 233; Italian 77 less, Russian 84, Japanese 78. Reading the
+  25 files adds about 25 ms to the first opening out of the game, where the code takes about 31. `tools/check_addon.py` refuses a key that is in both places, or
+  one of these keys named outside the folder: it would show its own name until a report is opened.
 
 ### M27.5 — The checklist
 - Branch: `step/m27-5-reports-checklist`

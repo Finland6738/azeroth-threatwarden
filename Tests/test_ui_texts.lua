@@ -31,11 +31,19 @@ local function mark(code)
 		local strings = AzerothThreatwarden.Locale.Strings(other)
 		if other ~= code and strings then PLAIN[AzerothThreatwarden.Locale.Name(other)] = true end
 	end
-	local strings = AzerothThreatwarden.Locale.Strings(code)
-	for key, text in pairs(strings) do
-		local holders = {}
-		for p in text:gsub("%%%%", ""):gmatch("%%[%-%+ #0]*%d*%.?%d*[cdiouxXeEfgGqs]") do holders[#holders + 1] = " " .. p end
-		strings[key] = MARK .. key .. table.concat(holders) .. END
+	local function markAll(strings)
+		for key, text in pairs(strings) do
+			local holders = {}
+			for p in text:gsub("%%%%", ""):gmatch("%%[%-%+ #0]*%d*%.?%d*[cdiouxXeEfgGqs]") do holders[#holders + 1] = " " .. p end
+			strings[key] = MARK .. key .. table.concat(holders) .. END
+		end
+		return strings
+	end
+	markAll(AzerothThreatwarden.Locale.Strings(code))
+	-- the texts of the reports join them when their folder is loaded (ADR 0043): marked too
+	local add = AzerothThreatwarden.Locale.Add
+	AzerothThreatwarden.Locale.Add = function(other, builder)
+		return add(other, other == code and function() return markAll(builder()) end or builder)
 	end
 end
 

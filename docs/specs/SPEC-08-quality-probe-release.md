@@ -1233,7 +1233,8 @@ italiano completo, una lingua per file).
 - **LOC-01** MUST: una lingua nuova è **un file** `Locales/<codice>.lua` (`ns.Locale.Register("<codice>", { … })`) più
   **una riga** nel TOC; nient'altro da toccare. Per questo M8.5 fa derivare l'elenco delle lingue che si possono scegliere
   (`Config.LANGUAGES`) dalle tabelle registrate (più `auto`), e ogni file porta il nome della sua lingua nella sua
-  lingua (chiave `LANGUAGE_NAME`, per esempio *Deutsch*) che la card *Language* mostra.
+  lingua (chiave `LANGUAGE_NAME`, per esempio *Deutsch*) che la card *Language* mostra. Una lingua completa ha anche il suo file
+  in `AzerothThreatwarden_Reports/Locales/` (M27.4); senza, i report si leggono in inglese.
 - **LOC-02** MUST: `enUS` è la base e `itIT` è **completo** (gli stessi tasti, come oggi); una lingua aggiunta da un
   traduttore può essere **parziale**: le chiavi che mancano cadono sull'inglese (come già fa `ns.L`), e
   `tools/check_addon.py` le conta come avviso, non come errore.
@@ -1331,7 +1332,7 @@ numeri in SPEC-01 §5.1.
   del proprietario ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)).
   *M27.2 (2027-01-01)*: report, replay e grafici in una cartella caricata alla prima apertura ([ADR 0043](../adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)): **4 312 KB**,
   909 in meno, e il limite **scende** da 5 225 a **4 315**; non risale senza il proprietario. *M27.3*: il report intero e le sue frasi nella cartella,
-  **4 279 KB**, limite **4 282**.
+  **4 279 KB**, limite **4 282**. *M27.4*: le 586 frasi che dicono solo i report nella cartella, **4 230 KB**, limite **4 233**.
 - *La timeline come lavoro* (M26.4, 2026-12-28, `test_timeline_budget.lua`): tre registrazioni al limite in **15–16** frame (32–36
   prima), al più 837 000 istruzioni in un frame (2 122 000 prima, con una sola unità), e nessun pezzo fra due sguardi all'orologio oltre 62 000 (limite nuovo: **150 000**; ne
   aveva uno di 713 000). Tre registrazioni al limite danno lo stesso modello di `v1.1.0` (`Tests/fixtures/v1_1_0/limits.txt`). La

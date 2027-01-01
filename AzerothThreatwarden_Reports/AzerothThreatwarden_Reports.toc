@@ -35,9 +35,35 @@
 ## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.
 ## X-License: GPL-3.0
 # The reports, the replay, the timeline, the analytics and the export of Azeroth Threatwarden (M27.2, ADR 0043): the game does
-# not load them at the login, Data/ReportsDoor.lua of the core does when one is opened. No SavedVariables, no texts, no media.
+# not load them at the login, Data/ReportsDoor.lua of the core does when one is opened. Its texts join those of the
+# core (Locale.Add, M27.4). No SavedVariables, no media.
 
 Module.lua
+Locales\enUS.lua
+Locales\itIT.lua
+Locales\csCZ.lua
+Locales\daDK.lua
+Locales\deDE.lua
+Locales\elGR.lua
+Locales\esES.lua
+Locales\fiFI.lua
+Locales\frFR.lua
+Locales\huHU.lua
+Locales\idID.lua
+Locales\jaJP.lua
+Locales\koKR.lua
+Locales\nbNO.lua
+Locales\nlNL.lua
+Locales\plPL.lua
+Locales\ptBR.lua
+Locales\roRO.lua
+Locales\ruRU.lua
+Locales\svSE.lua
+Locales\trTR.lua
+Locales\ukUA.lua
+Locales\viVN.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 Data\ReportBuild.lua
 Data\ReportDrops.lua
 Data\AggroLoss.lua

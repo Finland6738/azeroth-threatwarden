@@ -550,7 +550,7 @@ describe("the language tables (ADR 0009 rule 3)", function()
 		truthy(Mock.ns.ReportsDoor.Load())   -- the files of the reports are read too (ADR 0043)
 		for _, name in ipairs(Mock.loadedFiles) do
 			local ofReports = name:find("^AzerothThreatwarden_Reports/") ~= nil
-			if ofReports then reports = reports + 1 end
+			if ofReports and not name:find("/Locales/", 1, true) then reports = reports + 1 end
 			if (ofReports or name:find("^" .. ADDON)) and not name:find("/Libs/", 1, true) and not name:find("/Locales/", 1, true) then
 				local source = Mock.ReadSource(name)
 				if source then
@@ -729,12 +729,34 @@ describe("only the chosen language is built (LOC-11)", function()
 		eq(Locale().Text("itIT", "WINDOW_CLOSE"), "Close", "a key not built reads as English")
 	end)
 
+	it("the texts of the reports join the built languages when their folder is loaded, and no other (ADR 0043)", function()
+		isNil(rawget(Locale().Strings("enUS"), "REPLAY_TITLE"), "not in memory before")
+		truthy(Mock.ns.ReportsDoor.Load())
+		notNil(rawget(Locale().Strings("enUS"), "REPLAY_TITLE"))
+		eq(onlyMarks("itIT"), #Locale().HEADER)
+		eq(Locale().Add("itIT", function() error("a language not built is not read") end), false)
+		eq(Locale().Add("yyYY", function() return {} end), false, "a language without a file")
+		deepEq(Locale().MissingKeys(), {}, "nobody asked for them before")
+	end)
+
 	it("reloading the files builds every language and keeps the active one", function()
 		Mock.ReloadLocales()
 		eq(Locale().Active(), "enUS")
 		eq(Locale().Strings("itIT").WINDOW_CLOSE, "Chiudi")
 		eq(Locale().Strings("itIT").LANGUAGE_NAME, "Italiano")
 		eq(Mock.ns.L.WINDOW_CLOSE, "Close")
+	end)
+
+	it("every language of the core has its texts of the reports", function()
+		truthy(Mock.ns.ReportsDoor.Load())
+		local have = {}
+		for _, name in ipairs(Mock.loadedFiles) do
+			local code = name:match("^AzerothThreatwarden_Reports/Locales/(%a+)%.lua$")
+			if code then have[code] = true end
+		end
+		for _, code in ipairs(languages()) do
+			truthy(have[code] or not complete(code), code)   -- a translator's partial language may have none
+		end
 	end)
 
 	describe("on an Italian client", function()

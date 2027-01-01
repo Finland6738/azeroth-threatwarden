@@ -319,7 +319,7 @@ flowchart LR
 3. Talk to other modules through the Bus; document a new event at the top of `Core/Bus.lua` and in SPEC-01 §3.3.
 4. Every value shown has a category; unknown is shown with its reason.
 5. New saved data: defaults and rules in `Config`, a schema bump with its migration and tests.
-6. Every visible string is a key in `Locales/enUS.lua` and `itIT.lua`; every colour a token of `UI/Theme.lua`.
+6. Every visible string is a key in `Locales/enUS.lua` and `itIT.lua` (of the core, or of the folder that alone says it); every colour a token of `UI/Theme.lua`.
 7. A part that belongs to a later milestone lands behind a switch in `Core/Features.lua`.
 8. Periodic work goes through `Core/Scheduler.lua`; nothing runs on a fixed `OnUpdate`.
 9. Test it offline ([ADR 0010](adr/0010-offline-tests-with-lupa-and-a-mock-client.md)): `Tests/test_<module>.lua` on
@@ -343,7 +343,8 @@ internal tables reachable through `AzerothThreatwarden` exist for tests and may 
 One more file in `Locales/` that calls `ns.Locale.Register("<code>", { LANGUAGE_NAME = "…", … })` and one line in the
 TOC with the other languages. `Config.LANGUAGES` is derived from the registered tables (`Locale.Choices`), and the
 *Language* card shows each language's own name. A new file may be partial (missing keys fall back to English, counted as
-a warning); `itIT` stays complete. `tools/check_addon.py` and the tests check the files, and `Tests/new_locale.py` adds
+a warning); `itIT` stays complete. The sentences only the reports say are in `AzerothThreatwarden_Reports/Locales/` (`ns.Locale.Add`, ADR 0043); a
+complete language has its file there too. `tools/check_addon.py` and the tests check the files, and `Tests/new_locale.py` adds
 a partial `deDE` to a temporary copy to prove nothing else is needed
 ([SPEC-08 §7](specs/SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85), the wiki page
 [Translating](wiki/Translating.md)).

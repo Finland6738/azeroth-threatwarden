@@ -32,7 +32,10 @@ them, which many players do seldom. A copy of the addon without their twelve fil
 ## Consequences
 
 - After the login the addon weighs **4 312 KB**, 909 less, and the limit of `Tests/long/test_memory.lua` goes down from 5 225 to 4 315.
+  With the rest of the code and the texts of the reports in the folder (M27.3, M27.4): **4 230 KB**, limit 4 233.
 - The first opening after a login or a `/reload` waits for the folder: reading its 530 KB of code took 77 ms out of the game, on a busy computer.
 - Once opened, the memory is what it was before, until the next `/reload`.
 - A file of the folder takes the core's private table from `Module.lua` and registers what it listens to when it loads, not at the login.
+- The texts only the reports say are in the folder's `Locales/`, 25 files that call `ns.Locale.Add`. A new language is one file in the core, and one more here
+  when it is complete.
 - One more folder to install and to keep at the same version.

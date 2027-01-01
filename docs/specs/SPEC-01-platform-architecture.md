@@ -843,6 +843,9 @@ errori degli ascoltatori); Scheduler (tick attivi, ms per tick); poi le sezioni 
   `GetLocale()` (`enGB` vale `enUS`; una lingua senza file vale inglese), il codice di una lingua registrata la forza.
   Da M8.5 le scelte (`Locale.Choices`, `Config.LANGUAGES`) sono `auto`, `enUS` e le altre lingue registrate, con il nome
   che ognuna dà di sé (`LANGUAGE_NAME`, `Locale.Name`) ([SPEC-08 §7](SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85)).
+- Le frasi che dicono solo i report sono nei file di `AzerothThreatwarden_Reports/Locales/` e si uniscono alle tabelle del core con
+  `ns.Locale.Add(code, funzione)` quando la cartella si carica (M27.4, [ADR 0043](../adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)):
+  solo per l'inglese e la lingua attiva. Una chiave sta in uno dei due posti, mai in entrambi.
 - `ns.L[key]` risponde nella lingua attiva, poi in inglese; una chiave che manca anche in inglese restituisce la chiave
   stessa (così si vede) e lo conta per `/atw debug`. I moduli tengono `local L = ns.L` al caricamento del file: la
   tabella è la stessa prima e dopo la scelta.

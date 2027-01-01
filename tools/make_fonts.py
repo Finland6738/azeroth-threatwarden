@@ -184,8 +184,9 @@ def jp_characters():
         return set()
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import check_addon
-    strings = check_addon.locale_strings(check_addon.Addon(ROOT), path, [])
-    return {ord(c) for c in "".join((strings or {}).values()) if c != "\n"}
+    addon = check_addon.Addon(ROOT)
+    strings = {**(check_addon.locale_strings(addon, path, []) or {}), **check_addon.reports_strings(addon, "jaJP", [])}
+    return {ord(c) for c in "".join(strings.values()) if c != "\n"}
 
 
 def name_font(font, family, style):
