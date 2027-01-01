@@ -18,9 +18,8 @@
 -- The choices (enemy, filters) stay in memory until the next /reload. Bus: the card emits REPLAY_REQUESTED(id, t) on
 -- an unstable interval, only with the `replay` switch. SESSIONS_CHANGED and combat reach the page through
 -- UI/Reports.lua and Data/Compare.lua. Rows and cells are pooled: nothing new is made for a comparison already shown.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Analytics = {}
 ns.Analytics, ns.modules.Analytics = Analytics, Analytics

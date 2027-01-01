@@ -526,6 +526,7 @@ end
 
 describe("the role signals off", function()
 	it("work with the switch on: a drop is followed, born and in the report", function()
+		truthy(ns().ReportsDoor.Load())   -- what a report is made of (ADR 0043)
 		local seen = {}
 		ns().Bus.On("THREAT_DROP", function() seen[#seen + 1] = true end)
 		local pull = dropFight()

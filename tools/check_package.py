@@ -64,7 +64,8 @@ REQUIRED_MEDIA += ["Media/Fonts/" + n for n in (
 LICENSE_FIRST_LINE = "GNU GENERAL PUBLIC LICENSE"
 ADDON = "AzerothThreatwarden"
 MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden",
-           "AzerothThreatwarden_News", "AzerothThreatwarden_Legend"]   # folders next to the addon (ADR 0026, 0031, 0036)
+           "AzerothThreatwarden_News", "AzerothThreatwarden_Legend",
+           "AzerothThreatwarden_Reports"]   # folders next to the addon (ADR 0026, 0031, 0036, 0043)
 HELD = []   # modules of the repository held back from the package (SPEC-09 Q126); none since v0.24.0 (M25.R, Q162)
 # Media a module must carry, relative to its folder (the News window's texture, M25.5, docs/third-party.md).
 MODULE_MEDIA = {"AzerothThreatwarden_News": ["Media/logo_news_256.tga"]}
@@ -472,6 +473,8 @@ GOOD = {
     "AzerothThreatwarden_News/Module.lua": "-- join\n",
     "AzerothThreatwarden_Legend/AzerothThreatwarden_Legend.toc": "## Version: v1.0.0\nModule.lua\n",
     "AzerothThreatwarden_Legend/Module.lua": "-- join\n",
+    "AzerothThreatwarden_Reports/AzerothThreatwarden_Reports.toc": "## Version: v1.0.0\nModule.lua\n",
+    "AzerothThreatwarden_Reports/Module.lua": "-- join\n",
     **{f"{name}/{rel}": "" for name, rels in MODULE_MEDIA.items() for rel in rels},
 }
 
@@ -525,6 +528,7 @@ def _self_test(problems):
         "no Vigilwarden": ({k: v for k, v in GOOD.items() if "_Vigilwarden/" not in k}, "top folders"),
         "no News": ({k: v for k, v in GOOD.items() if "_News/" not in k}, "top folders"),
         "no Legend": ({k: v for k, v in GOOD.items() if "_Legend/" not in k}, "top folders"),
+        "no Reports": ({k: v for k, v in GOOD.items() if "_Reports/" not in k}, "top folders"),
         "News without its texture": (without("/Media/logo_news_256.tga"), "logo_news_256.tga is not in the package"),
         "another top folder": ({**GOOD, "Other/a.lua": ""}, "top folders"),
         "a module held back": ({**GOOD, f"{SELF_TEST_HELD}/{SELF_TEST_HELD}.toc": "## Version: v1.0.0\nModule.lua\n",
@@ -564,11 +568,13 @@ def _self_test(problems):
                "docs/RELEASING.md", "Tests/run_tests.py", "AzerothThreatwarden/Core/Init.lua",
                "AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Vigilwarden/Module.lua",
                "AzerothThreatwarden_News/Module.lua", "AzerothThreatwarden_Legend/Module.lua",
+               "AzerothThreatwarden_Reports/Module.lua",
                *(f"{name}/Module.lua" for name in HELD if name != SELF_TEST_HELD)]
     _, shipped = simulate(meta, tracked)
     expected = {"AzerothThreatwarden/LICENSE", "AzerothThreatwarden/Core/Init.lua",
                 "AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Vigilwarden/Module.lua",
-                "AzerothThreatwarden_News/Module.lua", "AzerothThreatwarden_Legend/Module.lua"}
+                "AzerothThreatwarden_News/Module.lua", "AzerothThreatwarden_Legend/Module.lua",
+                "AzerothThreatwarden_Reports/Module.lua"}
     if set(shipped) != expected:
         problems.append(f"tools/check_package.py: .pkgmeta would ship {sorted(shipped)}, expected {sorted(expected)}")
     # A held module that .pkgmeta does not ignore is caught, moved to the top or not.

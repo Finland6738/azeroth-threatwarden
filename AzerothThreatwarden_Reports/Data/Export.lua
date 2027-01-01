@@ -22,9 +22,8 @@
 --   Export.Names(replace, words)  who is who in an export, with the names replaced (§4.5)
 --
 -- The CSV is English with a fixed header; the text is in the language of the interface.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Export = {}
 ns.Export, ns.modules.Export = Export, Export

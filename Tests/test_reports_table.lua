@@ -2,6 +2,8 @@
 -- header alone, unknown shown as unknown, the headers that sort, the four actions inside the row at every width, the
 -- count of the rows on screen and the report in the same window.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function ALL()
 	return { zeroclutter = false, monitor = true, recording = true, reports = true, replay = true, timeline = true,
 		analytics = true, export = true }

@@ -530,6 +530,7 @@ ns.Locale.Register("ruRU", {
 	PAGE_ABOUT = "Инфо",
 	PAGE_LEGEND = "Легенда",
 	LEGEND_FAILED = "Сейчас нельзя открыть легенду.",
+	REPORTS_WHY_FAILED = "Сейчас нельзя открыть отчёты.",
 	SET_APPEARANCE = "Внешний вид",
 	SET_THEME = "Тема",
 	THEME_NEBULA = "Nebula",

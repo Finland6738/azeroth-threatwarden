@@ -29,9 +29,8 @@
 --   AggroLoss.DebugLines(lines)            the line of /atw debug (switch on): counts and costs, never a name
 --
 -- Report.Build calls both with the switch on, in the same job (ADR 0022); the result lives and dies with the report.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local AggroLoss = {}
 ns.AggroLoss, ns.modules.AggroLoss = AggroLoss, AggroLoss

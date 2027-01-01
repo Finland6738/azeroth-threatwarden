@@ -530,6 +530,7 @@ ns.Locale.Register("deDE", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Legende",
 	LEGEND_FAILED = "Die Legende kann gerade nicht geöffnet werden.",
+	REPORTS_WHY_FAILED = "Die Berichte können gerade nicht geöffnet werden.",
 	SET_APPEARANCE = "Aussehen",
 	SET_THEME = "Thema",
 	THEME_NEBULA = "Nebula",

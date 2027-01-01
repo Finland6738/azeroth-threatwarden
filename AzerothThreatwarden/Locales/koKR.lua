@@ -532,6 +532,7 @@ ns.Locale.Register("koKR", {
 	PAGE_ABOUT = "정보",
 	PAGE_LEGEND = "범례",
 	LEGEND_FAILED = "지금은 범례를 열 수 없습니다.",
+	REPORTS_WHY_FAILED = "지금은 보고서를 열 수 없습니다.",
 	SET_APPEARANCE = "외형",
 	SET_THEME = "테마",
 	THEME_NEBULA = "Nebula",

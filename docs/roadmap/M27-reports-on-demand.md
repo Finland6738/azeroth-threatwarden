@@ -9,7 +9,7 @@ reports, replays, exports and saved data as `v1.3.0`.
 | Step | What it does | Memory after loading |
 |---|---|---|
 | M27.1 The door | the core asks the files of the reports for nothing, except through one door | as before |
-| M27.2 The folder | the thirteen files move to `AzerothThreatwarden_Reports` | about 4 300 KB expected |
+| M27.2 The folder | the twelve files move to `AzerothThreatwarden_Reports` | 4 312 KB, measured (5 221 before) |
 | M27.3 What is left | the calculations of `Data/Report.lua` only a view uses, and the texts if they are worth it | to measure |
 | M27.4 The checklist | what to try in the game, and the manual | |
 
@@ -26,7 +26,7 @@ reports, replays, exports and saved data as `v1.3.0`.
 - Scope: `Data/ReportsDoor.lua` opens the replay and keeps the two sections of `/atw debug`; `UI/ReportWords.lua` holds the sizes, the dates and the reasons the
   Settings and the menu say; the speeds of the replay are in `Core/Config.lua`; the place of the replay window is converted to a new scale by the core.
 - Done when:
-  - [x] No file of the core needs the thirteen files at the login, and only the door and the Reports window open them.
+  - [x] No file of the core needs the twelve files at the login, and only the door and the Reports window open them.
   - [x] Everything opens as before.
 - Real client: nothing new.
 - *Done (2027-01-01)*: as above.
@@ -35,10 +35,12 @@ reports, replays, exports and saved data as `v1.3.0`.
 - Branch: `step/m27-2-reports-folder`
 - Depends on: M27.1
 - Done when:
-  - [ ] The folder is in the package, its checks and the installer; the core loads it at the first opening.
-  - [ ] Unticked, missing or of another version: a sentence, and the recording goes on.
-  - [ ] The limit of the memory is the new number.
+  - [x] The folder is in the package, its checks and the installer; the core loads it at the first opening.
+  - [x] Unticked, missing or of another version: a sentence, and the recording goes on.
+  - [x] The limit of the memory is the new number.
 - Real client: the first opening, out of a fight and in one.
+- *Done (2027-01-01)*: 4 312 KB after loading, 909 less; the limit goes from 5 225 to 4 315. The sentence is printed in the player's own chat,
+  as for a function that is off. The tests of the reports ask for the folder with `Mock.reports`; the others run without it.
 
 ### M27.3 — What is left
 - Branch: `step/m27-3-reports-rest`

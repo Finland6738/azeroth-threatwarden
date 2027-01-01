@@ -22,9 +22,8 @@
 --
 -- Times are tenths of a second from the start of the session. A segment is kept on the reading it ends at: for the
 -- k-th reading of a series, segs[k] is "solid", "dashed" or "none" (from reading k - 1) and why[k] the reason of "none".
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Timeline = {}
 ns.Timeline, ns.modules.Timeline = Timeline, Timeline

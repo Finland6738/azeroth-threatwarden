@@ -4,6 +4,8 @@
 -- nothing and writes no data. The release step that turns
 -- a switch on changes this file with it.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function A() return AzerothThreatwarden end
 
 -- SPEC-01 §3.4: the switches, and those on in this version (M2.R: the threat monitor; M3.R: alerts

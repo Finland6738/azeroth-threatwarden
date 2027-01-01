@@ -4,6 +4,8 @@
 --
 -- Work is counted in Lua VM instructions (T.instructions), the same on every machine.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local FRAME, PIECE = 1000000, 150000
 local FRAMES = 15               -- for one chart (3 to 9 measured)
 

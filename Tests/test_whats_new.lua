@@ -10,7 +10,12 @@ local SETTING, SEEN = "account.settings.features.news", "account.newsSeen"
 local function W() return Mock.ns.WhatsNew end
 local function Config() return Mock.ns.Config end
 local function seen() return AzerothThreatwardenDB.newsSeen end
-local function loads() return Mock.addonCalls.LoadAddOn or 0 end
+-- How many times the popup's own folder was asked for (the reports have one too, ADR 0043).
+local function loads()
+	local n = 0
+	for _, name in ipairs(Mock.addonCalls.loaded) do if name == MODULE then n = n + 1 end end
+	return n
+end
 local function ticking() return Mock.ns.Scheduler.IsRunning("news") end
 local function frame() Mock.Advance(0.02, 0.02) end
 
@@ -259,9 +264,9 @@ describe("the quiet moment (SPEC-13 §3.2)", function()
 		{ "own", "Settings", function() AzerothThreatwarden.SettingsWindow.Open("settings") end,
 			function() AzerothThreatwarden.SettingsWindow.Close() end },
 		{ "own", "/atw debug", function() Mock.ns.DiagnosticsBox:Open("x") end, function() Mock.ns.DiagnosticsBox:Hide() end },
-		{ "own", "the replay", function() Mock.ns.ReplayWindow.frame = CreateFrame("Frame") end,
+		{ "own", "the replay", function() Mock.ns.ReportsDoor.Load() Mock.ns.ReplayWindow.frame = CreateFrame("Frame") end,
 			function() Mock.ns.ReplayWindow.frame:Hide() end },
-		{ "own", "the export", function() Mock.ns.ExportBox.frame = CreateFrame("Frame") end,
+		{ "own", "the export", function() Mock.ns.ReportsDoor.Load() Mock.ns.ExportBox.frame = CreateFrame("Frame") end,
 			function() Mock.ns.ExportBox.frame:Hide() end },
 		{ "demo", "the demo", function() Mock.ns.Demo.Start() end, function() Mock.ns.Demo.Stop() end },
 	}
@@ -642,7 +647,7 @@ describe("when the folder does not come (SPEC-13 §6.3)", function()
 		eq(byHand(), "open")
 	end)
 
-	it("never touches the AddOns list and asks for no folder but its own and the legend's", function()
+	it("never touches the AddOns list and asks for no folder but its own, the legend's and the reports'", function()
 		login({ saved = account("0.23.0") })
 		Mock.Advance(12)
 		local asks = 0
@@ -655,12 +660,13 @@ describe("when the folder does not come (SPEC-13 §6.3)", function()
 				end
 				for argument in code:gmatch("Compat%.LoadAddon(%b())") do
 					asks = asks + 1
-					truthy(argument == "(folder)" or argument == "(WhatsNew.MODULE)" or argument == "(LegendPage.MODULE)",
+					truthy(argument == "(folder)" or argument == "(WhatsNew.MODULE)" or argument == "(LegendPage.MODULE)"
+						or argument == "(Door.MODULE)",
 						file .. argument)
 				end
 			end
 		end
-		eq(asks, 3, "the function and its two calls: this popup's and the legend's")
+		eq(asks, 4, "the function and its three calls: this popup's, the legend's and the reports'")
 	end)
 end)
 

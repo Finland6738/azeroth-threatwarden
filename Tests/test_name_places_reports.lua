@@ -2,6 +2,8 @@
 -- FontString that holds a name takes the font of its script, and goes back when the row is reused for a Latin name.
 -- The recording is built with the Session API; the names are invented.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true }

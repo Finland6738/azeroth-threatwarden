@@ -532,6 +532,7 @@ ns.Locale.Register("fiFI", {
 	PAGE_ABOUT = "Tietoja",
 	PAGE_LEGEND = "Selitteet",
 	LEGEND_FAILED = "Selitteitä ei voi nyt avata.",
+	REPORTS_WHY_FAILED = "Raportteja ei voi nyt avata.",
 	SET_APPEARANCE = "Ulkoasu",
 	SET_THEME = "Teema",
 	THEME_NEBULA = "Nebula",

@@ -5,6 +5,8 @@
 -- interrupted, truncated and events stopped; AL-05 (the count equal to the report and to Analytics), the same session
 -- giving the same entries, the build in slices, the session untouched, and the switch off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, aggrolost = true, rolesignals = false }

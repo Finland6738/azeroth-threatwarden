@@ -531,6 +531,7 @@ ns.Locale.Register("viVN", {
 	PAGE_ABOUT = "Thông tin",
 	PAGE_LEGEND = "Chú giải",
 	LEGEND_FAILED = "Hiện không mở được chú giải.",
+	REPORTS_WHY_FAILED = "Hiện không mở được báo cáo.",
 	SET_APPEARANCE = "Giao diện",
 	SET_THEME = "Chủ đề",
 	THEME_NEBULA = "Nebula",

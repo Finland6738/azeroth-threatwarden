@@ -533,6 +533,7 @@ ns.Locale.Register("zhTW", {
 	PAGE_ABOUT = "資訊",
 	PAGE_LEGEND = "圖例",
 	LEGEND_FAILED = "現在無法開啟圖例。",
+	REPORTS_WHY_FAILED = "現在無法開啟報告。",
 	SET_APPEARANCE = "外觀",
 	SET_THEME = "主題",
 	THEME_NEBULA = "Nebula",

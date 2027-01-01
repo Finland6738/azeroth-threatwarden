@@ -4,6 +4,8 @@
 -- the rows of the list and the lines of the detail stop growing, and so does the memory of the Lua state. Offline
 -- numbers on the mock client: what the game does is the probe's P10 and the checklist M5.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local UNITS, TICKS, STEP = 40, 750, 5      -- 30 000 rows, one tick every 5 tenths (2 Hz)
 local CYCLES, WARM = 210, 42               -- WARM: every kind of cycle seen twice
 local MEMORY_KB = 1024                     -- what the Lua state may still grow by after the warm-up

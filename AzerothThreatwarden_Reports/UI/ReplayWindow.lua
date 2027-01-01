@@ -21,11 +21,10 @@
 -- With the `aggrolost` switch the window also asks for the report of its session, for the lines of an aggro loss in a
 -- marker's tooltip and in the detail of its event, and lands on a loss asked with lossT and lossU (SPEC-05 §11.11).
 --
--- Opened by Data/ReportsDoor.lua at REPLAY_REQUESTED. Bus (registered at PLAYER_LOGIN with the switches on): COMBAT_STARTED,
+-- Opened by Data/ReportsDoor.lua at REPLAY_REQUESTED. Bus (registered when the folder loads, with the switches on): COMBAT_STARTED,
 -- COMBAT_ENDED, CONFIG_LOADED, CONFIG_CHANGED (the scale and its own keys), DISPLAY_CHANGED, SESSIONS_CHANGED, SESSION_ENDED.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local ReplayWindow = {}
 ns.ReplayWindow, ns.modules.ReplayWindow = ReplayWindow, ReplayWindow
@@ -1320,9 +1319,7 @@ end
 
 function ReplayWindow.Listening() return listening end
 
-if ns.OnEnable then
-	-- listening whatever the player chose: it can be opened after the choice changes
-	ns.OnEnable(function() if inVersion() then listen() end end)
-end
+-- Listening whatever the player chose: it can be opened after the choice changes. The folder loads after the login.
+if inVersion() then listen() end
 
 if ns.addon then ns.addon.ReplayWindow = ReplayWindow end

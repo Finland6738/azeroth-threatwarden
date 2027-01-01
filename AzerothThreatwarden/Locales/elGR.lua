@@ -530,6 +530,7 @@ ns.Locale.Register("elGR", {
 	PAGE_ABOUT = "Πληροφορίες",
 	PAGE_LEGEND = "Υπόμνημα",
 	LEGEND_FAILED = "Το υπόμνημα δεν μπορεί να ανοίξει τώρα.",
+	REPORTS_WHY_FAILED = "Οι αναφορές δεν μπορούν να ανοίξουν τώρα.",
 	SET_APPEARANCE = "Εμφάνιση",
 	SET_THEME = "Θέμα",
 	THEME_NEBULA = "Nebula",

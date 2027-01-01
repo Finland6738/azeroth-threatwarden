@@ -530,6 +530,7 @@ ns.Locale.Register("svSE", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Förklaring",
 	LEGEND_FAILED = "Förklaringen kan inte öppnas just nu.",
+	REPORTS_WHY_FAILED = "Rapporterna kan inte öppnas just nu.",
 	SET_APPEARANCE = "Utseende",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

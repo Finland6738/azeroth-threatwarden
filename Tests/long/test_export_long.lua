@@ -5,6 +5,8 @@
 --
 -- Work is counted in Lua VM instructions (T.instructions), the same on every machine.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local UNITS, TICKS, STEP = 40, 750, 5
 
 -- No frame costs more than FRAME (SPEC-08 §8): a job fills the time of its frame, so 1.5 times the report's worst frame

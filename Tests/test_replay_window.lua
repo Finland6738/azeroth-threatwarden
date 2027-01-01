@@ -4,6 +4,8 @@
 -- key left to the game; Esc; position, size and speed per character across a /reload; read-only data; the theme; the
 -- event list and the detail; nothing with a switch off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function ALL()
 	return { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true }

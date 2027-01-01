@@ -531,6 +531,7 @@ ns.Locale.Register("huHU", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Jelmagyarázat",
 	LEGEND_FAILED = "A jelmagyarázat most nem nyitható meg.",
+	REPORTS_WHY_FAILED = "A jelentések most nem nyithatók meg.",
 	SET_APPEARANCE = "Megjelenés",
 	SET_THEME = "Téma",
 	THEME_NEBULA = "Nebula",

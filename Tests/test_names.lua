@@ -3,6 +3,8 @@
 -- name calls could give, and the names of the other characters stay whole wherever the addon keeps or shows them.
 -- The names are invented.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function D() return Mock.ns.Diagnostics end
 
 -- Boots with `player` (the fields of Mock.player that say what the calls answer), records the lines and returns the

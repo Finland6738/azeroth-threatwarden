@@ -530,6 +530,7 @@ ns.Locale.Register("idID", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Legenda",
 	LEGEND_FAILED = "Legenda tidak bisa dibuka sekarang.",
+	REPORTS_WHY_FAILED = "Laporan tidak bisa dibuka sekarang.",
 	SET_APPEARANCE = "Tampilan",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

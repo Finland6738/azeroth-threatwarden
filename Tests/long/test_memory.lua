@@ -46,7 +46,9 @@ local BUDGET = {
 -- M18.16 (name and surname): 5 210 KB; the names weigh about 3 KB, and the entries of Compat.APIS, by position, gave back 7.
 -- azeroth-lib v0.7.1 (2027-01-01): its Jobs weighs 11 KB more than in v0.5.0: 5 221 KB, 5 222 with no API dump. The owner
 -- chose to raise the limit to 5 225.
-local LOADED_M25_2 = 5225
+-- M27.2 (ADR 0043): the reports, the replay and the charts are in a folder loaded when one is opened: 4 312 KB, and the limit
+-- went down to 4 315. It does not go up again without the owner. What they weigh is counted with "every window" below.
+local LOADED_LIMIT = 4315
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
 local GROWTH_KB = 16      -- how much the Lua state may grow over a long pull of twelve mobs after its warm-up
@@ -159,7 +161,7 @@ describe("the memory of the addon (SPEC-08 §8)", function()
 		T.log(("memory (KB): %.0f after loading, %.0f more with 25 recordings, %.0f after a /reload with them, %.0f "
 			.. "more with every window, a report and a replay"):format(loaded, recordings, reload, windows))
 		truthy(loaded <= BUDGET.loaded, ("%.0f KB after loading"):format(loaded))
-		truthy(loaded <= LOADED_M25_2, ("%.0f KB after loading, M25.2 asks at most %d"):format(loaded, LOADED_M25_2))
+		truthy(loaded <= LOADED_LIMIT, ("%.0f KB after loading, the limit is %d"):format(loaded, LOADED_LIMIT))
 		truthy(recordings <= BUDGET.recordings, ("%.0f KB with the recordings"):format(recordings))
 		truthy(reload <= BUDGET.reload, ("%.0f KB after the reload"):format(reload))
 		truthy(windows <= BUDGET.windows, ("%.0f KB with the windows"):format(windows))

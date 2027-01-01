@@ -10,7 +10,8 @@
 --   PlayerOff(id)     nil, or the id of the function the player turned off that stops `id` (itself or one it needs):
 --                     what /atw and the menus name in CMD_FEATURE_OFF
 --   Watch(fn)         fn(changed) after the answers change, `changed` = { id = true }; in the order of the registrations,
---                     which is that of the TOC: the data forget what they made before the views draw again
+--                     which is that of the TOC: the data forget what they made before the views draw again (those of the
+--                     folder of the reports come after the core's, in the order of its own TOC, M27.2)
 --
 -- A change is found at the first CONFIG_CHANGED that concerns the family: in a batch (a *Reset settings*) every value is
 -- already stored then, so the work is done once. A watcher does no drawing of more than what is on show.

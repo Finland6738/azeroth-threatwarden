@@ -531,6 +531,7 @@ ns.Locale.Register("itIT", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Legenda",
 	LEGEND_FAILED = "Ora non si può aprire la legenda.",
+	REPORTS_WHY_FAILED = "Ora non si possono aprire i report.",
 	SET_APPEARANCE = "Aspetto",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

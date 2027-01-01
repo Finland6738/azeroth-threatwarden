@@ -1329,6 +1329,8 @@ numeri in SPEC-01 §5.1.
   (il budget resta 5 400).
   *azeroth-lib `v0.7.1` (2027-01-01)*: il suo *Jobs* pesa 11 KB in più: **5 221 KB**, e il limite **sale** da 5 218 a **5 225**, per scelta
   del proprietario ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)).
+  *M27.2 (2027-01-01)*: report, replay e grafici in una cartella caricata alla prima apertura ([ADR 0043](../adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)): **4 312 KB**,
+  909 in meno, e il limite **scende** da 5 225 a **4 315**; non risale senza il proprietario.
 - *La timeline come lavoro* (M26.4, 2026-12-28, `test_timeline_budget.lua`): tre registrazioni al limite in **15–16** frame (32–36
   prima), al più 837 000 istruzioni in un frame (2 122 000 prima, con una sola unità), e nessun pezzo fra due sguardi all'orologio oltre 62 000 (limite nuovo: **150 000**; ne
   aveva uno di 713 000). Tre registrazioni al limite danno lo stesso modello di `v1.1.0` (`Tests/fixtures/v1_1_0/limits.txt`). La

@@ -8,7 +8,8 @@
 --                                                dateParts(started) -> day, time, open(id), replay(id), export(id),
 --                                                delete(id), canReplay(), canExport(), readOnly()
 --   frame:Set(headers)  frame:Layout(width, height)  frame.rows  frame.sort = { key, desc }
-local _, ns = ...
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Table = {}
 ns.ReportsTable, ns.modules.ReportsTable = Table, Table

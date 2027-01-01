@@ -118,12 +118,6 @@ Data\Storage.lua
 Data\Recorder.lua
 Data\ReportsDoor.lua
 Data\Report.lua
-Data\AggroLoss.lua
-Data\Timeline.lua
-Data\Metrics.lua
-Data\Compare.lua
-Data\Export.lua
-Data\Replay.lua
 Data\FeatureToggles.lua
 Data\WhatsNew.lua
 UI\Assets.lua
@@ -150,12 +144,6 @@ UI\Settings.lua
 UI\FeaturesPage.lua
 UI\SettingsWindow.lua
 UI\ReportsWindow.lua
-UI\Timeline.lua
-UI\ReportsTable.lua
-UI\Reports.lua
-UI\Analytics.lua
-UI\ExportBox.lua
 UI\DeleteBox.lua
-UI\ReplayWindow.lua
 UI\About.lua
 UI\LegendPage.lua

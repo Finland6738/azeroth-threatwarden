@@ -266,6 +266,7 @@ describe("the limits of one session", function()
 		for _, a in ipairs({ "r", "e", "u", "m" }) do eq(eventsBy(d, "Z", a), 1, "one Z " .. a) end
 		eq(d.events[d.ne].k, "Z")
 		eq(d.events[d.ne].a, "e", "the last event says the events stopped")
+		truthy(ns.ReportsDoor.Load())   -- what a report is made of (ADR 0043)
 		local report, problem
 		ns.Report.Build(s.id, function(r, w) report, problem = r, w end)
 		for _ = 1, 400 do                      -- a recording at the limits takes many frames (M8.6)

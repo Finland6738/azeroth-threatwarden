@@ -20,9 +20,8 @@
 --
 -- A cell has the shape of the report's: { key, category, status ("ok", "na", "insufficient"), value, reason, lower,
 -- lowerBy (why it is a lower bound), basis, truncated, until, valid, coverage }. Times are tenths of a second.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Metrics = {}
 ns.Metrics, ns.modules.Metrics = Metrics, Metrics

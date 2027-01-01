@@ -3,6 +3,8 @@
 -- profile, and what v1.1.0 gives for each fight. The addon of today loads them and must give the same: settings,
 -- recordings and summaries, report, timeline, metrics, comparison and exports, the saved text after a logout, and
 -- *Reset settings*. tools/make_fixtures.py makes the files; Tests/fixtures/v1_1_0/common.lua is shared with it.
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M) M.shipped = true end)
 
 local env = getfenv(1)

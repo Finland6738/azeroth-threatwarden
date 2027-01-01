@@ -6,6 +6,8 @@
 --
 -- Work is counted in Lua VM instructions (T.instructions), the same on every machine.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local FIGHTS = 20
 
 -- A frame of the comparison, a job since M26.6, may cost at most FRAME, the limit of one frame outside the ticks

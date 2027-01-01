@@ -55,6 +55,7 @@ describe("light work does not wait behind a long build (M26.3)", function()
 		truthy(ns.Config:Set("account.settings.recording.maxKB", ns.Config.RECORDING.maxKB.max))
 		local s = largest()
 		truthy(ns.Storage.Add(s))
+		truthy(ns.ReportsDoor.Load())   -- what a report is made of (ADR 0043)
 		local built = false
 		ns.Report.Build(s.id, function(report) built = report ~= nil end)
 		falsy(built)

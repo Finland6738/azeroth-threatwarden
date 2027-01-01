@@ -33,6 +33,7 @@ Common problems and what to do about them. If yours is not here, see
 |---|---|
 | I see the game's nameplates, not the addon's | turn the enemy nameplates on with the game's key; then type `/atw pw` to see whether Plateswarden is on |
 | `/atw pw` says Plateswarden is not enabled | tick *Azeroth Threatwarden: Plateswarden* in the game's *AddOns* list, then type `/reload` ([Installation](https://github.com/Finland6738/azeroth-threatwarden/wiki/Installation#the-second-folder-plateswarden)) |
+| A report or a replay does not open and a line in the chat names *Azeroth Threatwarden: Reports* | do what it says: tick it in the game's *AddOns* list, or install the folders of the same zip, then type `/reload`. Your recordings are safe (from the version after `v1.3.0`) |
 | `/atw pw` says it comes from another version | install all the folders from the same zip, then type `/reload` |
 | A nameplate has no threat badge in combat | you are not on that mob's threat list yet (often so for a healer at the pull), or the mob is not in combat; after the fight `/atw debug` counts the reasons in the line *plate threat last fight* |
 | Plateswarden stays off | another nameplate addon is loaded (Plater, ThreatPlates, TidyPlates, Kui_Nameplates, NeatPlates or ElvUI): Plateswarden says which one, and leaves the plates to it |

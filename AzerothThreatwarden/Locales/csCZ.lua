@@ -530,6 +530,7 @@ ns.Locale.Register("csCZ", {
 	PAGE_ABOUT = "Informace",
 	PAGE_LEGEND = "Legenda",
 	LEGEND_FAILED = "Legendu teď nelze otevřít.",
+	REPORTS_WHY_FAILED = "Zprávy teď nelze otevřít.",
 	SET_APPEARANCE = "Vzhled",
 	SET_THEME = "Motiv",
 	THEME_NEBULA = "Nebula",

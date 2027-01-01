@@ -12,9 +12,8 @@
 --   ExportBox:Hide(), :IsShown(), :GetText() (the text before "|" is doubled)
 --
 -- Bus (registered when the frame is made): SESSIONS_CHANGED empties the box of a deleted recording.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Box = {}
 ns.ExportBox, ns.modules.ExportBox = Box, Box

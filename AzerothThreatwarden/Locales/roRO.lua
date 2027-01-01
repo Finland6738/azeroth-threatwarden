@@ -531,6 +531,7 @@ ns.Locale.Register("roRO", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Legendă",
 	LEGEND_FAILED = "Legenda nu poate fi deschisă acum.",
+	REPORTS_WHY_FAILED = "Rapoartele nu pot fi deschise acum.",
 	SET_APPEARANCE = "Aspect",
 	SET_THEME = "Temă",
 	THEME_NEBULA = "Nebula",

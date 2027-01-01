@@ -8,6 +8,9 @@
 > [ADR 0017](../adr/0017-timeline-and-replay-are-views-over-the-recorded-session.md); §11 (la card *Aggro lost*, M10,
 > dopo la `v1.1.0`) completato in **M10.1**, con le decisioni D35–D38 e la domanda Q46.
 
+> **Dove stanno i file (M27.2):** registrazione, salvataggio e riepilogo sono nel core; report, *Aggro lost*, timeline, replay, analisi ed
+> esportazione nella cartella `AzerothThreatwarden_Reports`, caricata alla prima apertura ([ADR 0043](../adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)).
+
 ## 0. Principi
 
 - **Si registra ciò che il monitor ha letto.** Il recorder non chiama le funzioni della threat: legge le righe di

@@ -1,0 +1,52 @@
+## Interface: 16001
+## Title: Azeroth Threatwarden: Reports
+## Notes: The reports, the replay, the charts and the export of the recorded fights. The addon loads them only when you open them.
+## Notes-itIT: I report, il replay, i grafici e l'esportazione dei combattimenti registrati. L'addon li carica solo quando li apri.
+## Notes-deDE: Berichte, Wiedergabe, Diagramme und Export der aufgezeichneten Kämpfe. Das Addon lädt sie nur beim Öffnen.
+## Notes-frFR: Les rapports, le replay, les graphiques et l'export des combats enregistrés. L'addon ne les charge que quand tu les ouvres.
+## Notes-esES: Los informes, la repetición, los gráficos y la exportación de los combates grabados. El addon solo los carga al abrirlos.
+## Notes-esMX: Los informes, la repetición, los gráficos y la exportación de los combates grabados. El addon solo los carga al abrirlos.
+## Notes-ptBR: Os relatórios, o replay, os gráficos e a exportação dos combates gravados. O addon só os carrega quando você os abre.
+## Notes-ruRU: Отчёты, повтор, графики и экспорт записанных боёв. Аддон загружает их только при открытии.
+## Notes-ukUA: Звіти, повтор, графіки та експорт записаних боїв. Аддон завантажує їх лише під час відкриття.
+## Notes-elGR: Αναφορές, επανάληψη, γραφήματα και εξαγωγή των καταγεγραμμένων μαχών. Φορτώνονται μόνο όταν τα ανοίγεις.
+## Notes-viVN: Báo cáo, phát lại, biểu đồ và xuất dữ liệu của các trận đánh đã ghi. Addon chỉ tải khi bạn mở.
+## Notes-idID: Laporan, putar ulang, grafik, dan ekspor pertarungan yang terekam. Addon hanya memuatnya saat kamu membukanya.
+## Notes-zhCN: 已记录战斗的报告、回放、图表和导出。仅在打开时加载。
+## Notes-zhTW: 已記錄戰鬥的報告、重播、圖表和匯出。僅在開啟時載入。
+## Notes-koKR: 기록된 전투의 보고서, 다시 보기, 차트와 내보내기입니다. 열 때만 불러옵니다.
+## Notes-jaJP: 記録した戦闘のレポート、リプレイ、グラフ、書き出し。開いたときにだけ読み込みます。
+## Notes-plPL: Raporty, powtórka, wykresy i eksport nagranych walk. Addon wczytuje je tylko po otwarciu.
+## Notes-csCZ: Zprávy, záznam, grafy a export nahraných soubojů. Addon je načte jen při otevření.
+## Notes-roRO: Rapoartele, reluarea, graficele și exportul luptelor înregistrate. Se încarcă doar când le deschizi.
+## Notes-huHU: A rögzített harcok jelentései, visszajátszása, grafikonjai és exportja. Az addon csak megnyitáskor tölti be.
+## Notes-trTR: Kaydedilen savaşların raporları, tekrarı, grafikleri ve dışa aktarımı. Eklenti onları yalnızca açtığında yükler.
+## Notes-nlNL: De rapporten, de herhaling, de grafieken en de export van de opgenomen gevechten. Worden alleen geladen als je ze opent.
+## Notes-svSE: Rapporter, repris, diagram och export av de inspelade striderna. Addonet laddar dem bara när du öppnar dem.
+## Notes-daDK: Rapporter, genafspilning, grafer og eksport af de optagede kampe. Addonet indlæser dem kun, når du åbner dem.
+## Notes-nbNO: Rapporter, avspilling, grafer og eksport av de opptatte kampene. Addonet laster dem bare når du åpner dem.
+## Notes-fiFI: Tallennettujen taistelujen raportit, toisto, kaaviot ja vienti. Ladataan vain, kun avaat ne.
+## Author: Finland6738
+## Version: @project-version@
+## Dependencies: AzerothThreatwarden
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\AzerothThreatwarden\Media\logo_64
+## X-Website: https://github.com/Finland6738/azeroth-threatwarden
+## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.
+## X-License: GPL-3.0
+# The reports, the replay, the timeline, the analytics and the export of Azeroth Threatwarden (M27.2, ADR 0043): the game does
+# not load them at the login, Data/ReportsDoor.lua of the core does when one is opened. No SavedVariables, no texts, no media.
+
+Module.lua
+Data\AggroLoss.lua
+Data\Timeline.lua
+Data\Metrics.lua
+Data\Compare.lua
+Data\Export.lua
+Data\Replay.lua
+UI\Timeline.lua
+UI\ReportsTable.lua
+UI\Reports.lua
+UI\Analytics.lua
+UI\ExportBox.lua
+UI\ReplayWindow.lua

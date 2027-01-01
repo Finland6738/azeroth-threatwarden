@@ -532,6 +532,7 @@ ns.Locale.Register("trTR", {
 	PAGE_ABOUT = "Bilgi",
 	PAGE_LEGEND = "Açıklamalar",
 	LEGEND_FAILED = "Açıklamalar şu anda açılamıyor.",
+	REPORTS_WHY_FAILED = "Raporlar şu anda açılamıyor.",
 	SET_APPEARANCE = "Görünüm",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

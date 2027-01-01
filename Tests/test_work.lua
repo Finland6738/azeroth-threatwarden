@@ -1,6 +1,8 @@
 -- Core/Work.lua (SPEC-01 §5, ARC-07; ADR 0022, M26.4): the shape of a long build as a job, seen through the timeline and
 -- with builds of the test's own. `done` answers once in every case; a frame of its own for the result; the same result
 -- wherever the work is cut. The numbers of a recording at the limits are Tests/long/test_timeline_budget.lua's.
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.WorkClock()
 	M.features = { recording = true, reports = true, timeline = true }

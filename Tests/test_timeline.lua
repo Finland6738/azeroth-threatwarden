@@ -4,6 +4,8 @@
 -- default series and lanes; View against a brute-force pass; the build in slices equal to the one-pass build; nothing
 -- built with the switch off; recordings of the real recorder in the three outcomes.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true }
 end)

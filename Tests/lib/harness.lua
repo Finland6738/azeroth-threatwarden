@@ -18,6 +18,8 @@
 --   Mock.before21 = true                              the switches of M20 and M21 off unless a setup turns one on
 --   Mock.before23 = true                              the switches of M23 and M24 off unless a setup turns one on
 --   Mock.shipped = true                               `plates`, `platethreat`, `classadvice`, `tactics` and `callicons` as shipped (else off, see below)
+--   Mock.reports = true                               the folder of the reports loaded after the login, as when the
+--                                                     player opened one (M27.2, ADR 0043); else the test opens it
 --   Mock.OnFilesLoaded(function() ... end)             runs after the addon files, before ADDON_LOADED
 --   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026); the same
 --                                                                for AzerothThreatwarden_Vigilwarden (ADR 0031)
@@ -391,6 +393,8 @@ function H.boot(opts)
 	Mock.Fire("PLAYER_LOGIN")
 	Mock.Fire("PLAYER_ENTERING_WORLD", not opts.isReload, opts.isReload == true)
 	if Mock.memory then Mock.memory.loaded = H.memoryKB() end
+	if Mock.reports then Mock.world.reports = true end   -- kept through /reload, like the switches
+	if Mock.world.reports then ns.ReportsDoor.Load() end   -- after the measure: the login does not load them (ADR 0043)
 	H.booted = true
 end
 

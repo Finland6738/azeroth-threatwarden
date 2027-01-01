@@ -55,9 +55,16 @@ it; the button on the Info page then says how to tick it back. What it gives: [[
 `v1.3.0`. It is a separate
 addon that needs Azeroth Threatwarden, and the game loads it **only when you open the page**.
 
+## A sixth folder, after v1.3.0: Reports
+
+From the version after `v1.3.0` the zip has one more folder, `AzerothThreatwarden_Reports`, with the
+[[reports|Combat-Reports]], the [[replay|Threat-Replay]], the [[analytics|Threat-Analytics]] and the export. The game loads it **only when you
+open one of them**, so the addon takes less memory; the first opening after a login or a `/reload` takes a moment longer. Keep it ticked in
+the **AddOns** list: without it your fights are still recorded, but you cannot open them, and a line in your chat says why.
+
 ## Update
 
-Replace all five folders with the ones from the new zip. Always take them from the **same** zip: Plateswarden and
+Replace all the folders with the ones from the new zip. Always take them from the **same** zip: Plateswarden and
 Vigilwarden refuse to run with another version of the addon, and `/atw pw` and `/atw vw` say so; the News folder is left alone
 when it comes from another version, and the button on the Info page says so. Your settings and recordings are kept, and updated to the
 new version when needed ([[Privacy and Data|Privacy-and-Data]]).
@@ -65,7 +72,7 @@ new version when needed ([[Privacy and Data|Privacy-and-Data]]).
 ## Remove
 
 Delete the `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden`,
-`AzerothThreatwarden_News` and `AzerothThreatwarden_Legend` folders. The saved settings and recordings
+`AzerothThreatwarden_News` and `AzerothThreatwarden_Legend` folders, and `AzerothThreatwarden_Reports` if you have it. The saved settings and recordings
 stay in the game's saved variables until you delete them there too.
 
 ## Language
@@ -84,4 +91,4 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-3. In the game, type `/reload`. The script installs the five folders above.
+3. In the game, type `/reload`. The script installs all the folders above.

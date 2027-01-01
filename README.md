@@ -202,6 +202,8 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 a [legend in the game](docs/wiki/Settings.md#legend) explains every colour, icon and mark (`/atw legend`, a fifth folder in the zip);
 whoever holds an enemy without being the tank now reads **Danger**, and a tank holding it with room reads *Ward*; the enemy
 nameplates should no longer turn back into the game's in a fight; and the logo is clearer. Copy all five folders.
+
+On `main`, for the next version: the reports are in a sixth folder, `AzerothThreatwarden_Reports`, loaded only when you open one.
 [`v1.2.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.2.0) (2026-12-28): the reports [have a window of their own](docs/wiki/Combat-Reports.md), beside the Monitor, with every fight in a table and a button that
 deletes them all; `Esc` closes one window at a time; long reports and exports are built with the first module of the shared library `azeroth-lib`.
 [`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0) (2026-12-26): the cast bar of the nameplates [says whether a cast can be interrupted](docs/wiki/Plateswarden.md#can-you-interrupt-it),

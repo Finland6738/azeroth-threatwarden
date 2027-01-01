@@ -2,6 +2,8 @@
 -- state), the selection and the report with a category marker and a reason for every metric, the empty list with each
 -- reason, deletion behind its dialog (M18.11) that survives a /reload, read-only data, combat, and nothing with the switch off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function ALL()
 	return { monitor = true, alerts = true, coach = true, recording = true, reports = true, analytics = false,
 		export = false, rolesignals = false }

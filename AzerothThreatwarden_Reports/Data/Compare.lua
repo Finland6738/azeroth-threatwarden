@@ -19,9 +19,8 @@
 --   Compare.Overview()                         one row per enemy from the headers only (§2.3), never decoded
 --   Compare.Current() / Compare.OnChange(fn)   the last comparison, kept up to date at SESSIONS_CHANGED
 --   Compare.*Text                              the words (ANALYTICS_* keys)
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Compare = {}
 ns.Compare, ns.modules.Compare = Compare, Compare

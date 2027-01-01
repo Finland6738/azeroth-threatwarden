@@ -7,6 +7,8 @@
 -- SPEC-12 §3.2): it grows with every setting added. Offline numbers on the mock client, whose own functions cost instructions too and
 -- nothing like the game's: they compare versions, and what a frame costs in the game is the probe's P10.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local FRAME = 1000000
 local RESET = 880000      -- the frame of *Reset settings* (M24.2): room left for the settings of M24 and M23
 

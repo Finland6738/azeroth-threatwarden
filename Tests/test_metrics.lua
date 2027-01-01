@@ -6,6 +6,8 @@
 -- across two pulls and as a moment; the risk rate under and over 30 s known; the build in slices equal to the one-pass
 -- build; the cache and SESSIONS_CHANGED; the session unchanged; nothing built with the switch off; the words.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		analytics = true }

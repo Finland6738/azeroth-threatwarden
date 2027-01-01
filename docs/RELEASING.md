@@ -66,9 +66,9 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
 1. checks what the package will contain (`tools/check_package.py`);
 2. builds the zip with the [BigWigs packager](https://github.com/BigWigsMods/packager): libraries from `.pkgmeta`,
    `## Version` filled in with the tag, `Tests/`, `docs/`, `tools/` (with the probe), `assets/` and Markdown left out,
-   `LICENSE` kept, development code switched off; five folders at the top of the zip, the addon `AzerothThreatwarden/`
+   `LICENSE` kept, development code switched off; six folders at the top of the zip, the addon `AzerothThreatwarden/`
    and its modules `AzerothThreatwarden_Plateswarden/`, from `v0.21.0` `AzerothThreatwarden_Vigilwarden/` and, from `v0.24.0`,
-   `AzerothThreatwarden_News/` and `AzerothThreatwarden_Legend/` (`move-folders` of `.pkgmeta`, [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
+   `AzerothThreatwarden_News/`, `AzerothThreatwarden_Legend/` and, after `v1.3.0`, `AzerothThreatwarden_Reports/` ([ADR 0043](adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)) (`move-folders` of `.pkgmeta`, [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
    [ADR 0031](adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md),
    [ADR 0036](adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)), the modules in every package, inert
    while their switches are off; the check requires the News folder's texture `Media/logo_news_256.tga`. A module that must not ship yet goes in `ignore` and in `HELD` of
@@ -94,8 +94,8 @@ python -I -X utf8 tools/install_addon.py
 ```
 
 `install_addon.py` replaces `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden`,
-`AzerothThreatwarden_News` (the What's new popup, in the release package from `v0.24.0`) and `AzerothThreatwarden_Legend` in
-`Interface/AddOns/` with the five folders of the repository. The AddOns folder
+`AzerothThreatwarden_News` (the What's new popup, in the release package from `v0.24.0`), `AzerothThreatwarden_Legend` and
+`AzerothThreatwarden_Reports` in `Interface/AddOns/` with the six folders of the repository. The AddOns folder
 comes from `tools/local.ini` (git-ignored; copy `tools/local.example.ini`). A development copy shows
 `@project-version@` as its version.
 
@@ -159,6 +159,6 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
 
 5. Watch the run in the Actions tab, then open the GitHub Release (and CurseForge) and download the zip once: the folder
    must have `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/`, `AzerothThreatwarden_Vigilwarden/` and
-   `AzerothThreatwarden_News/` and `AzerothThreatwarden_Legend/`, each with its TOC inside.
+   `AzerothThreatwarden_News/`, `AzerothThreatwarden_Legend/` and `AzerothThreatwarden_Reports/`, each with its TOC inside.
 6. Wrong release? Delete the GitHub Release and the tag (`gh release delete vX --cleanup-tag --yes`), remove the file on
    CurseForge, fix, and tag again with a new patch number; do not reuse a tag that was public.

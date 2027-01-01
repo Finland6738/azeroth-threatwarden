@@ -25,9 +25,8 @@
 -- Bus (registered when the view is built): SESSIONS_CHANGED, SESSION_STARTED, SESSION_ENDED, REPORT_REQUESTED,
 -- CONFIG_CHANGED, COMBAT_ENDED; it emits REPLAY_REQUESTED(id, t, lossT, lossU). Rows and cards
 -- are pooled: nothing new is made for a recording already shown.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Reports = {}
 ns.Reports, ns.modules.Reports = Reports, Reports

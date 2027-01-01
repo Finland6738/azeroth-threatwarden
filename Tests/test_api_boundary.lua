@@ -12,9 +12,11 @@ local ADDON = "AzerothThreatwarden/"
 -- The modules, the drawn plates (ADR 0026) and Vigilwarden (ADR 0031, VW-02): their files are scanned like the core's,
 -- their UI/ like the core's UI/.
 local MODULE, VIGIL = "AzerothThreatwarden_Plateswarden/", "AzerothThreatwarden_Vigilwarden/"
--- The What's new popup (ADR 0036) is loaded on demand: addonFiles() asks for it, or its files would never be scanned.
+-- The What's new popup (ADR 0036) is loaded on demand: addonFiles() asks for it, and for the folders of the
+-- legend (ADR 0041) and of the reports (ADR 0043), or their files would never be scanned.
 local NEWS = "AzerothThreatwarden_News/"
-local FOLDERS = { ADDON, MODULE, VIGIL, NEWS }
+local LEGEND, REPORTS = "AzerothThreatwarden_Legend/", "AzerothThreatwarden_Reports/"
+local FOLDERS = { ADDON, MODULE, VIGIL, NEWS, LEGEND, REPORTS }
 local function under(name, sub)
 	for _, folder in ipairs(FOLDERS) do if name:find("^" .. folder .. sub) then return true end end
 	return false
@@ -139,6 +141,7 @@ end
 
 local function addonFiles()
 	C_AddOns.LoadAddOn((NEWS:gsub("/", "")))
+	for _, folder in ipairs({ LEGEND, REPORTS }) do C_AddOns.LoadAddOn((folder:gsub("/", ""))) end
 	local files = {}
 	for _, name in ipairs(Mock.loadedFiles) do
 		if ownFile(name) and not name:find("/Libs/", 1, true) and name:match("%.lua$") then
@@ -149,6 +152,13 @@ local function addonFiles()
 end
 
 describe("the door to the game (ARC-02)", function()
+	it("reads the files of every folder, those loaded on demand too", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		for _, name in ipairs({ MODULE .. "UI/Plates.lua", VIGIL .. "UI/VigilPanel.lua", NEWS .. "UI/News.lua",
+			LEGEND .. "UI/Legend.lua", REPORTS .. "Data/Export.lua", REPORTS .. "UI/ReplayWindow.lua" }) do truthy(files[name], name) end
+	end)
+
 	it("no file of UI/ names a game API", function()
 		local game, problems, scanned = gameNames(), {}, 0
 		for _, file in ipairs(addonFiles()) do

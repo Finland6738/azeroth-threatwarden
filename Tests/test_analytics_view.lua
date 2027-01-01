@@ -4,6 +4,8 @@
 -- width, a click opening the report, the report's Analytics card in every outcome, the unstable intervals with and
 -- without the `replay` switch, *Compare with…*, every state of the table of §3.4, read-only data and the switch off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function features(extra)
 	local on = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = false, aggrolost = false }

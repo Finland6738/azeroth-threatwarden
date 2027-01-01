@@ -3,6 +3,8 @@
 -- selectors with *CSV only*, the names switch, the choices remembered until a /reload, the status line, a recording
 -- deleted while the box is open, the buttons of the report and of the comparison, combat, Italian, the switches off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function features(extra)
 	local on = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true }

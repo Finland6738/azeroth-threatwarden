@@ -3,6 +3,8 @@
 -- their caps; the fallback without Line regions; the tooltip with the category of every value; click, drag, right click
 -- and the wheel; no colour outside the theme; nothing with the switch off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function ON() return { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true } end
 
 before_boot(function(M) M.features = ON() end)
@@ -557,7 +559,7 @@ describe("colours (ui-style 3.5, ADR 0015)", function()
 	end)
 
 	it("no colour is written in the widget", function()
-		local source = Mock.ReadSource("AzerothThreatwarden/UI/Timeline.lua")
+		local source = Mock.ReadSource("AzerothThreatwarden_Reports/UI/Timeline.lua")
 		notNil(source)
 		isNil(source:find("SetColorTexture", 1, true))
 		isNil(source:find("SetVertexColor", 1, true))

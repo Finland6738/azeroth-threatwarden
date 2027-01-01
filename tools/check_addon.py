@@ -22,7 +22,7 @@ Adapted from Azeroth Accord (tools/check_addon.py), same owner, GPL-3.0 (ADR 001
     ## Dependencies on the addon, the addon's logo, no SavedVariables), lists every Lua file it has and only files that
     exist, starts with Module.lua (the join), and has no Libs/, Locales/ or Media/ of its own: its strings, textures and
     fonts are the addon's, so its locale keys and media paths are checked against the addon's, and its colours too. The folder
-    of ON_DEMAND (ADR 0036) and the one of LEGEND (M18.15) are loaded by the addon and not at the login: they alone have
+    of ON_DEMAND (ADR 0036) and those of LEGEND (M18.15) and REPORTS (M27.2) are loaded by the addon and not at the login: they alone have
     ## LoadOnDemand: 1 and may have Locales/ and Media/ of their own; ON_DEMAND says its newest news in ## X-News-Latest (a
     version or none).
 
@@ -59,8 +59,9 @@ FONT_BUDGETS = {"NotoSans": make_fonts.NOTO_BUDGET, "NotoSansJP": make_fonts.JP_
                 "NotoSansKR": make_fonts.KR_BUDGET, "NotoSansSC": make_fonts.SC_BUDGET}
 ON_DEMAND = NAME + "_News"   # the folder the addon loads by itself when there is news to show (ADR 0036)
 LEGEND = NAME + "_Legend"     # the in-game legend, loaded when its page is opened (M18.15); it has no news of its own
-LOADED_ON_DEMAND = (ON_DEMAND, LEGEND)
-MODULES = (NAME + "_Plateswarden", NAME + "_Vigilwarden", ON_DEMAND, LEGEND)   # folders next to the addon (ADR 0026, 0031, 0036)
+REPORTS = NAME + "_Reports"   # the reports, the replay and the charts, loaded when one is opened (M27.2, ADR 0043)
+LOADED_ON_DEMAND = (ON_DEMAND, LEGEND, REPORTS)
+MODULES = (NAME + "_Plateswarden", NAME + "_Vigilwarden", ON_DEMAND, LEGEND, REPORTS)   # folders next to the addon (ADR 0026, 0031, 0036)
 MODULE_REQUIRED_TOC_KEYS = ("Title", "Notes", "Notes-itIT", "Author", "Version")
 MODULE_EXACT_TOC = {"Dependencies": NAME, "IconTexture": ICON, "X-License": "GPL-3.0"}
 MODULE_FORBIDDEN_TOC = ("SavedVariables", "SavedVariablesPerCharacter")
@@ -640,6 +641,7 @@ def self_test(problems):
         "a module with libraries": ({**good, f"{MODULE}/Libs/a.lua": ""}, "Libs/: a module uses the addon's libraries"),
         "a module loaded on demand": (change(mtoc, "## Interface", "## LoadOnDemand: 1\n## Interface"), "only " + ON_DEMAND),
         "a legend folder loaded at the login": (change(f"{LEGEND}/{LEGEND}.toc", "## LoadOnDemand: 1\n", ""), "## LoadOnDemand is None"),
+        "a reports folder loaded at the login": (change(f"{REPORTS}/{REPORTS}.toc", "## LoadOnDemand: 1\n", ""), "## LoadOnDemand is None"),
         "a legend folder with news": (change(f"{LEGEND}/{LEGEND}.toc", "## Interface", "## X-News-Latest: none\n## Interface"), "has news"),
         "a module that does not join": (change(f"{MODULE}/Module.lua", "JoinModule(", "Join("), "does not join"),
         "a module key without English": (change(f"{MODULE}/UI/View.lua", 'L["HELLO"]', 'L["NOPE"]'), 'L["NOPE"]'),

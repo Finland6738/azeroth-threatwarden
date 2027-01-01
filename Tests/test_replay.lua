@@ -5,6 +5,8 @@
 -- missing data, also none; the pause and the refusal in combat; a session deleted while open; the switches off; a tick
 -- and a warm detail that make nothing.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true }

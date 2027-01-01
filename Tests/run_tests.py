@@ -45,7 +45,7 @@ ADDON_NAME = "AzerothThreatwarden"
 ADDON_DIR = os.path.join(ROOT, ADDON_NAME)
 # The modules of the project (ADR 0026): addons in their own folder next to the core, loaded after it.
 MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden", "AzerothThreatwarden_News",
-           "AzerothThreatwarden_Legend"]
+           "AzerothThreatwarden_Legend", "AzerothThreatwarden_Reports"]
 LUPA_PINNED = "2.8"
 # The Forever API dump is optional: with it the mock rejects event names the client does not have (ADR 0002).
 API_DUMP = os.environ.get("AZTW_API_DUMP") or os.path.join(os.path.dirname(ROOT), "WoW-Addons", "docs", "api.json")

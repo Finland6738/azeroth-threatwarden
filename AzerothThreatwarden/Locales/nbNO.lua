@@ -530,6 +530,7 @@ ns.Locale.Register("nbNO", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Forklaring",
 	LEGEND_FAILED = "Forklaringen kan ikke åpnes nå.",
+	REPORTS_WHY_FAILED = "Rapportene kan ikke åpnes nå.",
 	SET_APPEARANCE = "Utseende",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

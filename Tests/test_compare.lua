@@ -5,6 +5,8 @@
 -- interrupted and linked fights; the overview from the headers only (nothing decoded); the queue paused in combat and
 -- resumed; a session deleted or damaged while building; SESSIONS_CHANGED afterwards; the words; the switch off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		analytics = true, aggrolost = false }

@@ -3,6 +3,8 @@
 -- data" under 3 useful readings, lower bounds with partial coverage, the build in slices equal to the one-pass build,
 -- the summary `sum`, the words, and recordings of the real recorder in the three outcomes.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, aggrolost = false, rolesignals = false }
 end)

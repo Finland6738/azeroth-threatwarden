@@ -74,7 +74,7 @@ function Shortcuts.OpenReport(id)
 	if sayOff("reports") then return false end
 	id = id or Shortcuts.Report()
 	if not id or not on("reports") or not ns.ReportsWindow then return false end
-	ns.ReportsWindow.Open("recordings")
+	if not ns.ReportsWindow.Open("recordings") then return false end
 	if ns.Bus then ns.Bus.Emit("REPORT_REQUESTED", id) end
 	return true
 end

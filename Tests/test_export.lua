@@ -5,6 +5,8 @@
 -- and the numbers are stable; the limit keeps whole rows and says what was left out outside the text; no GUID, no line
 -- of /atw debug, nothing written, posted or sent; the build in slices; nothing with the switch off.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local function features(extra)
 	local on = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, aggrolost = false }

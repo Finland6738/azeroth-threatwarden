@@ -530,6 +530,7 @@ ns.Locale.Register("daDK", {
 	PAGE_ABOUT = "Info",
 	PAGE_LEGEND = "Forklaring",
 	LEGEND_FAILED = "Forklaringen kan ikke åbnes lige nu.",
+	REPORTS_WHY_FAILED = "Rapporterne kan ikke åbnes lige nu.",
 	SET_APPEARANCE = "Udseende",
 	SET_THEME = "Tema",
 	THEME_NEBULA = "Nebula",

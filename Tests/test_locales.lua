@@ -546,9 +546,12 @@ describe("the language tables (ADR 0009 rule 3)", function()
 	end)
 
 	it("hold every key the code reads (a missing one would show the key itself)", function()
-		local en, missing, seen = strings("enUS"), {}, 0
+		local en, missing, seen, reports = strings("enUS"), {}, 0, 0
+		truthy(Mock.ns.ReportsDoor.Load())   -- the files of the reports are read too (ADR 0043)
 		for _, name in ipairs(Mock.loadedFiles) do
-			if name:find("^" .. ADDON) and not name:find("/Libs/", 1, true) and not name:find("/Locales/", 1, true) then
+			local ofReports = name:find("^AzerothThreatwarden_Reports/") ~= nil
+			if ofReports then reports = reports + 1 end
+			if (ofReports or name:find("^" .. ADDON)) and not name:find("/Libs/", 1, true) and not name:find("/Locales/", 1, true) then
 				local source = Mock.ReadSource(name)
 				if source then
 					for _, key in ipairs(usedKeys(source)) do
@@ -559,6 +562,7 @@ describe("the language tables (ADR 0009 rule 3)", function()
 			end
 		end
 		truthy(seen >= 3, "the sources were really scanned")
+		eq(reports, 13, "Module.lua and the twelve files of the reports")
 		deepEq(missing, {})
 	end)
 
@@ -939,6 +943,7 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 
 	it("is written by hand only in the locales", function()
 		local found = {}
+		truthy(Mock.ns.ReportsDoor.Load())
 		for _, file in ipairs(Mock.loadedFiles) do
 			if file:find("^AzerothThreatwarden") and not file:find("/Libs/", 1, true)
 				and not file:find("/Locales/", 1, true) then

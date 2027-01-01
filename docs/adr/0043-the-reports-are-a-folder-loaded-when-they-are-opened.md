@@ -9,7 +9,7 @@ The addon weighs 5 221 KB after the login, with 4 KB free under its limit and a 
 ([ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md)) would add about 1 100 KB more than the code it replaces.
 
 The reports, the replay, the timeline, the analytics and the export are about a fifth of that weight. They are read only when the player opens
-them, which many players do seldom. A copy of the addon without their thirteen files logs in with no error and weighs **about 4 290 KB**.
+them, which many players do seldom. A copy of the addon without their twelve files logs in with no error and weighs **about 4 300 KB**.
 
 ## Decision
 
@@ -31,6 +31,8 @@ them, which many players do seldom. A copy of the addon without their thirteen f
 
 ## Consequences
 
+- After the login the addon weighs **4 312 KB**, 909 less, and the limit of `Tests/long/test_memory.lua` goes down from 5 225 to 4 315.
 - The first opening after a login or a `/reload` waits for the folder: reading its 530 KB of code took 77 ms out of the game, on a busy computer.
 - Once opened, the memory is what it was before, until the next `/reload`.
+- A file of the folder takes the core's private table from `Module.lua` and registers what it listens to when it loads, not at the login.
 - One more folder to install and to keep at the same version.

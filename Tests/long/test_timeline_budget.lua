@@ -8,6 +8,8 @@
 -- Work is counted in Lua VM instructions (T.instructions), the same on every machine; allocation is the growth of the
 -- Lua state with the collector stopped, after a warm-up view of the same width.
 
+before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
+
 local UNITS, TICKS, STEP = 40, 750, 5     -- 30 000 rows, one tick every 5 tenths (2 Hz)
 
 -- SPEC-05 §4.7 proposed 2 000 000 instructions for a view of the whole session at 30 000 rows. M5.2 measured about

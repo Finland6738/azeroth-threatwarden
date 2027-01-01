@@ -530,6 +530,7 @@ ns.Locale.Register("ukUA", {
 	PAGE_ABOUT = "Інфо",
 	PAGE_LEGEND = "Легенда",
 	LEGEND_FAILED = "Зараз не можна відкрити легенду.",
+	REPORTS_WHY_FAILED = "Зараз не можна відкрити звіти.",
 	SET_APPEARANCE = "Вигляд",
 	SET_THEME = "Тема",
 	THEME_NEBULA = "Nebula",

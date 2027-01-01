@@ -532,6 +532,7 @@ ns.Locale.Register("zhCN", {
 	PAGE_ABOUT = "信息",
 	PAGE_LEGEND = "图例",
 	LEGEND_FAILED = "现在无法打开图例。",
+	REPORTS_WHY_FAILED = "现在无法打开报告。",
 	SET_APPEARANCE = "外观",
 	SET_THEME = "主题",
 	THEME_NEBULA = "Nebula",

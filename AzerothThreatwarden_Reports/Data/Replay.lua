@@ -26,9 +26,8 @@
 -- The tick calls no game function but the client clock and makes no table or string: the cursor moves, and
 -- `state.moment` goes up only when it passes something recorded (a row, an event, a gap, a reading growing old), so a
 -- window reads the detail again only then.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Replay = {}
 ns.Replay, ns.modules.Replay = Replay, Replay

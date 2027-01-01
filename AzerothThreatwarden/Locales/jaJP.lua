@@ -533,6 +533,7 @@ ns.Locale.Register("jaJP", {
 	PAGE_ABOUT = "情報",
 	PAGE_LEGEND = "ガイド",
 	LEGEND_FAILED = "今はガイドを開けません。",
+	REPORTS_WHY_FAILED = "今はレポートを開けません。",
 	SET_APPEARANCE = "外観",
 	SET_THEME = "テーマ",
 	THEME_NEBULA = "Nebula",

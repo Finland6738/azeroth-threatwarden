@@ -185,8 +185,9 @@ describe("the state tokens (ui-style 4.2)", function()
 	end)
 
 	it("never use the colours of the game's threat status to draw (ST-05)", function()
+		truthy(Mock.ns.ReportsDoor.Load())   -- the files of the reports are read too (ADR 0043)
 		for _, name in ipairs(Mock.loadedFiles) do
-			if name:find("^AzerothThreatwarden/UI/") then
+			if name:find("^AzerothThreatwarden/UI/") or name:find("^AzerothThreatwarden_Reports/UI/") then
 				falsy(Mock.ReadSource(name):find("GetThreatStatusColor", 1, true), name)
 				falsy(Mock.ReadSource(name):find("StatusColor", 1, true), name)
 			end
@@ -536,6 +537,7 @@ describe("the colour of what is on (ui-style 4.6, ADR 0032)", function()
 	end)
 
 	it("no file of the interface asks for control-active or accent where it means what is on", function()
+		truthy(Mock.ns.ReportsDoor.Load())
 		for _, name in ipairs(Mock.loadedFiles) do
 			if name:find("^AzerothThreatwarden") and not name:find("UI/Theme%.lua$") then
 				falsy(Mock.ReadSource(name):find('"control-active"', 1, true), name .. ": ask for the role `active`")

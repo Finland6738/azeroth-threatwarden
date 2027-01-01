@@ -16,8 +16,8 @@
 -- shrink; a drawing that would pass a cap is made again with columns twice as wide, so nothing is left out. Without
 -- Line regions the readings show as dots and bars, estimates as sparse dots. Nothing is drawn again unless the model,
 -- the view, the series or the size changed; the only OnUpdate runs while the pointer is over the chart or dragging.
-local ADDON_NAME, ns = ...
-ns = ns or {}
+local ns = select(2, ...).ns
+if not ns then return end   -- refused by the core (Module.lua)
 
 local Timeline = ns.Timeline
 local L, Widgets, Theme, Assets, Compat = ns.L, ns.Widgets, ns.Theme, ns.Assets, ns.Compat
