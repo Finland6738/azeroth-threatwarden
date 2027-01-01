@@ -63,7 +63,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/CastWatch.lua",
 			"AzerothThreatwarden/Data/Alerts.lua", "AzerothThreatwarden/Data/CoachSigns.lua", "AzerothThreatwarden/Data/CoachRules.lua",
 			"AzerothThreatwarden/Data/Coach.lua", "AzerothThreatwarden/Data/ReportGates.lua", "AzerothThreatwarden/Data/Session.lua", "AzerothThreatwarden/Data/Storage.lua",
-			"AzerothThreatwarden/Data/Recorder.lua",
+			"AzerothThreatwarden/Data/Recorder.lua", "AzerothThreatwarden/Data/ReportsDoor.lua",
 			"AzerothThreatwarden/Data/Report.lua", "AzerothThreatwarden/Data/AggroLoss.lua",
 			"AzerothThreatwarden/Data/Timeline.lua", "AzerothThreatwarden/Data/Metrics.lua", "AzerothThreatwarden/Data/Compare.lua",
 			"AzerothThreatwarden/Data/Export.lua",
@@ -73,7 +73,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/Widgets/Escape.lua",
 			"AzerothThreatwarden/UI/Widgets/Controls.lua", "AzerothThreatwarden/UI/Widgets/ThinBar.lua",
 			"AzerothThreatwarden/UI/Widgets/Tooltip.lua", "AzerothThreatwarden/UI/Widgets/Threat.lua",
-			"AzerothThreatwarden/UI/Shortcuts.lua",
+			"AzerothThreatwarden/UI/ReportWords.lua", "AzerothThreatwarden/UI/Shortcuts.lua",
 			"AzerothThreatwarden/UI/CoachStrip.lua", "AzerothThreatwarden/UI/PreAggroLine.lua", "AzerothThreatwarden/UI/FocusList.lua",
 			"AzerothThreatwarden/UI/ThreatList.lua", "AzerothThreatwarden/UI/RaidOverlay.lua",
 			"AzerothThreatwarden/UI/DiagnosticsBox.lua", "AzerothThreatwarden/UI/Window.lua",
@@ -85,7 +85,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/Analytics.lua", "AzerothThreatwarden/UI/ExportBox.lua",
 			"AzerothThreatwarden/UI/DeleteBox.lua",
 			"AzerothThreatwarden/UI/ReplayWindow.lua",
-			"AzerothThreatwarden/UI/About.lua",
+			"AzerothThreatwarden/UI/About.lua", "AzerothThreatwarden/UI/LegendPage.lua",
 			-- the module of the drawn plates, after the core (ADR 0026)
 			"AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Plateswarden/UI/PlateParts.lua",
 			"AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua",
@@ -250,9 +250,10 @@ describe("JoinModule and the switch of a module (ADR 0026, SPEC-11 §3.4)", func
 		truthy(join(3) == Mock.ns)
 	end)
 
-	it("knows two modules with a switch, Vigilwarden and the What's new popup", function()
+	it("knows the modules with a switch: Vigilwarden, the What's new popup and the legend", function()
 		Mock.ns.MODULE_SWITCH[FOLDER] = nil
-		deepEq(Mock.ns.MODULE_SWITCH, { AzerothThreatwarden_Vigilwarden = "vigilwarden", AzerothThreatwarden_News = "news" })
+		deepEq(Mock.ns.MODULE_SWITCH, { AzerothThreatwarden_Vigilwarden = "vigilwarden", AzerothThreatwarden_News = "news",
+			AzerothThreatwarden_Legend = "legend" })
 	end)
 end)
 

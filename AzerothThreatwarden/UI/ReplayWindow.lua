@@ -21,7 +21,7 @@
 -- With the `aggrolost` switch the window also asks for the report of its session, for the lines of an aggro loss in a
 -- marker's tooltip and in the detail of its event, and lands on a loss asked with lossT and lossU (SPEC-05 §11.11).
 --
--- Bus (registered at PLAYER_LOGIN with the switches on): REPLAY_REQUESTED(id, t, lossT, lossU), COMBAT_STARTED,
+-- Opened by Data/ReportsDoor.lua at REPLAY_REQUESTED. Bus (registered at PLAYER_LOGIN with the switches on): COMBAT_STARTED,
 -- COMBAT_ENDED, CONFIG_LOADED, CONFIG_CHANGED (the scale and its own keys), DISPLAY_CHANGED, SESSIONS_CHANGED, SESSION_ENDED.
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -47,7 +47,6 @@ ReplayWindow.WHEEL_ROWS = 3
 ReplayWindow.GRIP = 14
 
 local POS_PATH, SIZE_PATH = "char.ui.replay.pos", "char.ui.replay.size"
-local scale = 1   -- the scale the saved position is in
 
 local MESSAGES = {
 	building = "TIMELINE_BUILDING", damaged = "REPLAY_MSG_DAMAGED", recording = "REPLAY_MSG_RECORDING",
@@ -144,8 +143,7 @@ end
 
 -- Scale, size and position from `char.ui`.
 local function place(f)
-	scale = get("char.ui.scale") or 1
-	f:SetScale(scale)
+	f:SetScale(get("char.ui.scale") or 1)
 	local lim = ns.Config.SIZES.replay
 	if f.SetResizeBounds then f:SetResizeBounds(lim.minW, lim.minH, lim.maxW, lim.maxH) end
 	f:SetSize(savedSize())
@@ -1294,8 +1292,6 @@ local function listen()
 	if listening or not ns.Bus then return end
 	listening = true
 	local Bus = ns.Bus
-	scale = get("char.ui.scale") or 1      -- at login, before the window is built
-	Bus.On("REPLAY_REQUESTED", function(id, t, lossT, lossU) ReplayWindow.Open(id, t, lossT, lossU) end)
 	Bus.On("COMBAT_STARTED", function()
 		local f = ReplayWindow.frame
 		if not f then return end
@@ -1309,26 +1305,13 @@ local function listen()
 		paintControls()
 	end)
 	Bus.On("CONFIG_LOADED", function()
-		scale = get("char.ui.scale") or 1
 		if ReplayWindow.frame then place(ReplayWindow.frame) end
 	end)
 	Bus.On("CONFIG_CHANGED", function(path)
 		local f = ReplayWindow.frame
-		if ReplayWindow.saving or type(path) ~= "string" then return end
-		if path == "char.ui.scale" then
-			-- the saved offsets are in the units of the window: converted, so that the window stays where it is, also
-			-- while it is not built yet
-			local old, new = scale, get("char.ui.scale") or 1
-			scale = new
-			local pos = get(POS_PATH)
-			if pos then
-				save(POS_PATH, { point = pos.point, relativePoint = pos.relativePoint, x = pos.x * old / new,
-					y = pos.y * old / new })
-			end
-			if f then place(f) end
-		elseif f and (path == POS_PATH or path == SIZE_PATH) then
-			place(f)
-		end
+		if not f or ReplayWindow.saving then return end
+		-- the saved place was converted to the new scale by UI/ReportsWindow.lua, which hears the change first
+		if path == "char.ui.scale" or ((path == POS_PATH or path == SIZE_PATH) and not ns.ReportsWindow.saving) then place(f) end
 	end)
 	Bus.On("DISPLAY_CHANGED", function() if ReplayWindow.frame then keepOnScreen(ReplayWindow.frame) end end)
 	Bus.On("SESSIONS_CHANGED", onSessions)
@@ -1338,7 +1321,7 @@ end
 function ReplayWindow.Listening() return listening end
 
 if ns.OnEnable then
-	-- listening whatever the player chose: a replay asked for after the choice changes has to be heard
+	-- listening whatever the player chose: it can be opened after the choice changes
 	ns.OnEnable(function() if inVersion() then listen() end end)
 end
 

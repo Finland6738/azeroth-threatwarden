@@ -61,7 +61,6 @@ local ROLE_KEY = { TANK = "ROLE_TANK", HEALER = "ROLE_HEALER", DAMAGER = "ROLE_D
 local function storage() return ns.Storage end
 local function config() return ns.Config end
 local function readOnly() return config() ~= nil and config():IsReadOnly("account") end
-local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
 -- The developer's switches say what the view is made with; the player's choice (M23.4b, Data/ReportGates.lua) what of it
 -- shows and is read.
 local function inVersion(name) return ns.Features ~= nil and ns.Features.On(name) end
@@ -90,42 +89,15 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Words
 ---------------------------------------------------------------------------------------------------------------------
--- "640 KB", "2 MB", "1.5 MB"
-function Reports.SizeText(kb)
-	if kb >= 1024 then
-		local mb = kb / 1024
-		if mb == floor(mb) then return L.REPORTS_MB_WHOLE:format(mb) end
-		return L.REPORTS_MB:format(mb)
-	end
-	return L.REPORTS_KB:format(floor(kb + 0.5))
-end
-
-function Reports.UsageText(usage)
-	local count = usage.count == 1 and L.REPORTS_COUNT_ONE or L.REPORTS_COUNT:format(usage.count)
-	return L.REPORTS_USAGE:format(count, Reports.SizeText(usage.bytes / 1024), Reports.SizeText(usage.maxKB))
-end
-
--- Why the list is empty: the data are read-only, recording is off, or it only starts in a group or an instance.
-function Reports.EmptyReason()
-	if readOnly() then return L.REPORTS_EMPTY_READ_ONLY end
-	if not recordingOn() or config():Get("account.settings.recording.enabled") ~= true then return L.REPORTS_EMPTY_OFF end
-	if ns.addon and ns.addon.isForever == false then return L.REPORTS_EMPTY_CLIENT end
-	local when = config():Get("account.settings.recording.when")
-	if when == "group" then return L.REPORTS_EMPTY_GROUP end
-	if when == "instance" then return L.REPORTS_EMPTY_INSTANCE end
-	return nil
-end
+-- The sizes, the dates and why the list is empty are the core's (UI/ReportWords.lua): the Settings window asks for them too.
+local Words = ns.ReportWords
+Reports.SizeText, Reports.UsageText, Reports.EmptyReason = Words.SizeText, Words.UsageText, Words.EmptyReason
+local dateText = Words.DateText
 
 local function readOnlyText()
 	local why = config() and config().readOnly.account
 	if not why then return nil end
 	return L[why == "newer" and "REPORTS_READ_ONLY_NEWER" or "REPORTS_READ_ONLY_MIGRATION"]
-end
-
-local function dateText(started)
-	-- the locale writes the strftime fields as {Y}, {m}...: a % there would be a placeholder (ADR 0009)
-	local pattern = L.REPORTS_DATE_FORMAT:gsub("{(%a)}", "%%%1")
-	return Compat.DateText(pattern, started) or L.REPORTS_DATE_UNKNOWN
 end
 
 Reports.DateText = dateText     -- also the title of the replay window

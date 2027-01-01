@@ -905,9 +905,5 @@ function Timeline.DebugLines()
 	return lines
 end
 
--- The section comes after Recording: it is added at PLAYER_LOGIN, like the recorder's.
-local function addSection()
-	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Timeline and replay", Timeline.DebugLines) end
-end
-if ns.OnEnable then ns.OnEnable(addSection) else addSection() end
+-- The section of /atw debug is added by Data/ReportsDoor.lua, which asks DebugLines.
 if ns.addon then ns.addon.Timeline = Timeline end

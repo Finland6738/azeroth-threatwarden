@@ -778,9 +778,5 @@ function Metrics.DebugLines()
 	return lines
 end
 
--- The section comes after Timeline and replay: it is added at PLAYER_LOGIN, like theirs.
-local function addSection()
-	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Analytics and export", Metrics.DebugLines) end
-end
-if ns.OnEnable then ns.OnEnable(addSection) else addSection() end
+-- The section of /atw debug is added by Data/ReportsDoor.lua, which asks DebugLines.
 if ns.addon then ns.addon.Metrics = Metrics end

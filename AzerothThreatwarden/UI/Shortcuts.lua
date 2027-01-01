@@ -46,7 +46,7 @@ local function latest()
 	if Storage then id, recording = Storage.Latest() end
 	if id then return id end
 	if recording then return nil, L.SHORTCUT_RECORDING end
-	return nil, L.SHORTCUT_NONE, ns.Reports and ns.Reports.EmptyReason() or nil
+	return nil, L.SHORTCUT_NONE, ns.ReportWords.EmptyReason()
 end
 
 function Shortcuts.Report()
@@ -74,8 +74,7 @@ function Shortcuts.OpenReport(id)
 	if sayOff("reports") then return false end
 	id = id or Shortcuts.Report()
 	if not id or not on("reports") or not ns.ReportsWindow then return false end
-	if ns.Reports then ns.Reports.ShowPage("recordings") end
-	ns.ReportsWindow.Open()
+	ns.ReportsWindow.Open("recordings")
 	if ns.Bus then ns.Bus.Emit("REPORT_REQUESTED", id) end
 	return true
 end

@@ -39,7 +39,7 @@ local type, pairs, ipairs, pcall, tostring, tonumber, floor, max, min, sort = ty
 
 Replay.HZ = 10                       -- ticks a second while playing (§5.2)
 Replay.MAX_STEP = 0.5                -- seconds: a client that stood still does not make the cursor jump
-Replay.SPEEDS = { 1, 2, 4, 8 }       -- Q19
+Replay.SPEEDS = ns.Config.REPLAY_SPEEDS  -- Q19
 Replay.JUMP = 50                     -- tenths: 5 s (Q19)
 Replay.WINDOW = 50                   -- tenths before and after a focused event (§5.3, source §5.4)
 Replay.FOCUS_ZOOM = 200              -- tenths: only a longer session zooms to the window of a focused event

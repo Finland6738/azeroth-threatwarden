@@ -10,7 +10,8 @@
 -- opening it. Esc closes it (UI/Widgets/Escape.lua).
 --
 --   ReportsWindow.On()                      the reports are there: the developer's switch and the player's
---   ReportsWindow.Open() / Close() / Toggle() / IsShown()   Open answers nil while the reports are off
+--   ReportsWindow.Open(page) / Close() / Toggle() / IsShown()   Open answers nil while the reports are off; `page`:
+--                                           "recordings" or "analytics", nil: the one it was on
 --   ReportsWindow.View()                    the view of UI/Reports.lua, nil until the first opening
 --
 -- Bus: listens CONFIG_LOADED, CONFIG_CHANGED and DISPLAY_CHANGED. No game API is named (ARC-02): CreateFrame and
@@ -25,7 +26,7 @@ ns.ReportsWindow, ns.modules.ReportsWindow = ReportsWindow, ReportsWindow
 local L, Widgets, Theme, Assets, Compat = ns.L, ns.Widgets, ns.Theme, ns.Assets, ns.Compat
 local Window = ns.Window
 local Geometry = Window.Geometry
-local type, max, min, floor, abs = type, math.max, math.min, math.floor, math.abs
+local type, ipairs, max, min, floor, abs = type, ipairs, math.max, math.min, math.floor, math.abs
 
 ReportsWindow.NAME = "AzerothThreatwardenReports"
 ReportsWindow.MARGIN = 20      -- around the view
@@ -33,6 +34,8 @@ ReportsWindow.TOP = 10         -- between the title bar and the view
 ReportsWindow.DEFAULT = { w = 960, h = 640 }
 ReportsWindow.GAP = 12         -- beside the Monitor
 local POS_PATH, SIZE_PATH = "char.ui.reportsPos", "char.ui.reportsSize"
+-- The place of the replay window is converted here with ours: the core is there also when that window is not (ADR 0043).
+local SCALED = { POS_PATH, "char.ui.replay.pos" }
 
 local function config() return ns.Config end
 local function get(path) return config() and config():Get(path) end
@@ -45,11 +48,11 @@ local function save(path, value)
 	return ok
 end
 
-local scale = 1   -- the scale the saved position is in
+local scale = 1   -- the scale the saved positions are in
 
 function ReportsWindow.On()
 	local G = ns.ReportGates
-	return ns.Reports ~= nil and ns.Features ~= nil and ns.Features.On("reports") and (G == nil or G.On("reports"))
+	return ns.Features ~= nil and ns.Features.On("reports") and (G == nil or G.On("reports"))
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -205,8 +208,9 @@ function ReportsWindow.View() return ReportsWindow.frame and ReportsWindow.frame
 ---------------------------------------------------------------------------------------------------------------------
 function ReportsWindow.IsShown() return ReportsWindow.frame ~= nil and ReportsWindow.frame:IsShown() end
 
-function ReportsWindow.Open()
-	if not ReportsWindow.On() then return nil end
+function ReportsWindow.Open(page)
+	if not ReportsWindow.On() or not ns.ReportsDoor.Load() then return nil end
+	if page then ns.Reports.ShowPage(page) end
 	local f = ReportsWindow.Frame()
 	if not f.view then
 		f.view = ns.Reports.Build(f.body)
@@ -258,10 +262,11 @@ local function onConfigChanged(path)
 		-- built or not: the saved offsets are in the units of the window, converted so that the window stays where it is
 		local old, new = scale, get("char.ui.scale") or 1
 		scale = new
-		local pos = get(POS_PATH)
-		if pos then
-			save(POS_PATH, { point = pos.point, relativePoint = pos.relativePoint, x = pos.x * old / new,
-				y = pos.y * old / new })
+		for _, at in ipairs(SCALED) do
+			local pos = get(at)
+			if pos then
+				save(at, { point = pos.point, relativePoint = pos.relativePoint, x = pos.x * old / new, y = pos.y * old / new })
+			end
 		end
 		if f then place(f) end
 	elseif not f then

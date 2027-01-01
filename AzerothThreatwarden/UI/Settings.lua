@@ -1799,7 +1799,7 @@ local KB_STEP = 512      -- the size limit moves in steps of 0.5 MB
 
 local function paintUsage(f)
 	local Storage = ns.Storage
-	f.usage:SetText(L["SET_RECORDING_USAGE"]:format(ns.Reports.UsageText(Storage.Usage())))
+	f.usage:SetText(L["SET_RECORDING_USAGE"]:format(ns.ReportWords.UsageText(Storage.Usage())))
 end
 
 -- The *Recording* card (SPEC-05 §3.6): when and how often a fight is recorded, the limits (pruning applies at once),
@@ -1828,7 +1828,7 @@ local function buildRecording(view, f, page)
 		function(v) return L["SET_HERTZ"]:format(v) end, L["SET_RECORDING_RATE_NOTE"], "recordingRate")
 	slider("maxSessions", L["SET_RECORDING_SESSIONS"], Limits.maxSessions.min, Limits.maxSessions.max, 1, tostring)
 	slider("maxKB", L["SET_RECORDING_SIZE"], Limits.maxKB.min, Limits.maxKB.max, KB_STEP,
-		function(v) return ns.Reports.SizeText(floor(v / KB_STEP + 0.5) * KB_STEP) end, L["SET_RECORDING_LIMITS_NOTE"])
+		function(v) return ns.ReportWords.SizeText(floor(v / KB_STEP + 0.5) * KB_STEP) end, L["SET_RECORDING_LIMITS_NOTE"])
 
 	f.notice = switch(view, card, RECORDING .. "notice", L["SET_RECORDING_NOTICE"])
 	View.Disables("notice", f.notice.control, f.notice)

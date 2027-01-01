@@ -79,13 +79,13 @@ function Box.Open(over, ids, done)
 	local count = #picked
 	if count == 1 then
 		local length = type(one.dur) == "number" and ns.Report.Time(one.dur) or L.REPORT_UNKNOWN
-		d.title:SetText(L.DELETE_TITLE_ONE:format(ns.Reports.DateText(one.started), length))
+		d.title:SetText(L.DELETE_TITLE_ONE:format(ns.ReportWords.DateText(one.started), length))
 		d.confirm:SetLabel(L.DELETE_CONFIRM_ONE)
 	else
 		d.title:SetText(L.DELETE_TITLE_ALL:format(count))
 		d.confirm:SetLabel(L.DELETE_CONFIRM_ALL:format(count))
 	end
-	d.note:SetText(L.DELETE_NOTE:format(ns.Reports.SizeText(max(1, floor(bytes / 1024 + 0.5)))))
+	d.note:SetText(L.DELETE_NOTE:format(ns.ReportWords.SizeText(max(1, floor(bytes / 1024 + 0.5)))))
 	d.confirm:SetEnabled(false)
 	d.token = (d.token or 0) + 1
 	local mine = d.token

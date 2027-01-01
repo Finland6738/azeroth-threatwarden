@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
 - M18.16: the addon takes about 4 KB less memory after loading.
 - The shared library `azeroth-lib` goes from `v0.5.0` to `v1.0.0`; only its module *Jobs* is loaded, as before. In a fight it no longer looks
   at the work that waits for the end of the fight. It takes 11 KB more memory. Not tried in the game.
+- M27.1: the addon reaches the reports, the replay and the charts through one door, to load them only when they are opened in a later step
+  ([ADR 0043](docs/adr/0043-the-reports-are-a-folder-loaded-when-they-are-opened.md)). Nothing changes yet for the player.
 
 ### Fixed
 

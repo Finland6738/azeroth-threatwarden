@@ -338,6 +338,7 @@ Config.SETTINGS_SHARE = { w = 0.55, h = 0.70 }
 -- The window: scale 50-200 % in steps of 5 %; the sizes of the two layouts (SPEC-03 §4), of the replay window
 -- (SPEC-05 §5.5), of the mob window (SPEC-07 §2.10) and of the Settings window (SPEC-03 §4.10: the smallest is the
 -- wide layout's, the widest holds two columns of cards of 520).
+Config.REPLAY_SPEEDS = { 1, 2, 4, 8 }   -- SPEC-09 Q19, the one place; Data/Replay.lua plays them
 Config.SCALE = { min = 0.5, max = 2.0, step = 0.05 }
 Config.SIZES = {
 	compact = { minW = 220, minH = 140, maxW = 600, maxH = 800 },
@@ -695,11 +696,7 @@ Config.rules = {
 	["char.ui.replay"] = CONTAINER,
 	["char.ui.replay.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.replay.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("replay") },
-	-- the speeds are those of Data/Replay.lua (SPEC-09 Q19: one place), loaded after this file
-	["char.ui.replay.speed"] = { type = "number", check = function(v)
-		local speeds = ns.Replay and ns.Replay.SPEEDS
-		return speeds ~= nil and contains(speeds, v)
-	end },
+	["char.ui.replay.speed"] = { type = "number", check = function(v) return contains(Config.REPLAY_SPEEDS, v) end },
 	["char.ui.mobs"] = CONTAINER,
 	["char.ui.mobs.window"] = BOOLEAN,
 	["char.ui.mobs.shown"] = BOOLEAN,

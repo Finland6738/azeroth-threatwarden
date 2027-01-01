@@ -116,6 +116,7 @@ Data\ReportGates.lua
 Data\Session.lua
 Data\Storage.lua
 Data\Recorder.lua
+Data\ReportsDoor.lua
 Data\Report.lua
 Data\AggroLoss.lua
 Data\Timeline.lua
@@ -134,6 +135,7 @@ UI\Widgets\Controls.lua
 UI\Widgets\ThinBar.lua
 UI\Widgets\Tooltip.lua
 UI\Widgets\Threat.lua
+UI\ReportWords.lua
 UI\Shortcuts.lua
 UI\CoachStrip.lua
 UI\PreAggroLine.lua
