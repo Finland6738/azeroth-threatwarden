@@ -2,7 +2,7 @@
 
 **Goal:** the files and the functions that are too long to change safely become smaller, and the player notices nothing.
 
-**Planned, not started.** The owner asked for this plan, not for the work. Group 1 starts with the owner's yes (Q174), group 2 goes along with round 2 of the
+**Group 1 started** (the owner's yes of 2027-01-02, Q174); the rest is planned, not started. Group 2 goes along with round 2 of the
 [kit](M28-the-kit.md#round-2), group 3 after the owner's test in the game.
 
 **Exit criterion:** every step below is done or dropped with its reason written here; same public names, same saved data, same results; no limit of work or
@@ -72,7 +72,7 @@ Every step is one pull request that can be reverted alone. **For all of them:**
 | Step | Files | Size | When |
 |---|---|---|---|
 | [x] M29.1 | this plan | documents | done with this pull request |
-| [ ] M29.2 Room in Compat | `Core/Compat.lua` | small | group 1 |
+| [x] M29.2 Room in Compat | `Core/Compat.lua` | small | group 1 |
 | [ ] M29.3 Compat in 8 files | `Core/Compat.lua`, `Core/Compat/` | large, moved code | after M29.2 |
 | [ ] M29.4 Config in 3 files | `Core/Config.lua`, `Core/Config/` | medium, moved code | after M29.2, **before M28.4** |
 | [ ] M29.5 The cards of the Settings | `UI/Settings.lua`, `UI/Settings/` | large | after M28.4, before M28.5 |
@@ -90,10 +90,14 @@ Every step is one pull request that can be reverted alone. **For all of them:**
 - Branch: `step/m29-2-compat-readers`. Session: Sonnet, medium. Depends on: the owner's yes (Q174). Spec: ARC-02.
 - Scope: the one-line readers of `Compat.Unit`, `OwnUnit` and `CountUnit` are made by a few local functions that take the name of the API.
 - Done when:
-  - [ ] The same names exist, and each gives the same answer for a plain, a secret, a missing and a failing API.
-  - [ ] One call does no more instructions than before (80 in the trial, both ways) and allocates nothing.
-  - [ ] The memory after loading is at least 3.5 KB lower. The limit stays 4 233 until M29.4, which needs the room.
+  - [x] The same names exist, and each gives the same answer for a plain, a secret, a missing and a failing API.
+  - [x] One call does no more instructions than before (80 in the trial, both ways) and allocates nothing.
+  - [x] The memory after loading is at least 3.5 KB lower. The limit stays 4 233 until M29.4, which needs the room. (3.36 KB, accepted by the owner.)
 - Tests: `test_compat.lua`, `test_api_boundary.lua`, `test_memory_room.lua`, `long/test_memory.lua`, `long/test_monitor_budget.lua`.
+- *Done* (2027-01-02): 28 readers made by six factories; old and new agree on 28 756 cases (answers and calls of the API), 1 008 names,
+  80 instructions a call both ways, nothing allocated. Memory after loading **4 230.71 -> 4 227.35 KB, 3.36 less where 3.5 was asked**: the owner accepted it
+  the same day. Writing the two-unit readers out again does not help (0.04 KB more at best). With the trial's 3.7 KB of M29.3 and 1.0 of M29.4 group 1 would end
+  near 4 232 KB, under the limit of 4 233 by about 1.
 
 ### M29.3 — Compat in files by topic
 - Branch: `step/m29-3-compat-files`. Session: Opus, medium. Depends on: M29.2. Spec: ARC-02, and **ADR 0045, written in this step**: "only `Core/Compat.lua` names a game API" becomes "only

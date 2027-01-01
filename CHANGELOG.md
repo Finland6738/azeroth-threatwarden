@@ -24,6 +24,7 @@ All notable changes to this project are documented here. The format follows
   changes for the player ([ADR 0044](docs/adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)). For developers: `tools/kit.py fetch` is now what downloads the libraries, and it needs Python 3.11 or later.
 - M28: the second round of the kit is planned, in nine steps, with the owner's answers to its questions (Q169 to Q173). It is not started and nothing changes for the player.
 - M29: the refactor is planned, in twelve steps and three groups. It is not started and nothing changes for the player.
+- M29.2: the first step of the refactor: the addon takes about 3 KB less memory after loading. Nothing changes for the player. Not tried in the game.
 
 ### Fixed
 

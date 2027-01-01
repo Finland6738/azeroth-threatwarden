@@ -1092,11 +1092,18 @@ local function ask(path, a, b, own)
 	return value == true or (value ~= nil and value ~= false and value ~= 0), nil
 end
 
-function Unit.Exists(unit) return ask("UnitExists", unit) end
-function Unit.IsDead(unit) return ask("UnitIsDead", unit) end
-function Unit.CanAttack(unit, other) return ask("UnitCanAttack", unit, other) end
-function Unit.IsUnit(unit, other) return ask("UnitIsUnit", unit, other) end
-function Unit.AffectingCombat(unit) return ask("UnitAffectingCombat", unit) end
+-- The readers that differ only by the name of the API are made from it (M29.2: one closure each weighs less than one
+-- function each). One unit or two (`2`); `own...`: about the addon's own tokens, for Compat.OwnUnit below.
+local function askOf(path) return function(unit) return ask(path, unit) end end
+local function askOf2(path) return function(unit, other) return ask(path, unit, other) end end
+local function ownOf(path) return function(unit) return ask(path, unit, nil, true) end end
+local function ownOf2(path) return function(unit, other) return ask(path, unit, other, true) end end
+
+Unit.Exists = askOf("UnitExists")
+Unit.IsDead = askOf("UnitIsDead")
+Unit.CanAttack = askOf2("UnitCanAttack")
+Unit.IsUnit = askOf2("UnitIsUnit")
+Unit.AffectingCombat = askOf("UnitAffectingCombat")
 -- Whether the player behind a group member is connected (M22.4): true, false, or nil and why (only a readable boolean).
 function Unit.Connected(unit)
 	if not unitArg(unit) then return nil, "no-unit" end
@@ -1178,12 +1185,12 @@ function Unit.Classification(unit) return text("UnitClassification", unit) end
 
 -- The questions of the plate registry (M14.3, SPEC-10 §2.1, §6) and of the pre-aggro (M13.3, SPEC-07 §9.4): booleans
 -- like `ask` (the dump gives non-nilable booleans), or nil and why [probe P13, P14: which are secret on the mobs].
-function Unit.IsPlayer(unit) return ask("UnitIsPlayer", unit) end
-function Unit.PlayerControlled(unit) return ask("UnitPlayerControlled", unit) end
-function Unit.IsTapDenied(unit) return ask("UnitIsTapDenied", unit) end
-function Unit.WidgetsOnly(unit) return ask("UnitNameplateShowsWidgetsOnly", unit) end
-function Unit.IsGameObject(unit) return ask("UnitIsGameObject", unit) end
-function Unit.IsBossMob(unit) return ask("UnitIsBossMob", unit) end
+Unit.IsPlayer = askOf("UnitIsPlayer")
+Unit.PlayerControlled = askOf("UnitPlayerControlled")
+Unit.IsTapDenied = askOf("UnitIsTapDenied")
+Unit.WidgetsOnly = askOf("UnitNameplateShowsWidgetsOnly")
+Unit.IsGameObject = askOf("UnitIsGameObject")
+Unit.IsBossMob = askOf("UnitIsBossMob")
 
 -- A whole number of the client between low and high, or nil and why ("nil": no answer, or another number or type).
 local function whole(path, unit, other, low, high, own)
@@ -1212,16 +1219,16 @@ function Unit.Level(unit) return whole("UnitLevel", unit, nil, -1, 1000) end
 -- on). The answers are checked as in Compat.Unit; nothing else may call these.
 local OwnUnit = {}
 Compat.OwnUnit = OwnUnit
-function OwnUnit.Exists(unit) return ask("UnitExists", unit, nil, true) end
-function OwnUnit.IsUnit(unit, other) return ask("UnitIsUnit", unit, other, true) end
-function OwnUnit.CanAttack(unit, other) return ask("UnitCanAttack", unit, other, true) end
-function OwnUnit.AffectingCombat(unit) return ask("UnitAffectingCombat", unit, nil, true) end
-function OwnUnit.IsPlayer(unit) return ask("UnitIsPlayer", unit, nil, true) end
-function OwnUnit.PlayerControlled(unit) return ask("UnitPlayerControlled", unit, nil, true) end
-function OwnUnit.IsTapDenied(unit) return ask("UnitIsTapDenied", unit, nil, true) end
-function OwnUnit.WidgetsOnly(unit) return ask("UnitNameplateShowsWidgetsOnly", unit, nil, true) end
-function OwnUnit.IsGameObject(unit) return ask("UnitIsGameObject", unit, nil, true) end
-function OwnUnit.IsBossMob(unit) return ask("UnitIsBossMob", unit, nil, true) end
+OwnUnit.Exists = ownOf("UnitExists")
+OwnUnit.IsUnit = ownOf2("UnitIsUnit")
+OwnUnit.CanAttack = ownOf2("UnitCanAttack")
+OwnUnit.AffectingCombat = ownOf("UnitAffectingCombat")
+OwnUnit.IsPlayer = ownOf("UnitIsPlayer")
+OwnUnit.PlayerControlled = ownOf("UnitPlayerControlled")
+OwnUnit.IsTapDenied = ownOf("UnitIsTapDenied")
+OwnUnit.WidgetsOnly = ownOf("UnitNameplateShowsWidgetsOnly")
+OwnUnit.IsGameObject = ownOf("UnitIsGameObject")
+OwnUnit.IsBossMob = ownOf("UnitIsBossMob")
 function OwnUnit.Classification(unit) return text("UnitClassification", unit, true) end
 function OwnUnit.Reaction(unit, other) return whole("UnitReaction", unit, other, 1, 8, true) end
 
@@ -1238,16 +1245,19 @@ local function flag(path, a, b)
 	return value, nil
 end
 
+local function flagOf(path) return function(unit) return flag(path, unit) end end
+local function flagOf2(path) return function(unit, other) return flag(path, unit, other) end end
+
 local CountUnit = {}
 Compat.CountUnit = CountUnit
-function CountUnit.Exists(unit) return flag("UnitExists", unit) end
-function CountUnit.IsPlayer(unit) return flag("UnitIsPlayer", unit) end
-function CountUnit.PlayerControlled(unit) return flag("UnitPlayerControlled", unit) end
-function CountUnit.CanAttack(unit, other) return flag("UnitCanAttack", unit, other) end
+CountUnit.Exists = flagOf("UnitExists")
+CountUnit.IsPlayer = flagOf("UnitIsPlayer")
+CountUnit.PlayerControlled = flagOf("UnitPlayerControlled")
+CountUnit.CanAttack = flagOf2("UnitCanAttack")
 function CountUnit.Reaction(unit, other) return whole("UnitReaction", unit, other, 1, 8, true) end
-function CountUnit.IsDead(unit) return flag("UnitIsDead", unit) end
-function CountUnit.IsTapDenied(unit) return flag("UnitIsTapDenied", unit) end
-function CountUnit.AffectingCombat(unit) return flag("UnitAffectingCombat", unit) end
+CountUnit.IsDead = flagOf("UnitIsDead")
+CountUnit.IsTapDenied = flagOf("UnitIsTapDenied")
+CountUnit.AffectingCombat = flagOf("UnitAffectingCombat")
 
 -- The class file ("WARRIOR"...), the second value of UnitClass.
 function Unit.Class(unit)
