@@ -18,7 +18,8 @@ with Italian, one locale file each ([ADR 0009](docs/adr/0009-interface-and-docum
 - Shared code comes from the library `azeroth-lib`, embedded at the tag in `.pkgmeta`, no more from a new copy of another
   addon ([ADR 0038](docs/adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md); only the modules of
   [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md) are taken). The kit, `azeroth-kit`, is fetched by `tools/kit.py fetch`, not loaded and
-  not shipped until its second round ([ADR 0044](docs/adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)); `tools/kit.py` is never edited here. Only what neither it nor the kit has is
+  not shipped until M28.4 ([ADR 0044](docs/adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)); `tools/kit.py` and the fetched copy are never edited here.
+  The development tools are the kit's (M28.2): a file of `tools/` adds this addon's rules to them, their exceptions are in `kit.toml`. Only what neither it nor the kit has is
   copied, from the sibling projects, read only: `../azeroth-accord` (process, tools, Core, UI kit, tests) and
   `../azeroth-unspoken` (architecture document, UI review, assets pipeline); same owner, GPL-3.0
   ([ADR 0012](docs/adr/0012-reuse-accord-and-unspoken-foundations.md)). Each copied file says where it comes from.
@@ -51,11 +52,12 @@ For every milestone step or fix:
    `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <file> --commit "<message>"`
    (add `--suite` only when they already said yes). It runs the local checks (and the suite with `--suite`), squashes the step into one
    noreply commit, pushes, opens the PR and fast-forwards `main` to the checked commit. If it stops, leave the PR open and
-   report why. **No workflow checks a push or a pull request** (owner, 2026-12-26, ADR 0006): the local checks are the only
+   report why. When a review comes first, add `--no-merge`, and after it `python -I -X utf8 tools/ship_step.py --merge <sha>`.
+   **No workflow checks a push or a pull request** (owner, 2026-12-26, ADR 0006): the local checks are the only
    gate, never skip them.
 6. **Never** `gh pr merge` and never merge from the GitHub web UI (they would use the owner's personal email).
 7. The wiki is published by the `Wiki sync` workflow after the merge: never edit the wiki on GitHub, and **never run
-   `tools/sync_wiki.py`** (not even with `--help`): it publishes.
+   `tools/kit.py sync-wiki`** (not even with `--help`): it publishes.
 
 Do not decide alone what belongs to the owner (licence, names, scope, deleting their data): ask, or open an issue with
 the options, and list it in SPEC-09.

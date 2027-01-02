@@ -22,3 +22,10 @@ repository, outside pull requests and reviews.
 
 - Positive: one reviewed source; the manual cannot drift from the repository.
 - Negative: user-visible changes must update `docs/wiki/` in the same pull request.
+
+## Update (2027-01-02): published by the kit's workflow (M28.2)
+
+Points 2 and 3: `tools/sync_wiki.py` is deleted. `.github/workflows/wiki-sync.yml` calls the wiki workflow of `azeroth-kit` at the tag of
+`.pkgmeta`, which runs `tools/kit.py sync-wiki`. It publishes only from `main`, and runs also when an image the pages show changes. A link of
+a page to another file of the repository becomes a link to GitHub. The note on top of each page changes, so the first run writes every page
+again. Development sessions never run `tools/kit.py sync-wiki`.

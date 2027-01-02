@@ -37,7 +37,7 @@ def build(root, copy, addon):
                    "Tests", "tools"):   # with the modules
         shutil.copytree(os.path.join(root, folder), os.path.join(copy, folder),
                         ignore=shutil.ignore_patterns("__pycache__"))
-    for name in (".pkgmeta",):
+    for name in (".pkgmeta", "kit.toml"):   # what tools/check_addon.py reads, with the kit in the addon's Libs
         shutil.copy(os.path.join(root, name), os.path.join(copy, name))
     os.makedirs(os.path.join(copy, "docs"))
     shutil.copy(os.path.join(root, "docs", "third-party.md"), os.path.join(copy, "docs"))

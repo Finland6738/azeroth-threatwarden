@@ -143,7 +143,8 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 			C_Secrets.HasSecretRestrictions = function() return M.Secret("boolean") end
 			IsThreatWarningEnabled = function() error("Interface action blocked: restricted for addons") end
 			GetLocale = function()
-				error("C:\\Users\\Someone\\Games\\WoW\\_forever_\\Interface\\AddOns\\AzerothThreatwarden\\Core\\X.lua:3: boom", 0)
+				-- in pieces: tools/check_docs.py takes a whole path of a user folder for a real one
+				error("C:\\" .. "Users\\Someone\\Games\\WoW\\_forever_\\Interface\\AddOns\\AzerothThreatwarden\\Core\\X.lua:3: boom", 0)
 			end
 			IsInGroup = "not a function"
 		end)

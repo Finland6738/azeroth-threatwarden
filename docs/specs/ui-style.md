@@ -71,7 +71,7 @@ coreano o cinese non cambia peso tra Row, Body e H1. I dettagli e i limiti sono 
 
 ### 3.1 Densità
 
-La finestra ha due disposizioni ([SPEC-03 §4.2](SPEC-03-threat-monitor-ui.md#42-due-disposizioni-una-finestra)). La
+La finestra ha due disposizioni ([SPEC-03 §4.2](SPEC-03-threat-monitor-ui.md#42-le-finestre-del-monitor-e-dei-report)). La
 **ampia** (Reports; e, nella loro finestra da M11.1c, Settings e Info, §3.10) segue Accord §3 così com'è: barra del titolo, schede da 36 pt con l'indicatore da
 2 pt, colonna di card larga fino a 520 pt, raggio 12, ombra. La **compatta** (Monitor) cambia la densità di FDCP:
 
@@ -196,7 +196,7 @@ queste regole.
 
 ### 3.6 Analytics ed esportazione (M6)
 
-Fissato in M6.1; il comportamento è in [SPEC-06 §3 e §4.6](SPEC-06-analytics-export.md#3-la-vista-analytics-nella-scheda-reports-uianalyticslua-m64).
+Fissato in M6.1; il comportamento è in [SPEC-06 §3 e §4.6](SPEC-06-analytics-export.md#3-la-vista-analytics-nei-report-uianalyticslua-m64).
 Nessun token nuovo: la pagina Analytics e la card *Analytics* sono card della disposizione **ampia** come il report
 (M4.5); la casella dell'esportazione è un `Widgets.Dialog` come quella di `/atw debug`.
 
@@ -767,7 +767,7 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M3.4** striscia del Coach, effetto degli avvisi | — | §3.1, §3.3, §3.4, §4.2; [SPEC-04 §3](SPEC-04-alerts-coach.md#3-la-striscia-del-coach-e-leffetto-visivo-uicoachstriplua-uiwindowlua-m34) |
 | **M5.3** widget della timeline | §3 (card), §4 | §3.5, §4.2; [SPEC-05 §4.8](SPEC-05-recording-report-replay.md#48-il-widget-uitimelinelua-m53) |
 | **M5.5** finestra del replay, icone, anteprime | §3 (finestra autonoma), §8 | §3.5; [SPEC-05 §5.5–§5.6](SPEC-05-recording-report-replay.md#55-la-finestra-del-replay-uireplaywindowlua-m55) |
-| **M6.4** pagina e card Analytics, anteprime | §3 (card, tabelle, righe da pool), §8 | §3.6; [SPEC-06 §3](SPEC-06-analytics-export.md#3-la-vista-analytics-nella-scheda-reports-uianalyticslua-m64) |
+| **M6.4** pagina e card Analytics, anteprime | §3 (card, tabelle, righe da pool), §8 | §3.6; [SPEC-06 §3](SPEC-06-analytics-export.md#3-la-vista-analytics-nei-report-uianalyticslua-m64) |
 | **M6.5** casella dell'esportazione | §3 (`CopyBox`, dialogo) | §3.6; [SPEC-06 §4.6](SPEC-06-analytics-export.md#46-la-casella-uiexportboxlua) |
 | **M7.3** barra del pull, lista del Dungeon Focus, anteprime | §3 (righe da pool) | §3.4, §3.7; [SPEC-07 §2.3](SPEC-07-multi-target-heatmap-profiles.md#23-la-barra-del-pull-e-la-lista-uifocuslistlua) |
 | **M8.3** calore delle righe, segni sui riquadri del raid | — | §3.8, §4.2; [SPEC-07 §3](SPEC-07-multi-target-heatmap-profiles.md#3-heatmap-m83) |

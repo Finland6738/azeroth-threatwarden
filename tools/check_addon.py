@@ -1,11 +1,18 @@
-"""Offline checks of the addon folder: TOC fields, listed files, embeds.xml (Libs only when fetched), the locale tables,
-colours and media.
+"""Offline checks of the addon folder: the check of azeroth-kit, then the rules only this addon has (M28.2): TOC fields,
+embeds.xml, the locale tables, colours and media.
 
 Adapted from Azeroth Accord (tools/check_addon.py), same owner, GPL-3.0 (ADR 0012).
 
-  * TOC: Interface 16001, the required fields (SPEC-01, ADR 0011), every listed file exists, every Lua file of the addon
-    is loaded, the Addon Compartment functions named by the TOC are defined.
-  * embeds.xml loads only libraries pinned in .pkgmeta (their files are checked once tools/fetch_libs.py fetched them).
+The kit's check-addon (AzerothThreatwarden/Libs/AzerothKit/tools/check_addon.py, never edited) runs first: every file a
+.toc or an .xml loads exists, every Lua and XML file of a shipped folder is loaded, every .toc is named in kit.toml, no
+global of the addon's own but its prefix, no colour in the code, no address but Ko-fi. Its `[skip]` and `[allow]` are in
+kit.toml. It needs the fetched libraries and the kit (python -I -X utf8 tools/kit.py fetch) and lupa.
+
+The rules only this addon has:
+
+  * TOC: Interface 16001, the required fields (SPEC-01, ADR 0011), the Addon Compartment functions named by the TOC are
+    defined.
+  * embeds.xml loads only libraries pinned in .pkgmeta.
   * Locales (ADR 0009, SPEC-08 §7): every file of Locales/ registers the table of its own language, one `KEY = "text"`
     per line, with its LANGUAGE_NAME, and loads before Core/Init.lua; itIT has every key of enUS, another language may
     lack some (counted as a warning: they show in English); no translation has an unknown key, other placeholders than
@@ -13,14 +20,15 @@ Adapted from Azeroth Accord (tools/check_addon.py), same owner, GPL-3.0 (ADR 001
     used in the code exists in enUS. M19.2 (SPEC-08 LOC-08): every file says who wrote it (LANGUAGE_REVIEW: "source" for
     enUS only, "machine" for a file written by an AI, "reviewed") and its English name (LANGUAGE_NAME_EN, ASCII); a
     "machine" file has every key of enUS.
-  * No colour outside UI/Theme.lua (a line that must write one says `theme-ok`).
+  * No colour outside UI/Theme.lua (a line that must write one says `theme-ok`: the kit's check knows no such mark, so
+    the files that have one are in [allow.colours] of kit.toml and are checked here line by line).
   * Media: every media path used exists, every file of Media/ is described in docs/third-party.md and (but the font
     licences) listed in UI/Assets.lua, every font folder has its licence text, and once the logo texture exists the TOC
     shows it as IconTexture. The fonts of other scripts stay within their budgets (SPEC-09 Q116, M19.2): Noto Sans and
     Noto Sans JP, each family in all, the budgets of tools/make_fonts.py.
   * Modules (ADR 0026): each folder of MODULES next to the addon has its TOC (the same Interface, the required fields,
-    ## Dependencies on the addon, the addon's logo, no SavedVariables), lists every Lua file it has and only files that
-    exist, starts with Module.lua (the join), and has no Libs/, Locales/ or Media/ of its own: its strings, textures and
+    ## Dependencies on the addon, the addon's logo, no SavedVariables), lists only Lua files,
+    starts with Module.lua (the join), and has no Libs/, Locales/ or Media/ of its own: its strings, textures and
     fonts are the addon's, so its locale keys and media paths are checked against the addon's, and its colours too. The folder
     of ON_DEMAND (ADR 0036) and those of LEGEND (M18.15) and REPORTS (M27.2) are loaded by the addon and not at the login: they alone have
     ## LoadOnDemand: 1 and may have Locales/ and Media/ of their own; ON_DEMAND says its newest news in ## X-News-Latest (a
@@ -30,6 +38,7 @@ Usage: python -I -X utf8 tools/check_addon.py (also called by tools/check_docs.p
 """
 import os
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -125,22 +134,17 @@ class Addon:
 
 # --- TOC and embeds ------------------------------------------------------------------------------------------------
 
-def check_embeds(addon, embeds, externals, loaded, problems):
+def check_embeds(addon, embeds, externals, problems):
     base = os.path.dirname(embeds)
     for kind, rel in re.findall(r'<(Script|Include)\s+file="([^"]+)"', _read(embeds)):
         target = os.path.normpath(_path(base, rel))
         inside = os.path.relpath(target, addon.dir).replace(os.sep, "/")
-        loaded.add(inside)
         if inside.startswith("Libs/"):
             pinned = any((NAME + "/" + inside).startswith(e + "/") for e in externals)
             if not pinned:
                 problems.append(f"{addon.rel(embeds)}: {rel} is not under an external pinned in .pkgmeta")
-            if not os.path.isdir(os.path.join(addon.dir, "Libs")):
-                continue   # libraries are fetched, not committed
-        if not os.path.isfile(target):
-            problems.append(f"{addon.rel(embeds)}: missing {rel}")
-        elif kind == "Include" and rel.lower().endswith(".xml"):
-            check_embeds(addon, target, externals, loaded, problems)
+        if kind == "Include" and rel.lower().endswith(".xml") and os.path.isfile(target):
+            check_embeds(addon, target, externals, problems)
 
 
 def check_toc(addon, problems):
@@ -160,21 +164,11 @@ def check_toc(addon, problems):
         problems.append("TOC lists no files")
     pkgmeta = os.path.join(addon.root, ".pkgmeta")
     externals = fetch_libs.parse_externals(_read(pkgmeta)) if os.path.isfile(pkgmeta) else {}
-    loaded = set()
     for rel in files:
         target = _path(addon.dir, rel)
-        loaded.add(rel.replace("\\", "/"))
-        if not os.path.isfile(target):
-            problems.append(f"TOC lists a missing file: {rel}")
-        elif rel.lower().endswith(".xml"):
-            check_embeds(addon, target, externals, loaded, problems)
-    code = []
-    for path in addon.lua_files():
-        inside = os.path.relpath(path, addon.dir).replace(os.sep, "/")
-        if inside not in loaded:
-            problems.append(f"{NAME}/{inside} is not listed in the TOC")
-        code.append(_read(path))
-    code = "\n".join(code)
+        if rel.lower().endswith(".xml") and os.path.isfile(target):
+            check_embeds(addon, target, externals, problems)
+    code = "\n".join(_read(path) for path in addon.lua_files())
     for key in COMPARTMENT_KEYS:
         function = meta.get(key)
         if function and not re.search(r"^function\s+" + re.escape(function) + r"\s*\(", code, re.M):
@@ -493,14 +487,8 @@ def check_modules(addon, meta, problems):
         if not listed or listed[0] != MODULE_FIRST:
             problems.append(f"{name}: the TOC must list {MODULE_FIRST} first (the join, ADR 0026)")
         for rel in listed:
-            if not os.path.isfile(_path(folder, rel)):
-                problems.append(f"{name}: TOC lists a missing file: {rel}")
-            elif not rel.endswith(".lua"):
+            if not rel.endswith(".lua"):
                 problems.append(f"{name}: TOC lists {rel}: a module loads only Lua files")
-        for path in addon.lua_files(folder):
-            inside = os.path.relpath(path, folder).replace(os.sep, "/")
-            if inside not in listed:
-                problems.append(f"{name}/{inside} is not listed in the TOC")
         first = os.path.join(folder, MODULE_FIRST)
         if os.path.isfile(first) and "JoinModule(" not in _read(first):
             problems.append(f"{name}/{MODULE_FIRST} does not join the addon (JoinModule)")
@@ -648,12 +636,9 @@ def self_test(problems):
                                               'L["NEWS_TITLE"]'),
         "a wrong Interface": (change(toc, INTERFACE, "11500"), "Interface"),
         "a wrong SavedVariables": (change(toc, NAME + "CharDB", "OtherDB"), "SavedVariablesPerCharacter"),
-        "a missing file": (change(toc, "Core\\Init.lua", "Core\\Init.lua\nCore\\Gone.lua"), "missing file"),
-        "an unlisted file": ({**good, f"{NAME}/Core/Extra.lua": ""}, "not listed in the TOC"),
         "an undefined Compartment function": (change(init, "function " + NAME + "_OnAddonCompartmentLeave", "local function x"),
                                               "no file defines"),
         "an unpinned library": (change(f"{NAME}/embeds.xml", "Libs\\Lib\\", "Libs\\Other\\"), "not under an external"),
-        "a fetched Libs folder without the file": ({**good, f"{NAME}/Libs/Lib/Readme.txt": ""}, "missing Libs"),
         "a key without English": (change(init, 'L["HELLO"]', 'L["NOPE"]'), 'L["NOPE"]'),
         "a missing Italian key": (change(it, "HELLO", "OTHER"), "HELLO is missing"),
         "an unknown key": (change(it, "HELLO", "OTHER"), "OTHER is not an English key"),
@@ -697,8 +682,6 @@ def self_test(problems):
         "a module of another Interface": (change(mtoc, INTERFACE, "11500"), "the addon's is"),
         "a module without Module.lua first": (change(mtoc, "Module.lua\nUI\\View.lua", "UI\\View.lua\nModule.lua"),
                                               "Module.lua first"),
-        "a module file not listed": ({**good, f"{MODULE}/UI/Extra.lua": ""}, "not listed in the TOC"),
-        "a module file missing": (change(mtoc, "UI\\View.lua", "UI\\View.lua\nUI\\Gone.lua"), "missing file"),
         "a module with its own strings": ({**good, f"{MODULE}/Locales/enUS.lua": ""}, "Locales/"),
         "a news folder loaded at the login": (change(ntoc, "## LoadOnDemand: 1\n", ""), "## LoadOnDemand is None"),
         "a news folder that does not say its latest": (change(ntoc, "## X-News-Latest: none\n", ""), "X-News-Latest is None"),
@@ -724,7 +707,19 @@ def self_test(problems):
             problems.append(f"tools/check_addon.py: {label} was not caught (got {found})")
 
 
+def kit_problems(problems, root=ROOT):
+    """The kit's check of the addon, by tools/kit.py in a process of its own: it needs lupa, which `python -I` may not see."""
+    run_kit = [sys.executable, "-X", "utf8", "-B", os.path.join(root, "tools", "kit.py"), "check-addon"]
+    done = subprocess.run(run_kit, cwd=root, capture_output=True, encoding="utf-8", errors="replace")
+    found = [line for line in done.stdout.splitlines()
+             if line.strip() and not line.startswith(("not checked:", "Addon check:"))]
+    if done.returncode != 0 and not found:
+        found = [(done.stderr.strip().splitlines() or [f"ended with {done.returncode}"])[-1]]
+    problems.extend(f"addon (kit): {line}" for line in found)
+
+
 def check(problems):
+    kit_problems(problems)
     warnings = []
     problems.extend(f"addon: {p}" for p in run(ROOT, warnings))
     for w in warnings:

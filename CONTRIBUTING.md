@@ -54,8 +54,9 @@ specification in `docs/specs/` is in Italian; the user manual in `docs/wiki/` is
 ## 4. Checks and tests
 
 ```
-python -I -X utf8 tools/check_docs.py
+python -I -X utf8 tools/kit.py fetch         # the libraries and azeroth-kit, at the tags of .pkgmeta
 python -m pip install --user lupa==2.8       # once
+python -I -X utf8 tools/check_docs.py
 python -X utf8 Tests/run_tests.py            # the quick tests
 python -X utf8 Tests/run_tests.py --long     # the quick tests and the long scenarios of Tests/long/
 python -X utf8 Tests/run_tests.py locale -v  # only the tests whose "file > group > test" name holds the text
@@ -63,7 +64,10 @@ python -X utf8 Tests/run_tests.py --jobs 1   # one process instead of one for ea
 ```
 
 `check_docs.py` checks relative links, the wiki sidebar and wiki links (no `-it` page, no `[[Text|Page]]` inside a table), the ADR index, personal data (emails
-and personal paths), LF line endings, the addon TOC and the package contents. The offline tests run Lua 5.1 through lupa
+and personal paths, and who authored each commit: a GitHub noreply address), LF line endings, the addon TOC and the
+package contents. The checks of the documents, of the addon and of the package are those of
+[azeroth-kit](https://github.com/Finland6738/azeroth-kit) with this addon's rules added in `tools/`; their exceptions, each
+with its reason, are in `kit.toml`. They need the fetched kit, and the check of the addon needs lupa. The offline tests run Lua 5.1 through lupa
 on a mock client with scripted fights
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)); they fetch the libraries when they are missing.
 Run them without `-I` when lupa is installed with `--user`: isolated mode hides it.
@@ -82,7 +86,8 @@ Run them without `-I` when lupa is installed with `--user`: isolated mode hides 
   `chore/<name>`.
 - Every pull request updates **in the same PR**: `CHANGELOG.md` ("Unreleased"), the affected docs (specs, ADRs and the
   ADR index, both READMEs) and **the wiki pages in `docs/wiki/` (English only) for any user-visible change**. The
-  *Docs rule* check enforces it for changes to the addon ([ADR 0008](docs/adr/0008-automatic-rules-ci-docs-rule-wiki-sync.md)).
+  *Docs rule* check enforces it for changes to the addon ([ADR 0008](docs/adr/0008-automatic-rules-ci-docs-rule-wiki-sync.md));
+  `python -I -X utf8 tools/kit.py check-pr-docs` tries it on your branch.
 - The wiki is **never edited on GitHub**: it is published from `docs/wiki/` after every merge
   ([ADR 0007](docs/adr/0007-github-wiki-generated-from-docs-wiki.md)).
 - A pull request reaches `main` as one squashed commit when the checks above and the *Docs rule* are green on

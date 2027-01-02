@@ -1,5 +1,5 @@
 # What the tools of azeroth-kit need to know about this addon (ADR 0044; the entries are explained in tools/README.md of the kit).
-# No [allow] and no [skip] yet: the only commands used are `fetch` and `check`, and they have no exceptions.
+# [skip] and [allow] at the end are the exceptions of its checks (M28.2), each with its reason.
 name = "Azeroth Threatwarden"
 prefix = "AzerothThreatwarden"
 folders = [
@@ -22,3 +22,26 @@ languages = [
   "csCZ", "daDK", "deDE", "elGR", "enUS", "esES", "fiFI", "frFR", "huHU", "idID", "itIT", "jaJP", "koKR",
   "nbNO", "nlNL", "plPL", "ptBR", "roRO", "ruRU", "svSE", "trTR", "ukUA", "viVN", "zhCN", "zhTW",
 ]
+
+# Where tools/check_addon.py (which adds this addon's own rules to the kit's check of an addon) and tools/check_package.py
+# let the kit through.
+[skip]
+texts = "the code holds many English sentences for who develops (/atw debug, the reasons of the Compat catalogue): the kit's check takes them for texts of the player. Every text of the player is a locale key, which tools/check_addon.py looks for"
+languages = "tools/check_addon.py checks them with this addon's rules: a translation by people may be partial (LANGUAGE_REVIEW, SPEC-08 LOC-08), which the kit's check refuses"
+
+[allow.colours]
+"AzerothThreatwarden/UI/Theme.lua" = "the theme: the one place where colours are written"
+"AzerothThreatwarden/UI/ThreatList.lua" = "lines marked theme-ok, which tools/check_addon.py checks one by one"
+"AzerothThreatwarden/UI/Widgets/Controls.lua" = "lines marked theme-ok, which tools/check_addon.py checks one by one"
+"AzerothThreatwarden/UI/Widgets/Threat.lua" = "lines marked theme-ok, which tools/check_addon.py checks one by one"
+
+[allow.globals]
+BINDING_HEADER_AZEROTHTHREATWARDEN = "the heading of the key bindings: the client reads it by this name"
+BINDING_NAME_AZEROTHTHREATWARDEN_MUTE = "the name of a key binding: the client reads it by this name"
+"AzerothThreatwarden/Core/Config/Load.lua" = "writes back the saved variables of the TOC by their names (_G[var])"
+
+[allow.links]
+"https://github.com/Finland6738/azeroth-threatwarden" = "the page of the project, in the TOC files and in About"
+
+[allow.package]
+"AzerothThreatwarden/Libs/AzerothKit/" = "fetched and held back: nothing loads it (ADR 0044; KIT_HELD of tools/check_package.py)"

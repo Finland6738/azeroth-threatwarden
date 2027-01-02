@@ -43,3 +43,10 @@
 - The first fetch after this change downloads the libraries again, once: the old marks are recognised and replaced.
 - A working copy takes about 28 MB more on the disk of the developer.
 - The reader of `ignore:` in `tools/check_package.py` now keeps a comment at the end of a line as part of the value, as the packager does: such an entry leaves nothing out.
+
+## Update (2027-01-02): round 2 is open, and the tools are the kit's (M28.2)
+
+The owner opened round 2. The first step takes the tools. A rule or a habit of this addon that the kit has no setting for stays in a small
+file of `tools/` that loads the kit's tool and adds it (`tools/kit_bridge.py`); the exceptions the kit's checks allow are in `kit.toml`, each
+with its reason. The copy of the kit is never edited. Nothing of the kit is loaded by the game yet: point 3 stays until M28.4. The test runner
+stays ours until M28.3.

@@ -1754,7 +1754,7 @@ vuol dire, chi lo sceglie e quando sono in [SPEC-11 §7](SPEC-11-vigilwarden.md#
 - **Perché lì**: è il posto del testo della threat (§15.4, `x 122…194`), che c'è **solo in combattimento**; il segno
   c'è **solo fuori**. Non copre il badge (a sinistra del dischetto), il consiglio né l'icona di chiamata (sopra il nome),
   il segno del bersaglio e la barra di cast (sotto). L'anteprima `vigil-mark` lo mostra fra quei posti, tratteggiati
-  ([mockups/previews](mockups/previews/README.md#vigilwarden-planned)).
+  ([mockups/previews](mockups/previews/README.md#vigilwarden)).
 - **NM-01** MUST: a `COMBAT_STARTED` il segno si toglie **prima** che le parti della threat si disegnino, qualunque sia
   l'ordine degli ascoltatori: la vista lo nasconde anche da sé, senza aspettare `VIGIL_MARK_CHANGED`.
 - **NM-02** MUST: al più **una** targa segnata; un `VIGIL_MARK_CHANGED` toglie il segno dalla targa di prima, e

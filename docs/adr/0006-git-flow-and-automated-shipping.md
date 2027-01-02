@@ -70,3 +70,13 @@ decided that running it is a choice they make each time.
 - The pull request says whether the suite ran.
 - **What is lost.** Without the suite, a change can break a part it does not seem to touch and reach `main` unseen, until
   somebody runs the suite.
+
+## Update (2027-01-02): the shipping script stands on the kit's (M28.2)
+
+`tools/ship_step.py` keeps its command and now loads the `ship-step` of `azeroth-kit`, adding this repository's local checks and no wait for
+checks on GitHub. The docs rule is the kit's (`tools/kit.py check-pr-docs`).
+
+- New: `--merge <sha>` moves `main` to a commit left in its pull request by `--no-merge`, after a review; `--no-docs-needed`.
+- A commit of the branch that the noreply identity did not author and commit stops the script; it is never rewritten without a word.
+- The commit keeps the text of `--commit` under the title. A failed local check now leaves that commit on the branch.
+- After moving `main` the script deletes the branch; a `main` checked out in another working copy is left as it is.

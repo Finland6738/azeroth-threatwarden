@@ -52,8 +52,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Offline: what .pkgmeta would ship (licences, no dev code, no tests or docs). Fails before anything is built.
+      # Our tools stand on those of azeroth-kit (M28.2), and the check of the package reads the libraries: both are
+      # fetched at the tags of .pkgmeta in a copy of the checkout, so that the folder the packager builds from stays as
+      # it was checked out. The checks and the release notes below run from that copy.
+      - name: Fetch the kit and the libraries in a copy, for the checks
+        run: |
+          set -euo pipefail
+          cp -a "$GITHUB_WORKSPACE" "$RUNNER_TEMP/checks"
+          cd "$RUNNER_TEMP/checks"
+          python -I -X utf8 tools/kit.py fetch
+
+      # What .pkgmeta would ship (licences, no dev code, no tests or docs). Fails before anything is built.
       - name: Check what the package will contain
+        working-directory: ${{ runner.temp }}/checks
         run: python -I -X utf8 tools/check_package.py
 
       # Decides what this run does. Values reach the shell through env, never pasted into the script.
@@ -158,8 +169,9 @@ jobs:
 
       # The built zip itself: licences present, no dev code, no tests or docs, Libs embedded, version filled in.
       - name: Check the zip
+        working-directory: ${{ runner.temp }}/checks
         env:
-          ZIP: ${{ steps.zip.outputs.path }}
+          ZIP: ${{ github.workspace }}/${{ steps.zip.outputs.path }}
           TAG: ${{ steps.plan.outputs.tag }}
         run: |
           set -euo pipefail
@@ -177,6 +189,7 @@ jobs:
       # the changelog was promoted uses Unreleased.
       - name: Write the release notes
         if: steps.plan.outputs.publish != 'none'
+        working-directory: ${{ runner.temp }}/checks
         env:
           TAG: ${{ steps.plan.outputs.tag }}
         run: python -I -X utf8 tools/release_notes.py "$TAG" --out "$RUNNER_TEMP/release-notes.md"

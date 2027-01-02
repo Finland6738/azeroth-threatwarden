@@ -2,7 +2,7 @@
 
 **Goal:** the files and the functions that are too long to change safely become smaller, and the player notices nothing.
 
-**Group 1 is finished** (M29.2 to M29.4, 2027-01-02, the owner's yes of Q174), not tried in the game; the rest is planned, not started. Group 2 goes along with round 2 of the
+**Group 1 is finished** (M29.2 to M29.4, 2027-01-02, the owner's yes of Q174), not tried in the game; group 2 was opened by the owner on 2027-01-02, with round 2 of M28 (Q176), and is not started; group 3 waits. Group 2 goes along with round 2 of the
 [kit](M28-the-kit.md#round-2), group 3 after the owner's test in the game.
 
 **Exit criterion:** every step below is done or dropped with its reason written here; same public names, same saved data, same results; no limit of work or

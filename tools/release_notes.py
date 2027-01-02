@@ -1,149 +1,66 @@
-"""Release notes from CHANGELOG.md, and the "Unreleased" to "[x.y.z]" step of a release (docs/RELEASING.md).
-
-The changelog follows Keep a Changelog: a `## [Unreleased]` section and one `## [x.y.z] - date` section per version.
+"""Release notes from CHANGELOG.md, and the "Unreleased" to "[x.y.z]" step of a release (docs/RELEASING.md): the
+release-notes of azeroth-kit, with the one rule of this addon in front of it (M28.2).
 
   python -I -X utf8 tools/release_notes.py v1.0.0 [--out notes.md]
-      Prints (or writes) the notes of a tag: the `## [1.0.0]` section; for a pre-release tag such as v0.9.0-beta.1 the
-      section of the exact name, else of the base version (0.9.0), else `Unreleased` (a build before the changelog
-      was promoted). Without any of them it says to read CHANGELOG.md. The release workflow uses it for the body of the
-      GitHub Release. A missing section is not an error (it must not stop a release); only a malformed tag is.
-
+      Prints (or writes) the notes of a tag. The release workflow uses it for the body of the GitHub Release.
   python -I -X utf8 tools/release_notes.py --promote 1.0.0 [--date 2026-12-01]
-      Rewrites CHANGELOG.md: `## [Unreleased]` becomes `## [1.0.0] - <date>` and a new empty `## [Unreleased]` goes on
-      top. Run it in the release pull request, before the tag. It refuses a version that is already there, and (from the
-      version that turns the What's new popup on, M25.4, SPEC-13 §5.4) one that has no entry in the popup's data in
-      every language: tools/check_news.py says what to write.
+      `## [Unreleased]` becomes `## [1.0.0] - <date>`, with a new empty Unreleased above it. Run it in the release pull
+      request, before the tag.
 
-Also called by tools/check_docs.py: `check(problems)` runs a self-test on made-up text and checks CHANGELOG.md has an
-Unreleased section.
+Which section a tag takes, the absolute links and the rewrite of CHANGELOG.md are the kit's
+(AzerothThreatwarden/Libs/AzerothKit/tools/release_notes.py, never edited: python -I -X utf8 tools/kit.py fetch). Ours:
+--promote is refused (from the version that turns the What's new popup on, M25.4, SPEC-13 §5.4) for a version that has no
+entry in the popup's data in every language: tools/check_news.py says what to write.
+
+Also called by tools/check_docs.py: `check(problems)` says when CHANGELOG.md has no Unreleased section.
 """
-import argparse
-import datetime
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))   # isolated mode (-I) leaves it out
+import kit_bridge  # noqa: E402
+
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
-HEADING = re.compile(r"^## \[([^\]]+)\](.*)$", re.M)
-TAG = re.compile(r"^v(\d+\.\d+\.\d+)(-(?:alpha|beta|rc)(?:\.\d+)?)?$")
-
-
-def sections(text):
-    """{ name: body } of every `## [name]` section (the body without its heading, stripped)."""
-    found = list(HEADING.finditer(text))
-    out = {}
-    for i, m in enumerate(found):
-        end = found[i + 1].start() if i + 1 < len(found) else len(text)
-        out[m.group(1)] = text[m.end():end].strip("\n")
-    return out
-
-
-def notes_for(tag, text):
-    """(notes, which section was used) for a version tag."""
-    m = TAG.match(tag)
-    if not m:
-        raise ValueError(f"{tag!r} is not a version tag")
-    exact, base = tag[1:], m.group(1)
-    found = sections(text)
-    for name in (exact, base, "Unreleased"):
-        body = found.get(name, "").strip()
-        if body:
-            return body + "\n", name
-    return f"See [CHANGELOG.md](https://github.com/Finland6738/azeroth-threatwarden/blob/main/CHANGELOG.md) for what changed.\n", None
-
-
-def promote(text, version, date):
-    """The changelog with `## [Unreleased]` renamed to `## [version] - date` and a fresh Unreleased on top."""
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise ValueError(f"{version!r} is not MAJOR.MINOR.PATCH")
-    found = sections(text)
-    if version in found:
-        raise ValueError(f"CHANGELOG.md already has a section [{version}]")
-    if "Unreleased" not in found or not found["Unreleased"].strip():
-        raise ValueError("CHANGELOG.md has no Unreleased changes to promote")
-    return text.replace("## [Unreleased]", f"## [Unreleased]\n\n## [{version}] - {date}", 1)
 
 
 def check(problems):
-    """Self-test on made-up text, and the real changelog has an Unreleased section."""
-    sample = "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- b\n\n## [0.9.0] - 2026-01-01\n\n- a\n"
-    try:
-        notes, used = notes_for("v0.9.0-beta.1", sample)
-        if used != "0.9.0" or notes.strip() != "- a":
-            problems.append("tools/release_notes.py: a beta tag should use the section of its base version")
-        notes, used = notes_for("v1.0.0", sample)
-        if used != "Unreleased" or "- b" not in notes:
-            problems.append("tools/release_notes.py: a tag without a section should use Unreleased")
-        notes, used = notes_for("v1.0.0", "# Changelog\n")
-        if used is not None or "CHANGELOG.md" not in notes:
-            problems.append("tools/release_notes.py: a changelog without sections should point to the file")
-        out = promote(sample, "1.0.0", "2026-02-02")
-        found = sections(out)
-        if list(found) != ["Unreleased", "1.0.0", "0.9.0"] or found["Unreleased"].strip() or "- b" not in found["1.0.0"]:
-            problems.append("tools/release_notes.py: --promote does not move Unreleased under the new version")
-        for bad, args in (("a duplicate version", (out, "1.0.0", "x")), ("an empty Unreleased", (out, "1.1.0", "x")),
-                          ("a bad version", (sample, "v1", "x"))):
-            try:
-                promote(*args)
-                problems.append(f"tools/release_notes.py: --promote accepted {bad}")
-            except ValueError:
-                pass
-        try:
-            notes_for("1.0.0", sample)
-            problems.append("tools/release_notes.py: a tag without the v was accepted")
-        except ValueError:
-            pass
-    except Exception as e:  # noqa: BLE001 - a self-test that crashes is a problem, not a crash
-        problems.append(f"tools/release_notes.py: self-test crashed: {e}")
     if os.path.isfile(CHANGELOG):
         with open(CHANGELOG, encoding="utf-8") as f:
-            if "Unreleased" not in sections(f.read()):
+            if not re.search(r"^## \[Unreleased\]", f.read(), re.M):
                 problems.append("CHANGELOG.md has no `## [Unreleased]` section")
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("tag", nargs="?", help="a version tag such as v1.0.0")
-    ap.add_argument("--out", help="write the notes to this file instead of printing them")
-    ap.add_argument("--promote", metavar="VERSION", help="rename Unreleased to [VERSION] in CHANGELOG.md")
-    ap.add_argument("--date", default=None, help="date of the promoted version (default: today)")
-    a = ap.parse_args()
-    with open(CHANGELOG, encoding="utf-8") as f:
-        text = f.read()
-    if a.promote:
-        date = a.date or datetime.date.today().isoformat()
-        try:
-            new = promote(text, a.promote, date)
-        except ValueError as e:
-            print(f"Not promoted: {e}")
-            return 1
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
+def version_to_promote(argv):
+    """The X.Y.Z given to --promote, or None."""
+    for index, argument in enumerate(argv):
+        name, sep, value = argument.partition("=")
+        if len(name) > 2 and "--promote".startswith(name):   # argparse takes a shortened option too
+            if not sep:
+                value = argv[index + 1] if index + 1 < len(argv) else ""
+            return value if re.fullmatch(r"\d+\.\d+\.\d+", value) else None
+    return None
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    version = version_to_promote(argv)
+    if version:
         import check_news
-        news = check_news.promote_problems(a.promote)
+        news = check_news.promote_problems(version)
         if news:
-            print(f"Not promoted: the news of {a.promote} are not ready (SPEC-13 §5.4):")
+            print(f"Not promoted: the news of {version} are not ready (SPEC-13 §5.4):")
             for problem in news:
                 print(f"  {problem}")
             return 1
-        with open(CHANGELOG, "w", encoding="utf-8", newline="\n") as f:
-            f.write(new)
-        print(f"CHANGELOG.md: Unreleased is now [{a.promote}] - {date}")
-        return 0
-    if not a.tag:
-        ap.error("give a tag, or --promote VERSION")
     try:
-        notes, used = notes_for(a.tag, text)
-    except ValueError as e:
-        print(f"Bad tag: {e}", file=sys.stderr)
+        notes = kit_bridge.load("release_notes")
+        with kit_bridge.imports():   # --promote imports another tool of the kit
+            return notes.main(argv)
+    except kit_bridge.Missing as e:
+        print(e, file=sys.stderr)
         return 1
-    if a.out:
-        with open(a.out, "w", encoding="utf-8", newline="\n") as f:
-            f.write(notes)
-    else:
-        sys.stdout.write(notes)
-    print(f"release notes: {'section [' + used + ']' if used else 'no section, pointing to CHANGELOG.md'}", file=sys.stderr)
-    return 0
 
 
 if __name__ == "__main__":

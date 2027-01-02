@@ -10,7 +10,7 @@ here, the player keeps the settings as written below, and the memory after loadi
 | Step | What it does | Memory after loading |
 |---|---|---|
 | M28.1 The kit enters | the kit at `v1.0.0`, fetched and checked; not loaded, not in the package | as before, 4 230 KB |
-| M28.2 – M28.10 | round 2, [below](#round-2): **planned, not started: the owner opens it** | at most 5 400 KB, estimated 5 330 |
+| M28.2 – M28.10 | round 2, [below](#round-2): **opened by the owner on 2027-01-02**, one step at a time; M28.2 done | at most 5 400 KB, estimated 5 330 |
 
 ### M28.1 — The kit enters
 - Branch: `step/m28-1-kit-enters`
@@ -26,7 +26,8 @@ here, the player keeps the settings as written below, and the memory after loadi
 
 ## Round 2
 
-**Planned, not started: the owner opens it.** The owner asked for this plan, not for the work. Every number below marked *measured* was
+**Opened by the owner on 2027-01-02** («Sì, aprili»), together with group 2 of [M29](M29-refactor.md): the steps run one at a time, each in a
+session of its own. The plan was written before, on the owner's word to plan and not to do the work. Every number below marked *measured* was
 measured on 2027-01-01 with the kit at `v1.0.0`; the others are estimates.
 
 ### What each part becomes
@@ -52,8 +53,8 @@ never both on `main`. Each one lowers or raises the limit of `Tests/long/test_me
 
 | Step | What it does | What it deletes | After loading (estimate) | Model, effort |
 |---|---|---|---|---|
-| [ ] M28.2 The tools | our checks, installer and shipping script become the kit's, with our own rules kept as settings of them | our copies of those tools | 4 232 (measured) | Sonnet, high |
-| [ ] M28.3 The mock client | the tests run on the kit's, with our domains added | the common files of `Tests/mock` | the same; the limit is measured again, as the mock client changes | Sonnet, high |
+| [x] M28.2 The tools | our checks, installer and shipping script become the kit's, with our own rules kept as settings of them ([done](#m282--the-tools)) | our copies of those tools | 4 232 (measured) | Sonnet, high |
+| [ ] M28.3 The mock client | the tests run on the kit's, with our domains added; the test runner with it | the common files of `Tests/mock`, our runner | the same; the limit is measured again, as the mock client changes | Sonnet, high |
 | [ ] M28.4 The look | **the game loads the core of the kit**: theme, fonts, motion, media; the settings of the player are converted | `Theme`, `Motion`, `Assets`, the media the kit has; the entry of the kit in `ignore:` of `.pkgmeta`; `KIT_HELD` in `tools/check_package.py` | 4 704 | Opus, high |
 | [ ] M28.5 Buttons, badges, bars, tooltips | the families Base, Actions, Feedback | ours of the same kind | 4 933 | Sonnet, medium |
 | [ ] M28.6 Choices and fields | Choices, Inputs | switches, sliders, selects, text boxes | 5 137 | Sonnet, medium |
@@ -61,6 +62,34 @@ never both on `main`. Each one lowers or raises the limit of `Tests/long/test_me
 | [ ] M28.8 Cards and lists | Content | cards, choice lists | 5 345 | Sonnet, medium |
 | [ ] M28.9 The reports | Data and Charts, **in `AzerothThreatwarden_Reports`** | `ReportsTable`, the charts of `Analytics` | the same: loaded with the reports | Sonnet, high |
 | [ ] M28.10 No copy left | what is still ours twice, the licences, the manual, a checklist for the game | the last copies, `Widgets/Core.lua`, `Controls.lua` | 5 330 | Sonnet, medium |
+
+### M28.2 — The tools
+- Branch: `step/m28-2-tools`
+- Spec: ADR 0044
+- Done when:
+  - [x] The checks, the installer, the release notes, the shipping script and the wiki workflow are the kit's; our rules are added, none is lost.
+  - [x] No file of the addon's folders changed, and the memory after loading has not moved.
+- Real client: nothing new.
+- *Done (2027-01-02)*: `tools/check_pr_docs.py` and `tools/sync_wiki.py` are deleted (`tools/kit.py check-pr-docs`, and the kit's wiki workflow).
+  Where this addon has a rule the kit does not, a file of `tools/` with the same name and command loads the kit's tool and adds it
+  (`tools/kit_bridge.py`); the exceptions are in `[skip]` and `[allow]` of `kit.toml`, each with its reason. The kit's check of the documents
+  found 9 links to headings that were not there, now fixed. Each rule was tried with a fault put in on purpose, old tools against new.
+  **Still ours:** the test runner (the kit's cannot run our harness and mock client: it moves with M28.3) and the release workflow (the
+  kit's has no place for our rules of the package). The release workflow now fetches the kit in a copy of the checkout. Neither workflow
+  has run on GitHub since the change.
+
+**To ask of the kit** (each would let a file of ours go):
+
+| Tool | What is missing |
+|---|---|
+| `check-docs` | `[allow]`: an old commit made on GitHub's site, a licence file with its author's address, our rules of the wiki pages |
+| `check-addon` | an exemption for one line of colour, not a whole file; languages that may be partial by their review mark; exceptions for the texts that are diagnostics |
+| `check-package` | a way to add an addon's own rules; a setting for «fetched and held back» |
+| `install-addon` | a setting to leave an external out |
+| `ship-step` | «no checks on GitHub» and the command it prints, as settings; a place for local checks of the addon; the title on a step of one commit; moving `main` in the same call |
+| `release-notes` | a check of the addon before `--promote` |
+| `release.yml` | a place for the checks of the addon |
+| test runner | an addon's own harness and mock client (with M28.3) |
 
 M28.4 also adds the media of the kit to the licences and to [third-party](../third-party.md). The whole suite does not run in a step: it runs once, with the
 code finished, before the next release.

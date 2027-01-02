@@ -764,7 +764,7 @@ nessuno: *Unknown*. Un mob *??* ha il raggio di 45 anche quando il livello del g
 ### 6.5 Il pannello: disposizione in punti e token
 
 Finestra `AzerothThreatwardenVigil`, dal kit del core. Anteprime: `vigil-panel` in
-[mockups/previews](mockups/previews/README.md#vigilwarden-planned), nei tre temi e nelle due lingue (parole, colori e
+[mockups/previews](mockups/previews/README.md#vigilwarden), nei tre temi e nelle due lingue (parole, colori e
 forme della specifica, scritti in `tools/mockup_vigil.py` finché non sono nei file dell'addon).
 
 | Parte | Misura e posto | Aspetto |
@@ -1165,7 +1165,7 @@ Puro: nessun frame, nessun evento del gioco, nessun nome né GUID.
 ### 11.4 L'arco: disposizione, disegno e parole
 
 File `UI/BehindHint.lua` del modulo, frame `AzerothThreatwardenBehind` creato al primo arco, figlio di `UIParent`, strato
-`MEDIUM`. Anteprima `vigil-behind` in [mockups/previews](mockups/previews/README.md#vigilwarden-planned).
+`MEDIUM`. Anteprima `vigil-behind` in [mockups/previews](mockups/previews/README.md#vigilwarden).
 
 | Parte | Misura e posto | Aspetto |
 |---|---|---|

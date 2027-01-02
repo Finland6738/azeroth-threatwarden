@@ -404,8 +404,8 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
 
 ```bash
 python -I -X utf8 tools/kit.py fetch           # the libraries and azeroth-kit, pinned in .pkgmeta, never committed (Python 3.11 or later)
-python -I -X utf8 tools/check_docs.py          # documentation, links, privacy, TOC and package checks
 python -m pip install --user lupa==2.8         # once
+python -I -X utf8 tools/check_docs.py          # documentation, links, privacy, TOC and package checks
 python -X utf8 Tests/run_tests.py              # the offline tests (add --long for the long scenarios)
 ```
 

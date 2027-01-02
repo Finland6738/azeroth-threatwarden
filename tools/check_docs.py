@@ -1,75 +1,65 @@
-"""Documentation checks run by CI (job "Tests") and before every PR (ADR 0008).
+"""Threatwarden's check of the documents: the check of azeroth-kit, then the rules only this addon has (ADR 0028, M28.2).
 
-  1. Every relative link in a tracked Markdown file points to an existing file (anchors are not checked).
-  2. Every page of docs/wiki/ is listed in docs/wiki/_Sidebar.md, and wiki links ([[Text|Page]] or (Page)) resolve.
-     The wiki is in English only (ADR 0028): no Italian page <Page>-it.md; no [[Text|Page]] link inside a table row
-     (the | splits the cell); every link to a wiki page and its anchor exists; no relative link to a repository file
-     other than an image (the wiki sync publishes images only).
-  3. The ADR index (docs/adr/README.md) lists every ADR file, and every listed ADR exists.
-  4. Privacy: no tracked text file contains an email address (except GitHub noreply addresses) or a personal path
-     (a drive letter path, /home/<name> or /Users/<name>).
-  5. Text files use LF line endings.
-  6. The rules of tools/check_pr_docs.py behave as documented (a few fixed cases).
-  7. From M1 on: the addon TOC (tools/check_addon.py) and the release package (tools/check_package.py); from M19.2 the
-     font coverage of the languages (tools/check_fonts.py, fontTools); from M25.4 the data of the What's new popup
-     (tools/check_news.py: every version in all languages, the lengths, the changelog); the colours that carry a meaning,
-     with normal and simulated colour vision (tools/check_colour_vision.py). Each check runs only once its tool exists,
-     so the design-phase repository passes without them.
-  8. The probe addon (tools/check_probe.py): Lua 5.1 syntax (when lupa or luac exists), TOC, never distributed, no
-     CVar written, P13 never asks a position or a distance, P14 writes a game frame only inside its alpha trial, P15
-     never casts and draws a cooldown only on its own widget inside its swirl trial, P16 never casts, targets, writes or
-     asks a position and keeps only the kind of a distance, P17 never sends and keeps the GUID in memory only, inside
-     its guid section, P18 never sends, reads no name and writes no font object of the game, P19 never acts, keeps no
-     distance and asks the item and interaction questions only out of combat or in the trial the owner starts, P20 does
-     the same with the group, measures no plate and asks no position but a group member's.
+The kit's check_docs (AzerothThreatwarden/Libs/AzerothKit/tools/check_docs.py, fetched by tools/kit.py fetch and never
+edited) does the links and their #anchors, the ADR index, privacy (email addresses, personal paths, the names of
+tools/local.ini, the identity of every commit and tag), LF line endings and UTF-8. Two things it does not know are told to
+it here: where the licences of the fonts are, and the one old commit of the history that is not of the noreply identity.
+
+The rules only this addon has:
+
+  1. Every page of docs/wiki/ is listed in docs/wiki/_Sidebar.md. The wiki is in English only (ADR 0028): no Italian page
+     <Page>-it.md; no [[Text|Page]] link inside a table row (the | splits the cell); every link to a wiki page and its
+     anchor exists; no relative link to a repository file other than an image (the wiki sync publishes images only).
+  2. The rule on documents for a pull request (the kit's tools/check_pr_docs.py) behaves as ADR 0008 says with the folders
+     of kit.toml (a few fixed cases); every AzerothThreatwarden_* folder is listed there, and the shipped folders hold no
+     Markdown, which the rule would take for a document.
+  3. The probe (tools/check_probe.py), the addon (tools/check_addon.py, with the kit's check of an addon), the data of the
+     What's new popup (tools/check_news.py), the colours (tools/check_colour_vision.py), the fonts (tools/check_fonts.py,
+     fontTools), the release package (tools/check_package.py), the release notes and the mockup tools. Each runs only
+     once its tool exists.
 
 Usage: python -I -X utf8 tools/check_docs.py      (exit code 0 = all good, 1 = problems, listed one per line)
+It needs the fetched kit: python -I -X utf8 tools/kit.py fetch.
 """
 import os
 import re
-import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEXT_EXT = (".md", ".py", ".yml", ".yaml", ".lua", ".toc", ".xml", ".html", ".css", ".js", ".sh", ".json", ".txt",
-            ".gitignore", ".gitattributes", ".pkgmeta")
-LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)|!\[[^\]]*\]\(([^)\s]+)\)")
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+sys.path.insert(0, TOOLS)   # isolated mode (-I) leaves it out
+import kit_bridge  # noqa: E402
+
+FONT_LICENCE = re.compile(r"^AzerothThreatwarden/Media/Fonts/[^/]*(?:OFL|LICEN[CS]E)[^/]*\.txt$")
+# Made on the site of GitHub on 2026-11-25, not with the noreply identity. It is on main, and main is never rewritten
+# (ADR 0006): the check lets this one commit through, and no other.
+OLD_COMMIT = "d9f3d913ed28c868822c7fd09111c5d9abd7dab6"
+ADDON_PREFIX = "AzerothThreatwarden_"
 WIKI_LINK = re.compile(r"\[\[(?:[^\]|]*\|)?([^\]]+)\]\]")
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-PERSONAL_PATH = re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/](?:Users|Documents|repository|Program|Blizzard|SteamLibrary)"
-                           r"|/home/[a-z]|/Users/[A-Za-z]", re.IGNORECASE)
-THIRD_PARTY_LICENCES = ("AzerothThreatwarden/Media/Fonts/",)
-ALLOWED_EMAIL = ("users.noreply.github.com", "example.com", "noreply@anthropic.com")
 
 
-def tracked_files():
-    out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
-                         capture_output=True, text=True, check=True).stdout
-    return [f for f in out.splitlines() if f and os.path.isfile(os.path.join(ROOT, f))]
+def load_kit_check():
+    """The kit's check_docs, told where this addon differs."""
+    check = kit_bridge.load("check_docs")
+    check.THIRD_PARTY_LICENCE = FONT_LICENCE
+    check.OWN_PATTERNS = ()   # it skips tools/check_docs.py, which here holds no pattern
+    identity = check.identity_problems
+
+    def identity_problems():
+        found = []
+        for problem in identity():
+            commit = re.match(r"commit ([0-9a-f]+):", problem)
+            if not (commit and OLD_COMMIT.startswith(commit.group(1))):
+                found.append(problem)
+        return found
+
+    check.identity_problems = identity_problems
+    return check
 
 
 def read(path):
     with open(os.path.join(ROOT, path), "rb") as f:
         return f.read()
-
-
-def check_links(md_files, problems):
-    for path in md_files:
-        text = read(path).decode("utf-8", errors="replace")
-        text = re.sub(r"```.*?```", "", text, flags=re.S)       # skip code blocks
-        text = re.sub(r"`[^`\n]*`", "", text)                   # skip inline code
-        base = os.path.dirname(os.path.join(ROOT, path))
-        for m in LINK.finditer(text):
-            target = m.group(1) or m.group(2)
-            if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("#"):
-                continue
-            target = target.split("#")[0].split("?")[0]
-            if not target:
-                continue
-            if path.startswith("docs/wiki/") and "/" not in target and "." not in target:
-                continue   # a wiki page link, checked below
-            if not os.path.exists(os.path.normpath(os.path.join(base, target))):
-                problems.append(f"{path}: broken link -> {target}")
 
 
 def check_wiki(problems):
@@ -177,51 +167,33 @@ def check_wiki_links(problems):
             problems.append(f"tools/check_docs.py: wiki check gave {got} problem(s) for {texts_}, expected {expected}")
 
 
-def check_adr_index(problems):
-    folder = os.path.join(ROOT, "docs", "adr")
-    files = sorted(f for f in os.listdir(folder) if re.match(r"^\d{4}-.+\.md$", f))
-    index = read("docs/adr/README.md").decode("utf-8")
-    listed = set(re.findall(r"\((\d{4}-[^)]+\.md)\)", index))
-    for f in files:
-        if f not in listed:
-            problems.append(f"docs/adr/README.md does not list {f}")
-    for f in sorted(listed - set(files)):
-        problems.append(f"docs/adr/README.md lists a missing ADR: {f}")
-
-
-def check_text_files(files, problems):
-    for path in files:
-        if not path.endswith(TEXT_EXT) and os.path.basename(path) not in TEXT_EXT:
-            continue
-        data = read(path)
-        if b"\r\n" in data:
-            problems.append(f"{path}: CRLF line endings (use LF)")
-        text = data.decode("utf-8", errors="replace")
-        if path == "tools/check_docs.py":
-            continue   # this file contains the patterns themselves
-        for m in EMAIL.finditer(text):
-            if path.startswith(THIRD_PARTY_LICENCES):
-                break   # the unmodified licence text of a font author (an OFL.txt may name its author's address)
-            if not m.group(0).lower().endswith(ALLOWED_EMAIL):
-                problems.append(f"{path}: email address -> {m.group(0)}")
-        for m in PERSONAL_PATH.finditer(text):
-            problems.append(f"{path}: personal path -> {m.group(0)}")
-
-
-def check_rules(problems):
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import check_pr_docs as rule
+def check_rules(kit_check, folders, problems):
+    """The kit's rule on documents, with this addon's folders, on a few fixed cases."""
+    rule = kit_bridge.load("check_pr_docs")
     cases = [
         (["docs/specs/README.md"], [], True),
         (["AzerothThreatwarden/Core/Config.lua"], [], False),
         (["AzerothThreatwarden/Core/Config.lua", "CHANGELOG.md"], [], False),
         (["AzerothThreatwarden/Core/Config.lua", "CHANGELOG.md", "docs/wiki/Home.md"], [], True),
         (["AzerothThreatwarden/Core/Config.lua"], ["no-docs-needed"], True),
+        (["AzerothThreatwarden_Reports/Module.lua"], [], False),
     ]
     for files, labels, expected in cases:
-        ok, _ = rule.evaluate(files, labels)
+        ok, _ = rule.evaluate(files, labels, folders)
         if ok != expected:
-            problems.append(f"tools/check_pr_docs.py: {files} {labels} gave {ok}, expected {expected}")
+            problems.append(f"the rule on documents (check_pr_docs): {files} {labels} gave {ok}, expected {expected}")
+
+
+def check_shipped_folders(files, folders, problems):
+    """What the rule on documents needs, see rule 2 above. `files` are paths from the root, with /."""
+    folders = [f.rstrip("/") for f in folders]
+    for top in sorted({f.split("/")[0] for f in files if "/" in f}):
+        if top.startswith(ADDON_PREFIX) and top not in folders:
+            problems.append(f"kit.toml: `folders` does not list {top}, so the rule on documents and the package check "
+                            "would not see it")
+    for path in files:
+        if path.lower().endswith(".md") and any(path.startswith(f + "/") for f in folders):
+            problems.append(f"{path}: no Markdown in a shipped folder, the rule on documents would take it for a document")
 
 
 def check_optional(module, problems):
@@ -233,14 +205,28 @@ def check_optional(module, problems):
 
 
 def main():
+    try:
+        kit_check = load_kit_check()
+    except kit_bridge.Missing as e:
+        print(f"check_docs: {e}")
+        return 1
+    try:
+        status = kit_check.main()
+    except kit_check.repo.ToolError as e:
+        print(f"check_docs: {e}")
+        return 1
+    import kit
+
     problems = []
-    files = tracked_files()
-    check_links([f for f in files if f.endswith(".md")], problems)
     check_wiki(problems)
     check_wiki_links(problems)
-    check_adr_index(problems)
-    check_text_files(files, problems)
-    check_rules(problems)
+    try:
+        folders = kit.read_settings(ROOT).folders
+    except kit.KitError as e:
+        problems.append(str(e))
+    else:
+        check_rules(kit_check, folders, problems)
+        check_shipped_folders(kit_check.tracked_files(), folders, problems)
     check_optional("check_probe", problems)
     check_optional("check_addon", problems)
     check_optional("check_news", problems)
@@ -253,8 +239,8 @@ def main():
     check_optional("make_animation", problems)
     for p in problems:
         print(p)
-    print(f"{len(files)} files checked, {len(problems)} problem(s).")
-    return 1 if problems else 0
+    print(f"Threatwarden's rules: {len(problems)} problem(s).")
+    return 1 if status or problems else 0
 
 
 if __name__ == "__main__":

@@ -63,7 +63,8 @@ Release a pre-release.
 
 Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts the workflow **Release**, which:
 
-1. checks what the package will contain (`tools/check_package.py`);
+1. fetches the libraries and azeroth-kit in a copy of the checkout, where the checks and the notes run, and checks what
+   the package will contain (`tools/check_package.py`: the kit's check, then the rules of this addon);
 2. builds the zip with the [BigWigs packager](https://github.com/BigWigsMods/packager): libraries from `.pkgmeta`,
    `## Version` filled in with the tag, `Tests/`, `docs/`, `tools/` (with the probe), `assets/` and Markdown left out,
    `LICENSE` kept, development code switched off; six folders at the top of the zip, the addon `AzerothThreatwarden/`
@@ -76,11 +77,11 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
 3. checks the zip itself (`tools/check_package.py --zip`) and keeps it as a workflow artifact for 14 days;
 4. creates the **GitHub Release** with that zip (a pre-release when the tag has a suffix); its body is the section of
    `CHANGELOG.md` for the version (`tools/release_notes.py`: the section of the exact tag, else of the base version,
-   else *Unreleased*);
+   else *Unreleased*, its links to files of the repository made absolute at the tag);
 5. uploads to **CurseForge**, only if both the `CF_API_KEY` secret and the project ID in the TOC are set (not for `-rc`
    tags). Otherwise it says "CurseForge skipped" and the run stays green.
 
-Check the package locally at any time, with no network and no secrets:
+Check the package locally at any time, with no network (once `tools/kit.py fetch` has run) and no secrets:
 
 ```bash
 python -I -X utf8 tools/check_package.py --list
@@ -95,9 +96,10 @@ python -I -X utf8 tools/install_addon.py
 
 `install_addon.py` replaces `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden`,
 `AzerothThreatwarden_News` (the What's new popup, in the release package from `v0.24.0`), `AzerothThreatwarden_Legend` and
-`AzerothThreatwarden_Reports` in `Interface/AddOns/` with the six folders of the repository. The AddOns folder
-comes from `tools/local.ini` (git-ignored; copy `tools/local.example.ini`). A development copy shows
-`@project-version@` as its version.
+`AzerothThreatwarden_Reports` in `Interface/AddOns/` with the six folders of the repository: every folder is copied
+before any is replaced. The AddOns folder comes from `tools/local.ini` (git-ignored; copy `tools/local.example.ini`) or
+from `--addons <folder>`; a second working copy without a `tools/local.ini` takes the one of the main copy. A development
+copy shows the last tag followed by `+dev` as its version (`v1.3.0+dev`), which the addon reads as a development copy.
 
 ## Try it without publishing anything
 

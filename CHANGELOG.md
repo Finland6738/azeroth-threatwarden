@@ -28,6 +28,10 @@ All notable changes to this project are documented here. The format follows
 - M29.2: the first step of the refactor: the addon takes about 3 KB less memory after loading. Nothing changes for the player. Not tried in the game.
 - M29.3: the second step of the refactor: `Core/Compat.lua`, the only door to the game's functions, is now eight files by topic
   ([ADR 0045](docs/adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)). It takes about 4 KB more memory after loading. Nothing changes for the player. Not tried in the game.
+- M28.2: the owner opened the second round of the kit and the second group of the refactor. For developers: the checks of the documents, of the
+  addon and of the package, the docs rule, the installer, the release notes, the shipping script and the wiki workflow are now those of
+  `azeroth-kit`, with this addon's rules added; `tools/check_pr_docs.py` and `tools/sync_wiki.py` are gone, and `tools/check_docs.py` now needs
+  the fetched kit and lupa. Nothing changes for the player.
 - M29.4: the third step of the refactor, the last of its first group: `Core/Config.lua`, which keeps the saved settings, is now three files by topic. The saved data, their rules and
   their defaults are the same. It takes about 1 KB more memory after loading. Nothing changes for the player. Not tried in the game.
 
