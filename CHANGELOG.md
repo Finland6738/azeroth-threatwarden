@@ -30,6 +30,10 @@ All notable changes to this project are documented here. The format follows
 
 - M18.16: in an export with replaced names two players with the same first name are now two players.
 - M18.16: `/atw debug` also takes out the names of other players written as in the recordings.
+- M18.17 (issue 339, first part): **the addon's own fonts are used in the game again**. The addon tried each font file in a way the game
+  refuses for the files of an addon, so every text was drawn with the game's font and names in other alphabets could be empty boxes. The
+  interface now draws with Outfit, JetBrains Mono and Orbitron, so it looks different and its texts have other widths, and each name uses
+  the font of its letters. `/atw debug` says which file is really drawn. Not tried in the game.
 
 ## [1.3.0] - 2026-12-31
 

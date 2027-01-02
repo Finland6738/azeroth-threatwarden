@@ -6,7 +6,7 @@
 -- Core/Compat.lua (ARC-02). The look is saved per ACCOUNT (account.settings.theme / effects / animations / font).
 -- * Every texture is white; a region that shows a token registers itself (Theme.Tint / Theme.Text / Theme.Call) and
 --   Theme.Apply recolours all of them without /reload. The registry has weak keys: a region that is gone costs nothing.
--- * A font that fails to load falls back to the game's font (SetFont answers false); "Font: game" forces the fallback.
+-- * A font that fails to load falls back to the game's font (SetFont raises); "Font: game" forces the fallback.
 -- * M19.2 (SPEC-08 §11.2, ADR 0029): a font per script. Each language has a script (SCRIPT_OF) and each script its
 --   candidate files per role (SCRIPT_FONTS); the interface draws with the script of its language, or of the client
 --   when the language is Latin (SPEC-09 Q119), and tells Core/Locale.lua which languages can be drawn (Q117).
@@ -687,7 +687,7 @@ Theme.SCRIPT_ALPHABET = { latin = "roman", cyrillic = "russian", hans = "simplif
 	hant = "traditionalchinese", hangul = "korean" }
 
 -- For each script and role, the candidates in order: a key of Assets.fonts (a file of the addon) or "game" (the game's
--- font for the script's alphabet, Compat.GameFontPath). The first that loads (SetFont answers true) wins; when none
+-- font for the script's alphabet, Compat.GameFontPath). The first that loads (SetFont raises nothing) wins; when none
 -- does, the game's own font for that role (as before M19).
 local function roles(text, medium, semibold, display, mono, monoMedium)
 	return { text = text, textMedium = medium, textSemiBold = semibold, display = display, mono = mono,
@@ -750,36 +750,25 @@ local function candidatePath(candidate, role, script)
 	return asset and asset.path
 end
 
--- Whether a font file loads. In the client the `SetFont` of a FONT OBJECT (CreateFont) answers nothing (SimpleFontAPI in
--- the dump: no return), while that of a FontString answers `success`: testing the answer of the object counted every
--- file as failed, and all 25 objects fell back to the game's font. So a file is tried on a FontString that is never
--- shown, once per file (every setup of the fonts forgets the answers): true or false when the client answers; when it
--- does not, the file is set on the probe and read back with GetFont; when that tells nothing either the file is trusted
--- (the addon's own files exist, and the game's are those it names).
+-- Whether a font file loads. A file goes straight on a FONT OBJECT: its SetFont answers nothing, keeps a file of the
+-- addon and raises for a file that is not there. The SetFont of a FontString answers `false` in this client for a file
+-- of the addon that an object then draws, so nothing is asked of one: only an error refuses a file (issue 339,
+-- azeroth-kit client-facts X1, X2, X10). Tried on a hidden object of its own, once per file until the next setup.
 local fileLoads = {}
-local function sameFile(a, b)
-	return a:gsub("/", "\\"):lower() == b:gsub("/", "\\"):lower()
-end
 local function loads(path)
 	local known = fileLoads[path]
 	if known ~= nil then return known end
 	local probe = Theme.fileProbe
 	if not probe then
-		local parent = Compat.UIParent()
-		if not parent then return true end
-		probe = parent:CreateFontString(nil, "OVERLAY")
+		probe = CreateFont(Theme.FontName("Probe"))
 		Theme.fileProbe = probe
 	end
-	local ok = probe:SetFont(path, 12, "")
-	if type(ok) ~= "boolean" then
-		local got = probe.GetFont and probe:GetFont()
-		ok = type(got) ~= "string" or sameFile(got, path)
-	end
+	local ok = pcall(probe.SetFont, probe, path, 12, "")
 	fileLoads[path] = ok
 	return ok
 end
 
--- Sets the font object `obj` to `path` when the file loads (the object's own SetFont answers nothing): true when it did.
+-- Sets the font object `obj` to `path` when the file loads: true when it did.
 local function setFont(obj, path, size, flags)
 	if not loads(path) then return false end
 	obj:SetFont(path, size, flags or "")
@@ -1119,6 +1108,28 @@ end
 
 -- The section "Look" of /atw debug (English, numbers and fixed words only).
 local function yesNo(v) return v and "yes" or "no" end
+
+-- What the client draws, which no answer of SetFont says: the file the body's object holds, and the width of a sample in
+-- it beside that in the game's font. Equal widths with the addon's font chosen mean its file is not drawn.
+local SAMPLE = "Threatwarden 0123456789"
+local function drawnLine()
+	local fs = Theme.sample
+	if not fs then
+		fs = Compat.UIParent():CreateFontString(nil, "OVERLAY")
+		fs:Hide()
+		Theme.sample = fs
+	end
+	local body = Theme.Font("Body")
+	local file = tostring(body:GetFont()):match("[^\\/]*$")
+	fs:SetFontObject(body)
+	fs:SetText(SAMPLE)
+	local own = fs:GetStringWidth()
+	local game = Theme.gameSample or CreateFont(Theme.FontName("Sample"))
+	Theme.gameSample = game
+	game:SetFont(Compat.GameFontPath(Assets.fonts.text.fallback), Theme.fontSpecs.Body[2], "")
+	fs:SetFontObject(game)
+	return ("drawn: %s, a sample %.1f wide (%.1f in the game's font)"):format(file, own, fs:GetStringWidth())
+end
 function Theme.DebugLines()
 	local fallbacks, total = 0, 0
 	for _, status in pairs(Theme.fontStatus) do
@@ -1143,6 +1154,7 @@ function Theme.DebugLines()
 			Theme.AnimationsOn() and "on" or "off",
 			(ns.Config and ns.Config.db and ns.Config:Get("account.settings.font")) or "addon"),
 		("font objects: %d, using the game's font: %d; script %s"):format(total, fallbacks, Theme.fontScript or "latin"),
+		drawnLine(),
 		("name fonts: %d built (%s), %d using the game's font; script cache %d texts"):format(built,
 			#rows > 0 and table.concat(rows, ", ") or "none", ours, TextScript.Cached()),
 		("registered regions: %d, repaint failures: %d%s"):format(Theme.Count(), Theme.applyFailures or 0,

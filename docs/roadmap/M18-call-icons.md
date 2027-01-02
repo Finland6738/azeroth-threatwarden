@@ -434,3 +434,20 @@ are those of the release before and nothing more is read.
 - Real client: the surname of the **other** players, in a group and in a dungeon.
 - *Done (2026-12-31)*: as above. The memory came from the table of the game's functions, whose entries are now kept by position. Not tried in the
   game.
+
+### M18.17 — The addon's fonts load in the game
+
+- Branch: `step/m18-17-font-loading`
+- Depends on: `M18.16`
+- Spec: SPEC-08 LOC-14; ADR 0035 point 5
+- Scope: issue 339, first part. A font file goes straight on a font object and only an error refuses it, as azeroth-kit
+  learnt in the game; no trial on a FontString. `/atw debug` says which file is drawn.
+- Done when:
+  - [x] The mock client answers as the real one, and the old trial fails the tests (29 objects of 29 on the game's font).
+  - [x] Every font object and every font of a name holds the addon's file; a missing file still falls to the next candidate.
+  - [x] The memory after loading stays under its limit, which is not raised.
+- Tests: `test_font_loading.lua` and the files that touch fonts; `long/test_memory.lua`.
+- Real client: `/atw debug`, section *Look*: *using the game's font: 0*, and in the line *drawn:* `Outfit-Regular.ttf` with two
+  different widths. No new file, so a `/reload` is enough.
+- *Done (2027-01-02)*: as above. Not tried in the game.
+

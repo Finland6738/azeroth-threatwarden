@@ -1452,7 +1452,7 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
 - **LOC-05** MUST: ogni lingua ha una **scrittura** (`latin` se non è scritta; `latin-ro`, `vietnamese`, `greek`,
   `cyrillic`, `japanese`, `hans`, `hant`, `hangul` in una tabella di `UI/Theme.lua`, l'unico posto dei font);
   la tabella dà per ogni ruolo di `Theme.fontSpecs` (testo, medio, semibold, display, mono) un elenco ordinato di file
-  candidati; vince il primo che si carica (`SetFont` risponde vero) e che il controllo offline accetta (LOC-07).
+  candidati; vince il primo che si carica (LOC-14) e che il controllo offline accetta (LOC-07).
 - **LOC-06** MUST: i candidati per scrittura sono quelli di ADR 0029 punto 2: `latin` i font di oggi (il display torna
   a Outfit SemiBold per una lingua di cui Orbitron non ha tutte le lettere); `latin-ro`, `vietnamese`, `greek`,
   `cyrillic` un **Noto Sans** dell'addon (Regular, Medium, SemiBold) tagliato da `tools/make_fonts.py` sui blocchi
@@ -1490,16 +1490,18 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
   client di quell'alfabeto e **prima** su ogni altro, dove il file del gioco può caricarsi e disegnare quadratini
   (Accord #605): così coreano e cinese semplificato si scelgono anche su un client latino (Q117). Un file che non si
   carica (aggiornamento senza riavvio) cade sul candidato dopo e sul font del gioco, senza errori.
-- **LOC-14** MUST (2026-12-20, ADR 0035 punto 5): un file di font si **carica** se lo dice una FontString mai mostrata
-  (`SetFont` di una FontString risponde `success`; quello di un **oggetto font** di `CreateFont` non risponde nulla nel
-  client: il dump, `SimpleFontAPI`), una sola volta per file fino al setup successivo; se il client non risponde con un
-  booleano il file si imposta sulla FontString e si rilegge con `GetFont`; se anche questo non dice nulla ci si fida del
-  file. `Theme.ScriptUsable` usa la stessa prova. Il mock risponde come il dump (oggetto font: niente, FontString e
-  EditBox: `success`; un file mancante non cambia l'oggetto), così il vecchio codice fallisce
-  (`test_font_loading.lua`). Con i font che si caricano davvero l'interfaccia passa nel gioco dal font del gioco a
-  Outfit, JetBrains Mono e Orbitron: le larghezze cambiano. `Tests/run_tests.py --real-widths` fa misurare al client
-  finto ogni testo con le larghezze reali dei font dell'addon (`Tests/mock/21_font_metrics.lua`, invece dei 6 pt a
-  carattere di LOC-10); i font del gioco non sono nel repository e non si misurano.
+- **LOC-14** MUST (2027-01-02, issue 339; ADR 0035 punto 5): un file di font va **direttamente su un oggetto font**
+  (`CreateFont`), il cui `SetFont` non risponde nulla, tiene il file di un addon e solleva un errore per un file che non
+  c'è: **solo l'errore** lo rifiuta. Non si chiede niente a una FontString: nel client reale il suo `SetFont` risponde
+  `false` per un file di un addon che poi un oggetto font disegna (azeroth-kit, `docs/client-facts.md` X1, X2, X10), e
+  la prova di LOC-14 del 2026-12-20 lasciava così ogni oggetto sul font del gioco. La prova si fa su un oggetto nascosto,
+  una volta per file fino al setup successivo; la usa anche `Theme.ScriptUsable`. `/atw debug` dice il file che
+  l'oggetto `Body` tiene e la larghezza di un campione accanto a quella nel font del gioco: se con *Font: addon* sono
+  uguali, il file non è disegnato. Il mock risponde come il client (`test_font_loading.lua`). Con i font che si caricano
+  l'interfaccia passa nel gioco dal font del gioco a Outfit, JetBrains Mono e Orbitron: le larghezze cambiano.
+  `Tests/run_tests.py --real-widths` fa misurare al client finto ogni testo con le larghezze reali dei font dell'addon
+  (`Tests/mock/21_font_metrics.lua`, invece dei 6 pt a carattere di LOC-10); i font del gioco non sono nel repository e
+  non si misurano.
 - La card *Language* passa dai bottoni a un **elenco** (24 lingue non stanno in bottoni): ogni lingua scritta nel
   proprio nome (`LANGUAGE_NAME`) **nel proprio font**, l'inglese accanto quando il font non c'è; *Font: game* resta e
   vale per tutte le scritture.

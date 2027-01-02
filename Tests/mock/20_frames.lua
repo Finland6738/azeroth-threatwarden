@@ -424,8 +424,15 @@ end
 -- Text, colour, font and focus state that tests look at.
 function Widget:SetFontObject(font) self._fontObject = font end
 function Widget:GetFontObject() return self._fontObject end
+-- SetFont of a FontString or an EditBox, as the real client answered (azeroth-kit docs/client-facts.md, X2): `false`, and
+-- the font it had is kept, for a file of an addon that no font object has had, although a font object draws that file
+-- (X10). A file that is not there raises, as on a font object.
+local function fontFileMissing(kind, path)
+	error(("%s:SetFont(): Invalid font asset (%s): file not found"):format(kind, tostring(path)), 3)
+end
 function Widget:SetFont(path, size, flags)
-	if Mock.missingFonts[path] then return false end
+	if Mock.missingFonts[path] then fontFileMissing("FontString", path) end
+	if not Mock.objectFonts[path] and path:lower():gsub("/", "\\"):find("^interface\\addons\\") then return false end
 	self._font = { path, size, flags }
 	return true
 end
@@ -470,8 +477,9 @@ function Mock.TypeInto(edit, text)
 end
 
 -- Fonts: CreateFont(name) gives a font object that remembers SetFont (and answers nothing, below); Mock.missingFonts[path] = true
--- makes the SetFont of a FontString answer false and the one of an object ignore the file.
+-- makes SetFont raise on a font object and on a FontString, as the client does for a file that is not there (X1).
 Mock.missingFonts = {}
+Mock.objectFonts = {}          -- the files a font object has had: a FontString takes those
 Mock.missingTextures = {}      -- path or fileID -> true: Texture:SetTexture answers false
 -- STANDARD_TEXT_FONT and UNIT_NAME_FONT (interface globals, not in the dump) are the files of the client's language, as
 -- the live clients' Fonts.xml gives them (M19.2, set again by the harness after the setups); every other file loads
@@ -490,11 +498,13 @@ end
 STANDARD_TEXT_FONT, UNIT_NAME_FONT = "Fonts\\FRIZQT__.TTF", "Fonts\\FRIZQT__.TTF"
 UISpecialFrames = {}
 -- As the dump has it (api.json, SimpleFontAPI): the SetFont of a FONT OBJECT answers NOTHING, while that of a FontString
--- or an EditBox answers `success` (SimpleFontStringAPI, SimpleEditBoxAPI). A file that is not there changes nothing. The
--- mock used to answer true for every widget, which hid that testing the answer of an object fails in the client for
--- every file (the owner's /atw debug: 25 font objects out of 25 in the game's font).
+-- or an EditBox answers `success` (SimpleFontStringAPI, SimpleEditBoxAPI). The mock used to answer true for every
+-- widget, which hid that testing the answer of an object fails in the client for every file, and then true for every
+-- file of a FontString, which hid that the client refuses there a file of an addon that an object draws (both times the
+-- owner's /atw debug: every font object in the game's font).
 local function fontObjectSetFont(self, path, size, flags)
-	if Mock.missingFonts[path] then return end
+	if Mock.missingFonts[path] then fontFileMissing("Font", path) end
+	Mock.objectFonts[path] = true
 	self._font = { path, size, flags }
 end
 function CreateFont(name)

@@ -26,6 +26,7 @@ Common problems and what to do about them. If yours is not here, see
 | The window says *No target* | target an enemy, or a friend who targets one (a healer selecting the tank works) |
 | I get two threat warnings for the same thing | the game has its own threat warning in its options: turn off one of the two ([Alerts and Coach](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach#the-games-own-threat-warning)) |
 | The alerts are too many | mute them for this fight with `/atw mute`, or change them in the [Alerts card](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#alerts) |
+| Names in another alphabet are empty boxes, or the window is drawn with the game's own font | check *Settings → Appearance → Font* is **Addon font**; after an update that adds a font, restart the game (`/reload` is not enough). `/atw debug`, section *Look*, says which font file is drawn |
 
 ## Nameplates (Plateswarden)
 

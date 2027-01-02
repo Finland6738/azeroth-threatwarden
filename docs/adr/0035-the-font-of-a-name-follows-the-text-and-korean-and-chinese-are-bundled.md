@@ -2,7 +2,7 @@
 
 - Status: Accepted (owner's decision of 2026-12-20; amends point 2, the `hans`/`hant`/`hangul` row, and the Alternatives
   of [ADR 0029](0029-each-interface-language-draws-with-a-font-that-covers-its-script.md); not verified in the game)
-- Date: 2026-12-20
+- Date: 2026-12-20; point 5 replaced on 2027-01-02 (issue 339)
 
 ## Context
 
@@ -52,19 +52,16 @@ two.
    scripts.
 5. **A font that does not load** (an update without a restart of the game) falls back to the next candidate and at last
    to the game's font, with no error: the behaviour of before. The game reads a new font file only at start: the player
-   restarts the game once. **How the addon knows that a file loads** (found in the game on 2026-12-20, v0.23.0): the
-   `SetFont` of a font object made with `CreateFont` answers **nothing** in the client (`SimpleFontAPI` in the dump),
-   while that of a FontString answers `success`. The code tested the answer of the object, so every file counted as
-   failed and all 25 font objects of the interface used the game's font (`/atw debug`: *font objects: 25, using the
-   game's font: 25*), whatever the setting; this also made `Theme.ScriptUsable` answer *no font* for every language but
-   the Latin ones. A file is now tried on a FontString that is never shown, once per file until the next setup (an
-   answer of `true` or `false` is the client's); if the client gives no boolean the file is set on that FontString and read
-   back with `GetFont` (the same path: loaded); if that tells nothing either the file is trusted, because the addon's own
-   files are in the package and the game's are the ones it names. Only then is the font object set, and its own answer is
-   ignored. The setting *Font: game* is unchanged: the game's font first. Consequence, to say in the release notes: **the
-   whole interface changes in the game from the game's font to the designed Outfit, JetBrains Mono and Orbitron**; the
-   widths change with the face (the layouts that measure their text follow it; the fixed rooms were checked with the
-   fonts' real advance widths, see SPEC-08 LOC-14).
+   restarts the game once. **How the addon knows that a file loads** (replaced on 2027-01-02, issue 339): a file goes
+   straight on a **font object**, whose `SetFont` answers nothing, keeps a file of an addon and raises for a file that is
+   not there. Only that error refuses a file. Nothing is asked of a FontString: in the real client its `SetFont` answers
+   `false` for a file of an addon that a font object then draws (azeroth-kit `docs/client-facts.md` X1, X2, X10; kit ADR
+   0006, point 17). The first answer to this point (2026-12-20) tried each file on a hidden FontString and read its
+   boolean, and left every font object of the game on the game's font (seen on 2026-12-28). `/atw debug` now says which
+   file the body's object holds and the width of a sample beside that in the game's font. Consequence, to say in the
+   release notes: **the whole interface changes in the game from the game's font to the designed Outfit, JetBrains Mono
+   and Orbitron**; the widths change with the face (the layouts that measure their text follow it; the fixed rooms were
+   checked with the fonts' real advance widths, see SPEC-08 LOC-14).
 6. **Cost.** ASCII costs one `string.find`; any other text is decoded once and its answer kept in a cache of 256 texts,
    emptied whole when full; nothing is allocated after the warm-up. A secret value is never inspected and never changes
    the font. A malformed UTF-8 text never raises an error.

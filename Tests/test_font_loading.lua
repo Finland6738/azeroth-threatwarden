@@ -1,30 +1,38 @@
--- How the addon decides that a font file loads (ADR 0035, point 5). In the client the SetFont of a FONT OBJECT answers
--- nothing and that of a FontString answers `success` (api.json: SimpleFontAPI, SimpleFontStringAPI, SimpleEditBoxAPI);
--- the owner's /atw debug on v0.23.0 said "font objects: 25, using the game's font: 25" because the answer of the object
--- was tested. The mock now answers as the dump says; these tests fail with the old test of the object's answer.
+-- How the addon loads a font file (ADR 0035, point 5; issue 339). In the client the SetFont of a FONT OBJECT answers
+-- nothing and raises for a file that is not there, and that of a FontString answers `false` for a file of the addon that
+-- an object then draws (azeroth-kit docs/client-facts.md, X1, X2, X10). So a file goes straight on a font object and
+-- only an error refuses it. The mock answers the same way: these tests fail with the old trial on a FontString, which in
+-- the game left every font object on the game's font (the owner's /atw debug on 2026-12-28).
 
 local function Th() return Mock.ns.Theme end
 local function C() return Mock.ns.Config end
 local function file(obj) return (obj:GetFont():match("([^\\]+)$")) end
 local OUTFIT = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\Outfit-Medium.ttf"
 
-describe("the mock answers as the dump says", function()
-	it("a font object answers nothing, a FontString and an EditBox answer success", function()
+describe("the mock answers as the client did", function()
+	it("a font object answers nothing and keeps a file of the addon", function()
 		local obj = CreateFont("TestFontAnswer")
-		isNil(obj:SetFont(OUTFIT, 12, ""))
 		eq(select("#", obj:SetFont(OUTFIT, 12, "")), 0)
-		local frame = CreateFrame("Frame")
-		eq(frame:CreateFontString():SetFont(OUTFIT, 12, ""), true)
-		eq(CreateFrame("EditBox"):SetFont(OUTFIT, 12, ""), true)
+		eq(file(obj), "Outfit-Medium.ttf")
 	end)
 
-	it("a file that is not there: false for a FontString, and a font object keeps what it had", function()
+	it("a FontString refuses a file of the addon that no font object has had, and keeps its own", function()
+		local fs = CreateFrame("Frame"):CreateFontString()
+		eq(fs:SetFont("Fonts\\FRIZQT__.TTF", 12, ""), true)
+		local path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NeverOnAnObject.ttf"
+		eq(fs:SetFont(path, 12, ""), false)
+		eq(file(fs), "FRIZQT__.TTF")
+		CreateFont("TestFontHad"):SetFont(path, 12, "")
+		eq(fs:SetFont(path, 12, ""), true)
+	end)
+
+	it("a file that is not there raises on both, and a font object keeps what it had", function()
 		local obj = CreateFont("TestFontKeeps")
 		obj:SetFont(OUTFIT, 12, "")
 		Mock.missingFonts["Fonts\\Gone.TTF"] = true
-		obj:SetFont("Fonts\\Gone.TTF", 12, "")
+		raises(function() obj:SetFont("Fonts\\Gone.TTF", 12, "") end)
 		eq(file(obj), "Outfit-Medium.ttf")
-		eq(CreateFrame("Frame"):CreateFontString():SetFont("Fonts\\Gone.TTF", 12, ""), false)
+		raises(function() CreateFrame("Frame"):CreateFontString():SetFont("Fonts\\Gone.TTF", 12, "") end)
 	end)
 end)
 
@@ -81,31 +89,26 @@ describe("the fonts of the interface in a client that answers like that", functi
 	end)
 end)
 
-describe("a client that answers nothing at all", function()
-	local function silentProbe()
-		local probe = Mock.ns.Compat.UIParent():CreateFontString()
-		local real = probe.SetFont
-		probe.SetFont = function(self, path, size, flags) real(self, path, size, flags) end   -- no answer
-		Th().fileProbe = probe
-		return probe
-	end
-
-	it("reads the file back with GetFont: the one that is there is used, the one that is not is not", function()
-		silentProbe()
-		Mock.missingFonts[Mock.ns.Assets.fonts.display.path] = true
+describe("what /atw debug says of the file that is drawn", function()
+	it("the file of the body's object and the width of a sample, beside the game's font", function()
+		Mock.realWidths = true
 		Th().SetupFonts("addon")
-		eq(Th().fontStatus.Body, "addon")
-		eq(Th().fontStatus.Display, "game", "the probe still reads the file before it: not what was asked")
-		eq(#Mock.errors, 0)
+		local report = Mock.ns.Diagnostics.Report()
+		Mock.realWidths = false
+		local name, own, game = report:match("drawn: (%S+), a sample ([%d%.]+) wide %(([%d%.]+) in the game's font%)")
+		eq(name, "Outfit-Regular.ttf")
+		truthy(tonumber(own) > 0)
+		truthy(own ~= game, "the two widths differ: " .. tostring(own))
 	end)
 
-	it("trusts the file when GetFont tells nothing either", function()
-		local probe = silentProbe()
-		probe.GetFont = function() return nil end
-		Mock.missingFonts[Mock.ns.Assets.fonts.display.path] = true
-		Th().SetupFonts("addon")
-		eq(Th().fontStatus.Display, "addon", "nothing says it is missing: the file is trusted")
-		eq(#Mock.errors, 0)
+	it("with Font: game the two widths are the same", function()
+		eq(C():Set("account.settings.font", "game"), true)
+		Mock.realWidths = true
+		local report = Mock.ns.Diagnostics.Report()
+		Mock.realWidths = false
+		local own, game = report:match("a sample ([%d%.]+) wide %(([%d%.]+) in the game's font%)")
+		eq(own, game)
+		eq(C():Set("account.settings.font", "addon"), true)
 	end)
 end)
 
