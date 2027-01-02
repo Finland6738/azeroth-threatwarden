@@ -84,6 +84,8 @@ Core\Features.lua
 Core\Work.lua
 Core\Scheduler.lua
 Core\Config.lua
+Core\Config\Rules.lua
+Core\Config\Load.lua
 Core\Diagnostics.lua
 Core\Commands.lua
 Data\Demo.lua

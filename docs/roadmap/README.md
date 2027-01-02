@@ -36,7 +36,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M26** | [M26-azeroth-lib.md](M26-azeroth-lib.md) | The shared library (**built, its [session in the game](../checklists/M26.md) not run**): the *Jobs* module of `azeroth-lib` in place of our own code for the long builds; nothing changes for the player, except large reports that can be ready sooner | 10 + R | `v1.2.0`, with the changes of `v1.1.1` and the Reports window ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)) |
 | **M27** | [M27-reports-on-demand.md](M27-reports-on-demand.md) | The reports, the replay and the charts in a folder loaded only when they are opened: about 990 KB less at the login, to make room for the kit (**built, its [session in the game](../checklists/M27.md) not run**) | 5 | with the next release |
 | **M28** | [M28-the-kit.md](M28-the-kit.md) | The common base `azeroth-kit`, in two rounds: first fetched and checked, not loaded and not in the package (**done**); then the tools, the look and the widgets made again with it (**planned, not started: the owner opens it**) | 1, then 9 | nothing to release for round 1 |
-| **M29** | [M29-refactor.md](M29-refactor.md) | The refactor: smaller files and functions, nothing changes for the player (**group 1 started**): `Compat` and `Config` first, the windows along with round 2 of M28, what runs in a fight after the owner's test | 12 | nothing of its own ([SPEC-09 Q174 to Q176](../specs/SPEC-09-risks-open-questions.md)) |
+| **M29** | [M29-refactor.md](M29-refactor.md) | The refactor: smaller files and functions, nothing changes for the player (**group 1 finished**): `Compat` and `Config` first, the windows along with round 2 of M28, what runs in a fight after the owner's test | 12 | nothing of its own ([SPEC-09 Q174 to Q176](../specs/SPEC-09-risks-open-questions.md)) |
 
 ```mermaid
 flowchart LR
@@ -56,6 +56,8 @@ flowchart LR
 step of M28 changes; its group 3 waits for the owner's test in the game.
 
 **2027-01-02 (group 1 of M29 started):** the owner said yes (Q174); M29.2, the room in `Compat`, is done: it frees 3.36 KB where 3.5 was asked, and the owner accepted it. M29.3, `Compat` in eight files, is done too: 2.2 KB are left for M29.4.
+
+**2027-01-02 (group 1 of M29 finished):** M29.4 is done: `Config` is in three files by topic, and 1.0 KB is free under the limit. Groups 2 and 3 are not started.
 
 **2026-12-31 (`v1.3.0`):** M18.14 and M18.15, with the fix of the enemy nameplates and the clearer logo, come out as `v1.3.0` (the legend is
 new for a player). The in-game checks move to it.

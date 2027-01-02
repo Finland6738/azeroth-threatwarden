@@ -28,6 +28,8 @@ All notable changes to this project are documented here. The format follows
 - M29.2: the first step of the refactor: the addon takes about 3 KB less memory after loading. Nothing changes for the player. Not tried in the game.
 - M29.3: the second step of the refactor: `Core/Compat.lua`, the only door to the game's functions, is now eight files by topic
   ([ADR 0045](docs/adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)). It takes about 4 KB more memory after loading. Nothing changes for the player. Not tried in the game.
+- M29.4: the third step of the refactor, the last of its first group: `Core/Config.lua`, which keeps the saved settings, is now three files by topic. The saved data, their rules and
+  their defaults are the same. It takes about 1 KB more memory after loading. Nothing changes for the player. Not tried in the game.
 
 ### Fixed
 

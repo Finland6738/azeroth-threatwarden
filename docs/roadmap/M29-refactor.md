@@ -2,7 +2,7 @@
 
 **Goal:** the files and the functions that are too long to change safely become smaller, and the player notices nothing.
 
-**Group 1 started** (the owner's yes of 2027-01-02, Q174); the rest is planned, not started. Group 2 goes along with round 2 of the
+**Group 1 is finished** (M29.2 to M29.4, 2027-01-02, the owner's yes of Q174), not tried in the game; the rest is planned, not started. Group 2 goes along with round 2 of the
 [kit](M28-the-kit.md#round-2), group 3 after the owner's test in the game.
 
 **Exit criterion:** every step below is done or dropped with its reason written here; same public names, same saved data, same results; no limit of work or
@@ -33,7 +33,8 @@ Measured by splitting copies of the two files outside the repository, without ch
 | One more small function, about 8 lines | 0.7 more |
 | The 28 one-line readers of a unit made by a few shared functions (M29.2) | **4.1 less** |
 
-- So group 1 ends at about 4 231 KB: 4.1 less, then 3.7 and 1.0 more. Without M29.2 it would not fit.
+- So group 1 was to end at about 4 231 KB: 4.1 less, then 3.7 and 1.0 more. Measured: 3.36 less, then 4.04 and 1.03 more.
+  Without M29.2 it would not fit.
 - The helpers shared by the parts of a file pass through one private table, which the last part removes. Kept, it costs 1 to 4 KB more.
 - After the kit about 70 KB are free, and frames drawn at the login are not counted in them. Group 2 may not use them: a step in the core ends at or below the
   limit it finds. The split of the Settings is the one at risk: 1 to 3 KB more, an estimate, to be paid by the duplicates it removes.
@@ -74,7 +75,7 @@ Every step is one pull request that can be reverted alone. **For all of them:**
 | [x] M29.1 | this plan | documents | done with this pull request |
 | [x] M29.2 Room in Compat | `Core/Compat.lua` | small | group 1 |
 | [x] M29.3 Compat in 8 files | `Core/Compat.lua`, `Core/Compat/` | large, moved code | after M29.2 |
-| [ ] M29.4 Config in 3 files | `Core/Config.lua`, `Core/Config/` | medium, moved code | after M29.2, **before M28.4** |
+| [x] M29.4 Config in 3 files | `Core/Config.lua`, `Core/Config/` | medium, moved code | after M29.2, **before M28.4** |
 | [ ] M29.5 The cards of the Settings | `UI/Settings.lua`, `UI/Settings/` | large | after M28.4, before M28.5 |
 | [ ] M29.6 The threat list | `UI/ThreatList.lua`, `UI/ThreatList/` | medium | just after M28.5 |
 | [ ] M29.7 The window | `UI/Window.lua` | medium, or dropped | just after M28.7 |
@@ -135,10 +136,17 @@ Every step is one pull request that can be reverted alone. **For all of them:**
 - **Why before M28.4:** that step converts the settings of the player in the rules and the migrations. It would work in two short files, with nothing else in them. If round 2 opens
   first, this step waits until M28.4 is on `main`.
 - Done when:
-  - [ ] `ns.Config` has the same names and types (1 713 in the trial); schemas stay 9 for the account and 3 for the character.
-  - [ ] Old and new load every fixture, a broken file, a newer one and an empty one to the same bytes.
-  - [ ] The memory after loading is within 4 233 KB with M29.3 in, and the limit goes down if there is room.
-- Tests: `test_config.lua`, `test_fixtures_v1_1_0.lua`, `test_reset_cost.lua`, `test_features_keys.lua`, `long/test_memory.lua`, `long/test_frame_budget.lua`.
+  - [x] `ns.Config` has the same names and types (1 713 in the trial); schemas stay 9 for the account and 3 for the character.
+  - [x] Old and new load every fixture, a broken file, a newer one and an empty one to the same bytes.
+  - [x] The memory after loading is within 4 233 KB with M29.3 in, and the limit goes down if there is room. (There is not enough: it stays.)
+- Tests: `test_config.lua`, `test_fixtures_v1_1_0.lua`, `test_reset_cost.lua`, `test_features_keys.lua`, `test_init.lua` (the order of the files), `long/test_memory.lua`, `long/test_frame_budget.lua`.
+- *Done* (2027-01-02): three files, `Core/Config.lua` 834 lines, `Core/Config/Rules.lua` 244, `Core/Config/Load.lua` 398. Memory after loading **4 229.56 -> 4 230.59 KB**, and
+  4 230.93 -> **4 231.96** where the tests do not find the API dump: 1.03 more. It fits because the second part of M18.17, on `main` just before, gave back about 1 KB; without it three files passed the limit by 0.16 KB
+  and two would have been made. Two files give 0.26 KB less. The limit stays 4 233: **1.04 KB are free** in the worse case, and a limit of 4 232 would leave nothing.
+  The check of a value and the sorted list of the paths stay in `Core/Config.lua`, because *set* and *Reset settings* use them too.
+  Old and new agree on 584 loads (what the code of each of the 29 tags saves, as new and with changed settings, schemas 1 to 9, the fixtures, broken, newer, empty and randomly damaged data, a failed and a missing
+  migration) and on 42 630 calls: same bytes, problems, answers, events and instructions (57 for a get, 15 514 for a *Reset settings*), same names and types, nothing left on `ns`. Not tried in the game.
+- **Group 1 ends here:** `Compat` in eight files and `Config` in three, nobody else changed but the TOC, no limit raised.
 
 ## Group 2: with the kit
 

@@ -102,8 +102,8 @@ Dettagli, soglie e casi limite in [SPEC-03 §1–§2](SPEC-03-threat-monitor-ui.
 ## 3. SavedVariables
 
 `AzerothThreatwardenDB` (account) e `AzerothThreatwardenCharDB` (personaggio), ciascuna con `schema`
-([ADR 0005](../adr/0005-embedded-ace3-savedvariables-and-schema-versions.md)). `Core/Config.lua` le gestisce
-direttamente, senza AceDB, come Accord ([SPEC-01 §4](SPEC-01-platform-architecture.md#4-librerie)). Completato in M1.1:
+([ADR 0005](../adr/0005-embedded-ace3-savedvariables-and-schema-versions.md)). `Core/Config.lua`, con i
+file di `Core/Config/` da M29.4 (regole, migrazioni, caricamento), le gestisce direttamente, senza AceDB, come Accord ([SPEC-01 §4](SPEC-01-platform-architecture.md#4-librerie)). Completato in M1.1:
 lo **schema 1** qui sotto è quello che M1.5 realizza; nessuna chiave dipende dal probe.
 
 ### 3.1 Panoramica

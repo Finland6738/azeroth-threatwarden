@@ -74,7 +74,7 @@ ha solo `Data/WhatsNew.lua`, che decide se e quando caricarla ([SPEC-13](SPEC-13
 | Bootstrap, Events, Scheduler | `Core/Init.lua`, `Core/Bus.lua` (eventi interni), `Core/Scheduler.lua` (tick limitati) | M1 |
 | Compatibility, APIAdapter | `Core/Compat.lua`, `Core/Compat/` (da M29.3) | M1 |
 | Diagnostics | `Core/Diagnostics.lua`, `UI/DiagnosticsBox.lua` (`/atw debug`) | M1 |
-| — | `Core/Config.lua` (SavedVariables, schema), `Core/Features.lua` (interruttori), `Core/Locale.lua` (lingua), `Core/Commands.lua` (comandi) | M1 |
+| — | `Core/Config.lua` e `Core/Config/` (SavedVariables, schema; tre file da M29.4), `Core/Features.lua` (interruttori), `Core/Locale.lua` (lingua), `Core/Commands.lua` (comandi) | M1 |
 | ThreatScanner, TargetTracker | `Data/ThreatScanner.lua`, `Data/TargetTracker.lua` | M2 |
 | ThreatModel, ThreatCalculator, ThreatState | `Data/ThreatModel.lua`, `Data/ThreatCalc.lua`, `Data/ThreatState.lua` | M2 |
 | Rules, Recommendations, AlertManager | `Data/CoachRules.lua`, `Data/Coach.lua`, `Data/Alerts.lua` | M3 |
@@ -103,7 +103,7 @@ all'oggetto dell'addon (`AzerothThreatwarden.Compat`…), come in Accord. Ordine
 (`embeds.xml`), `Core/Bus.lua`, `Core/Compat.lua` e i file di `Core/Compat/` (prima della lingua, perché `Locale` chiede la lingua del client
 mentre si caricano i file di `Locales/`, M1.4), `Core/Locale.lua`, `Locales/enUS.lua`, `Locales/itIT.lua`,
 `Core/Init.lua` (che aggancia Bus, Compat e Locale all'oggetto dell'addon), `Core/Features.lua`,
-`Core/Scheduler.lua`, `Core/Config.lua`, `Core/Diagnostics.lua`, `Core/Commands.lua`, poi (da M2.2)
+`Core/Scheduler.lua`, `Core/Config.lua` e i file di `Core/Config/` (da M29.4), `Core/Diagnostics.lua`, `Core/Commands.lua`, poi (da M2.2)
 `Data/TargetTracker.lua`, `Data/ThreatScanner.lua`, poi `UI/Assets.lua`, `UI/Theme.lua`, `UI/Motion.lua`,
 `UI/Widgets/*.lua`, `UI/DiagnosticsBox.lua`, `UI/Window.lua`, `UI/Launcher.lua`, `UI/Shortcuts.lua`, `UI/Settings.lua`, `UI/About.lua`. Un modulo non usa un
 altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori.
@@ -117,7 +117,7 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `Core/Compat.lua`, `Core/Compat/` | unica porta verso le API del gioco, una tabella sola (`ns.Compat`) in otto file per argomento ([ADR 0045](../adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)): `Resolve`, `Call` sotto `pcall`, `IsSecret`/`Readable`, tabella delle API e delle capacità (§8), lettura normalizzata della threat (§8.3), timer, restrizioni | emette `CAPABILITY_CHANGED`; ascolta (dal gioco) `ADDON_RESTRICTION_STATE_CHANGED` | `test_compat.lua`, `test_api_boundary.lua` (nessun file di `UI/` chiama il gioco) | M1.4 |
 | `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo (la coda di un lavoro per frame, qui dalla M8.6, non c'è più dalla M26.9: `Core/Work.lua`) | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
 | `Core/Work.lua` | l'unico oggetto *Jobs* dell'addon (`Work.Jobs()`) e la forma di ogni costruzione lunga (ARC-07): `Work.Run(build)`, `Work.Build(id, build)`, `Work.Later(fn)`, `Work.Spent()`, `Work.Sort(list, less, step)` | — (chiama `Storage.Decode`) | `test_work.lua` | M26.4 |
-| `Core/Config.lua` | SavedVariables, schema 1, regole tipizzate, predefiniti, migrazioni, sola lettura, `corrupt` ([SPEC-02 §3](SPEC-02-data-model-storage.md#3-savedvariables)); `Config:Get(path)`, `Config:Set(path, value)`, `Config:ResetSettings()`, `Config:ResetWindow()`, `Config:DebugLines()` (sezione *Saved data* di §9); `Config.LANGUAGES`, l'elenco delle lingue (§10) | emette `CONFIG_LOADED`, `CONFIG_CHANGED(path)` | `test_config.lua`, `test_language.lua` | M1.5 |
+| `Core/Config.lua`, `Core/Config/` | una tabella sola (`ns.Config`) in tre file (da M29.4): il primo ha i predefiniti, lettura, scrittura e ripristino; `Rules` le regole; `Load` la pulizia, le migrazioni e il caricamento. SavedVariables, schema 1, regole tipizzate, predefiniti, migrazioni, sola lettura, `corrupt` ([SPEC-02 §3](SPEC-02-data-model-storage.md#3-savedvariables)); `Config:Get(path)`, `Config:Set(path, value)`, `Config:ResetSettings()`, `Config:ResetWindow()`, `Config:DebugLines()` (sezione *Saved data* di §9); `Config.LANGUAGES`, l'elenco delle lingue (§10) | emette `CONFIG_LOADED`, `CONFIG_CHANGED(path)` | `test_config.lua`, `test_language.lua` | M1.5 |
 | `Core/Diagnostics.lua` | anello degli errori dell'addon (10, ripuliti dai percorsi), testo del rapporto (§9), mai nomi | — (legge Bus, Compat, Config, Scheduler) | `test_diagnostics.lua` | M1.4 |
 | `Core/Commands.lua` | `/threatwarden` e `/atw` ([SPEC-03 §5](SPEC-03-threat-monitor-ui.md#5-comandi-e-configurazione)); un comando di una parte spenta in `Features` risponde *This arrives in vX* e non fa nulla | — (chiama le funzioni pubbliche di Window e Diagnostics) | `test_commands.lua` | M1.7 |
 | `UI/Assets.lua` | tabella unica di texture e font dell'addon (`Media/`), come in Accord | — | `test_assets.lua` (ogni file in tabella, formato TGA, icone, licenze) | M1.6 |
@@ -183,7 +183,7 @@ Accord.
 | Evento | Argomenti | Chi lo emette | Chi lo ascolta | Da |
 |---|---|---|---|---|
 | `ADDON_READY` | — | `Core/Init.lua`, dopo Config, Locale e Compat all'`ADDON_LOADED` | i moduli che preparano lo stato | M1.2 |
-| `CONFIG_LOADED` | — | `Core/Config.lua`, dati caricati, migrati e ripuliti | Theme, Window, Settings | M1.5 |
+| `CONFIG_LOADED` | — | `Core/Config/Load.lua`, dati caricati, migrati e ripuliti | Theme, Window, Settings | M1.5 |
 | `CONFIG_CHANGED` | `path` (per esempio `"account.settings.theme"`); uno per valore. In un lotto (*Reset settings*, un cambio di profilo: `Config:Batch`) tutti i valori sono già scritti al primo evento e `Config.more` è vero fino all'ultimo: chi ridisegna aspetta quello (M23.2) | `Config:Set` | Theme, Launcher, Window, Settings | M1.5 |
 | `SETTINGS_CHANGED` | `key` | `UI/Settings.lua`, quando il giocatore cambia un'opzione | nessuno ancora (le viste seguono `CONFIG_CHANGED`) | M1.8 |
 | `THEME_CHANGED` | `themeId` | `UI/Theme.lua` dopo `Theme.Apply` | Settings e le viste con elementi non registrati | M1.6 |
