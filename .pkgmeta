@@ -21,7 +21,7 @@ externals:
   # The kit of the family (ADR 0044): fetched for its tools, loaded by nothing yet, and kept out of the zip by `ignore` below.
   AzerothThreatwarden/Libs/AzerothKit:
     url: https://github.com/Finland6738/azeroth-kit
-    tag: v1.1.0
+    tag: v1.2.0
 
 # The addon lives in a subfolder of the repository: the packager moves it to the top level of the package. Its module
 # Plateswarden (the drawn plates, ADR 0026) and, from v0.21.0, Vigilwarden (ADR 0031) are two more folders next to it in

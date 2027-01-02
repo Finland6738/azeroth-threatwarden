@@ -24,4 +24,4 @@ jobs:
     # contents: write lets the token of the run push to the wiki of this repository.
     permissions:
       contents: write
-    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v1.1.0
+    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v1.2.0

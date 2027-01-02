@@ -40,7 +40,7 @@ libraries, the copies of LibStub, CallbackHandler and LibDataBroker inside LibDB
 azeroth-lib, which are never loaded). azeroth-lib's own `.pkgmeta` keeps its tests, documents and tools out of the
 package, and `tools/install_addon.py` leaves the same files out of a local copy.
 
-**[azeroth-kit](https://github.com/Finland6738/azeroth-kit)** (`v1.1.0`, GPL-3.0, same owner) is fetched into the same folder for development and is **not in the
+**[azeroth-kit](https://github.com/Finland6738/azeroth-kit)** (`v1.2.0`, GPL-3.0, same owner) is fetched into the same folder for development and is **not in the
 package**: nothing loads it yet ([ADR 0044](adr/0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)). When it ships, its fonts and icons and their licences are added to this page.
 
 ## Fonts (`AzerothThreatwarden/Media/Fonts/`)

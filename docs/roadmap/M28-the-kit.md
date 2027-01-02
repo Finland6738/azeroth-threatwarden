@@ -23,6 +23,7 @@ here, the player keeps the settings as written below, and the memory after loadi
 - Real client: nothing new.
 - *Done (2027-01-01)*: as above. No theme, widget, mock client or tool of this repository was replaced, but the download of `tools/fetch_libs.py`.
 - The tag is `v1.1.0` since 2027-01-02, with what round 2 asked of the kit ([below](#what-the-kit-has-since-v110)).
+- The tag is `v1.2.0` since 2027-01-02, with the new colours of a level ([below](#the-colours-of-a-level-m284)).
 
 ## Round 2
 
@@ -55,7 +56,7 @@ never both on `main`. Each one lowers or raises the limit of `Tests/long/test_me
 |---|---|---|---|---|
 | [x] M28.2 The tools | our checks, installer and shipping script become the kit's, with our own rules kept as settings of them ([done](#m282--the-tools)) | our copies of those tools | 4 232 (measured) | Sonnet, high |
 | [ ] M28.3 The mock client | the tests run on the kit's, with our domains added; the test runner with it | the common files of `Tests/mock`, our runner | the same; the limit is measured again, as the mock client changes | Sonnet, high |
-| [ ] M28.4 The look | **the game loads the core of the kit**: theme, fonts, motion, media; the settings of the player are converted | `Theme`, `Motion`, `Assets`, the media the kit has; the entry of the kit in `ignore:` of `.pkgmeta`; `KIT_HELD` in `tools/check_package.py` | 4 704 | Opus, high |
+| [ ] M28.4 The look | **the game loads the core of the kit**: theme, fonts, motion, media; the settings of the player are converted; [the colours of a level](#the-colours-of-a-level-m284) | `Theme`, `Motion`, `Assets`, the media the kit has; the entry of the kit in `ignore:` of `.pkgmeta`; `KIT_HELD` in `tools/check_package.py` | 4 704 | Opus, high |
 | [ ] M28.5 Buttons, badges, bars, tooltips | the families Base, Actions, Feedback | ours of the same kind | 4 933 | Sonnet, medium |
 | [ ] M28.6 Choices and fields | Choices, Inputs | switches, sliders, selects, text boxes | 5 137 | Sonnet, medium |
 | [ ] M28.7 Windows | Windows, Navigation, the Escape key | title bar, tabs, dialogs, menu, `Escape` | 5 256 | Opus, high |
@@ -130,6 +131,33 @@ The saved settings are converted once, in M28.4, to the nearest of the kit.
 New for the player: high contrast, the size of the text, a more readable font. Text boxes and menus become square. The colours of the threat, the calls
 and the casts are identical in the kit; those of hostile and neutral nameplates and of the levels are not (Q173).
 
+### The colours of a level (M28.4)
+
+The owner's rule of 2027-01-02, the same in every addon, and the kit's since `v1.2.0`: Threatwarden takes it with M28.4 and keeps no limits of its own.
+The difference is the unit's level less the player's.
+
+| Difference | Colour |
+|---|---|
+| -7 and less | grey |
+| -6 to -3 | green |
+| -2 to +2 | yellow |
+| +3 and +4 | orange |
+| +5 and +6 | red |
+| +7 and more, or `??` | violet |
+
+A boss is **always violet**, whatever its level, also in a dungeon and when a level cannot be read. The player's own number is always yellow.
+
+Two things differ from `Data/LevelColour.lua` of today: the grey is fixed (nothing is asked of the game about who gives nothing), and a boss is always
+violet. What M28.4 does:
+
+- Whoever draws a level by itself passes the boss: `ns.Kit.LevelScale.Tokens(difference, isPlayer, ns.Kit.Units.IsBoss(unit))`. A `UnitFrame` followed by
+  `Units` does it alone; one given its values by the addon is given `who = "boss"`.
+- The plates and the Vigilwarden panel lose our limits (`Proximity.Difficulty`, used by `Data/LevelColour.lua`). The steps of the estimated reach read the
+  same names of difficulty, so they are checked too.
+- `LevelScale.lua` and `Units.lua` are in the family *Game*, which is not taken whole: whether they can be named alone, and what they weigh, is checked
+  there. `Units` asks the game itself, outside Compat ([ADR 0045](../adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)): also to be
+  settled there. **Not tried.**
+
 ### What the kit has since `v1.1.0`
 
 What this plan found missing in `v1.0.0`. None of it was tried in the game.
@@ -153,4 +181,5 @@ Still not in the kit: a timeline. It is not asked, ours stays.
 
 On 2027-01-01, in [SPEC-09](../specs/SPEC-09-risks-open-questions.md): the memory goes up one step at a time, never over 5 400 KB (Q170), and the Settings stay in the
 addon (Q169); the windows keep their sizes, 50 to 200 % (Q171); the player keeps the choice of the colour of what is on (Q172); the nameplates and the levels take the
-colours of the kit, orange for a neutral enemy and violet for a boss, after the owner has seen them on a picture (Q173). When round 2 opens is still the owner's word.
+colours of the kit, orange for a neutral enemy and violet for a boss, after the owner has seen them on a picture (Q173). The owner decided the limits of the levels
+on 2027-01-02 ([above](#the-colours-of-a-level-m284)), and still sees a picture in M28.4 before the plates and the levels change colour. When round 2 opens is still the owner's word.
