@@ -22,6 +22,7 @@ here, the player keeps the settings as written below, and the memory after loadi
   - [x] The memory after loading has not moved, and no file of the addon changed.
 - Real client: nothing new.
 - *Done (2027-01-01)*: as above. No theme, widget, mock client or tool of this repository was replaced, but the download of `tools/fetch_libs.py`.
+- The tag is `v1.1.0` since 2027-01-02, with what round 2 asked of the kit ([below](#what-the-kit-has-since-v110)).
 
 ## Round 2
 
@@ -80,7 +81,7 @@ Measured with `Tests/long/test_memory.lua`, the kit loaded in a throwaway copy a
 - 70 KB is little: frames drawn at the login are not in the numbers. A step that would pass 5 400 stops and asks.
 - The Settings in a folder of their own would give about 300 KB back. It is still open, as it was ([SPEC-09 Q169](../specs/SPEC-09-risks-open-questions.md)).
 - The folder of the reports is an addon of its own: it takes `UI/Charts` and `UI/Data` with one external each (`path:`), and its `Module.lua` has to
-  hand them the kit of the core before they load. Read in the code of the kit, **not tried**.
+  hand them the kit of the core before they load. Written in the kit's documents since `v1.1.0`, **not tried**.
 
 ### What the player keeps
 
@@ -93,25 +94,31 @@ The saved settings are converted once, in M28.4, to the nearest of the kit.
 | Colours for colour blindness | the same two |
 | Font of the addon or of the game; effects; animations | the same |
 | Marks: icon and word, one of them | the same: they are on our own signs |
-| Size of the windows, 50 – 200 % by 5 | the same: asked of the kit, which has 80 – 150 % by 10 (Q171) |
-| Colour of what is on: theme or teal | the same: asked of the kit, which has teal only (Q172) |
+| Size of the windows, 50 – 200 % by 5 | the same: our limits are asked of the kit (Q171); the saved value is converted |
+| Colour of what is on: theme or teal | the same: the kit has both (Q172) |
 | Places and sizes of the windows, Plateswarden and its size | the same |
 
 New for the player: high contrast, the size of the text, a more readable font. Text boxes and menus become square. The colours of the threat, the calls
 and the casts are identical in the kit; those of hostile and neutral nameplates and of the levels are not (Q173).
 
-### What is missing in the kit
+### What the kit has since `v1.1.0`
 
-To be asked of `azeroth-kit`, never copied here:
+What this plan found missing in `v1.0.0`. None of it was tried in the game.
 
-1. Mock client, before M28.3: `Mock.StepClock`, `Mock.Listeners`, `Mock.FinishAnimations`; the getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`,
-   `GetMinMaxValues`, `GetTextureSliceMargins`; a way to add a method to every widget. In the kit's own trial, 1 180 of 1 317 of our tests passed on it; 33 of the
-   others read inside our mock widgets and are rewritten here.
-2. Names in other alphabets, before M28.4: the engine does not choose the font from the text, as our `Theme.SetNameText` does
-   ([ADR 0035](../adr/0035-the-font-of-a-name-follows-the-text-and-korean-and-chinese-are-bundled.md)); `Media.SetAlphabetFont` has to be called by hand. Its alphabets have the regular weight only.
-3. How a folder loaded on demand takes a family of the kit: not written in its documents, before M28.9.
-4. Before M28.4: windows from 50 to 200 %, by 5 (Q171), and the colour of what is on, of the theme or teal (Q172).
-5. A timeline: not asked, ours stays.
+1. Mock client, for M28.3: `Mock.StepClock`, `Mock.Listeners`, `Mock.FinishAnimations`, the getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`,
+   `GetMinMaxValues`, `GetTextureSliceMargins` (they refuse where nobody knows what the client answers) and `Mock.AddMethod`. In the kit's own trial with `v1.0.0`,
+   1 180 of 1 317 of our tests passed on it; 33 of the others read inside our mock widgets and are rewritten here.
+2. Names in other alphabets, for M28.4: the font follows the letters of a text written with `Theme.SetText`, after `Theme.Font`, as our `Theme.SetNameText` does
+   ([ADR 0035](../adr/0035-the-font-of-a-name-follows-the-text-and-korean-and-chinese-are-bundled.md)). The alphabets are one more external, named in `alphabets`.
+3. For M28.9: a family may be in a folder loaded on demand (one `path:` external for each family at the tag of the core, a `move-folders` line for each,
+   `## Dependencies` and `## LoadOnDemand`, one line that sets `ns.Kit`). `LineChart.xml` can be taken alone (with `Base.xml` and `Progress.xml`);
+   `Charts.xml` wants it on a line before.
+4. For M28.4, windows: limits from 50 to 200 % by 5 are asked with `scale = { least, most, step }` (Q171). Our saved size is converted to a whole percent
+   (1.25 is 125), on a step and inside the limits, or it counts as 100 %.
+5. For M28.4, the colour of what is on (Q172): `activeColour`, `theme` or `teal`. Our `get` answers `theme` while nothing is saved, as ours was the first value,
+   and our `set` keeps it; four new texts, `KIT_ACTIVE_COLOUR…`, in our languages.
+
+Still not in the kit: a timeline. It is not asked, ours stays.
 
 ### What the owner decided
 

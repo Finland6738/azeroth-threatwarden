@@ -35,6 +35,7 @@
 
 ## Consequences
 
+- The tag is `v1.1.0` since 2027-01-02, raised with `tools/kit.py raise`: nothing else of this decision changes.
 - Tried with the packager the release workflow pins (`release.sh` v2.7.0), on a copy of the repository and without publishing: the package is the one of before, file by file: 364 files, 14.5 MB, 5.3 MB compressed. Without
   the entry the kit would add 223 files and 13.1 MB, 1.2 MB compressed.
 - The packager still downloads the kit to build a release, and leaves an empty folder `Libs/AzerothKit` behind.
