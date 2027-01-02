@@ -750,29 +750,22 @@ local function candidatePath(candidate, role, script)
 	return asset and asset.path
 end
 
--- Whether a font file loads. A file goes straight on a FONT OBJECT: its SetFont answers nothing, keeps a file of the
--- addon and raises for a file that is not there. The SetFont of a FontString answers `false` in this client for a file
--- of the addon that an object then draws, so nothing is asked of one: only an error refuses a file (issue 339,
--- azeroth-kit client-facts X1, X2, X10). Tried on a hidden object of its own, once per file until the next setup.
-local fileLoads = {}
+-- Sets the font object `obj` to `path`: true when it did. A file goes straight on a FONT OBJECT, whose SetFont answers
+-- nothing, keeps a file of the addon and raises for a file that is not there. The SetFont of a FontString answers `false`
+-- in this client for a file of the addon that an object then draws, so nothing is asked of one: only an error refuses a
+-- file (issue 339, azeroth-kit client-facts X1, X2, X10).
+local function setFont(obj, path, size, flags)
+	return (pcall(obj.SetFont, obj, path, size, flags or ""))
+end
+
+-- Whether a font file loads, when no object waits for it (Theme.ScriptUsable): tried on a hidden object of its own.
 local function loads(path)
-	local known = fileLoads[path]
-	if known ~= nil then return known end
 	local probe = Theme.fileProbe
 	if not probe then
 		probe = CreateFont(Theme.FontName("Probe"))
 		Theme.fileProbe = probe
 	end
-	local ok = pcall(probe.SetFont, probe, path, 12, "")
-	fileLoads[path] = ok
-	return ok
-end
-
--- Sets the font object `obj` to `path` when the file loads: true when it did.
-local function setFont(obj, path, size, flags)
-	if not loads(path) then return false end
-	obj:SetFont(path, size, flags or "")
-	return true
+	return setFont(probe, path, 12)
 end
 
 -- Sets `obj` to the first candidate that loads: the path and "addon" or "game"; on none, the game's font for the role.
@@ -825,7 +818,6 @@ function Theme.SetupFonts(source)
 	local language, client = activeLanguage()
 	local scripts = interfaceScripts(language, client)
 	Theme.fontScript = scripts[1]
-	fileLoads = {}   -- a file may have come, or gone, since the last setup
 	-- the Han characters of a name: the game's traditional font on a Traditional Chinese client, else Noto Sans SC
 	Theme.nameHanRow = Theme.ScriptOf(client) == "hant" and "hant" or "hans"
 	Theme.fontKey = table.concat(scripts, ",") .. (Theme.DISPLAY_FALLBACK[language] and "+titles" or "") .. source
@@ -877,7 +869,6 @@ end
 -- Forgets what ScriptUsable found (a test that changes which files load).
 function Theme.ForgetScripts()
 	usableScripts = {}
-	fileLoads = {}
 end
 if ns.Locale and ns.Locale.SetUsable then ns.Locale.SetUsable(Theme.LanguageUsable) end
 

@@ -37,6 +37,8 @@ All notable changes to this project are documented here. The format follows
   refuses for the files of an addon, so every text was drawn with the game's font and names in other alphabets could be empty boxes. The
   interface now draws with Outfit, JetBrains Mono and Orbitron, so it looks different and its texts have other widths, and each name uses
   the font of its letters. `/atw debug` says which file is really drawn. Not tried in the game.
+- M18.17, for developers: a font file is tried on the object that takes it, so a login makes no extra object and `test_init.lua` passes
+  again on `main`. Nothing changes for the player.
 
 ## [1.3.0] - 2026-12-31
 

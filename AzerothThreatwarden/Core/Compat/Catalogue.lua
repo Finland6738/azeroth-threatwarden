@@ -81,7 +81,7 @@ Compat.APIS = {
 	{ "ui.CreateFrame", "CreateFrame" }, -- since M1, probe -
 	{ "ui.CreateFont", "CreateFont" }, -- since M1, probe -
 	-- the game's fonts (M19.2, ADR 0029): interface globals the dump does not list; a font object's SetFont answers
-	-- `success` (bool, in the dump), which is how UI/Theme.lua knows that a file loads [probe P18: the files a client has]
+	-- nothing and raises for a file that is not there, which is how UI/Theme.lua knows that a file loads [probe P18]
 	{ "ui.GameFonts", { "STANDARD_TEXT_FONT", "UNIT_NAME_FONT" }, check = "read" }, -- since M19, probe P18
 	{ "ui.CreateColor", "CreateColor" }, -- since M1, probe -
 	{ "ui.ScreenSize", { "GetPhysicalScreenSize", "GetScreenWidth", "GetScreenHeight" }, all = true }, -- since M1, probe -

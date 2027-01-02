@@ -1494,8 +1494,9 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
   (`CreateFont`), il cui `SetFont` non risponde nulla, tiene il file di un addon e solleva un errore per un file che non
   c'è: **solo l'errore** lo rifiuta. Non si chiede niente a una FontString: nel client reale il suo `SetFont` risponde
   `false` per un file di un addon che poi un oggetto font disegna (azeroth-kit, `docs/client-facts.md` X1, X2, X10), e
-  la prova di LOC-14 del 2026-12-20 lasciava così ogni oggetto sul font del gioco. La prova si fa su un oggetto nascosto,
-  una volta per file fino al setup successivo; la usa anche `Theme.ScriptUsable`. `/atw debug` dice il file che
+  la prova di LOC-14 del 2026-12-20 lasciava così ogni oggetto sul font del gioco. La prova è l'assegnazione stessa: nessuna
+  prova prima. Solo `Theme.ScriptUsable`, che non ha un oggetto in attesa, prova su un oggetto nascosto, creato quando
+  serve. `/atw debug` dice il file che
   l'oggetto `Body` tiene e la larghezza di un campione accanto a quella nel font del gioco: se con *Font: addon* sono
   uguali, il file non è disegnato. Il mock risponde come il client (`test_font_loading.lua`). Con i font che si caricano
   l'interfaccia passa nel gioco dal font del gioco a Outfit, JetBrains Mono e Orbitron: le larghezze cambiano.

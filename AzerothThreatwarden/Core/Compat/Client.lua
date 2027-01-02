@@ -372,7 +372,7 @@ end
 -- The game's font files of the alphabets other than the client's own (M19.2, SPEC-08 §11.2, ADR 0029 point 2): the
 -- files the game's Fonts.xml gives to the members of its font families on the live clients, one for text and one for
 -- the display face. Whether a client of another language has them is [probe P18] (a hypothesis until then); a file
--- that is not there makes SetFont answer false, and UI/Theme.lua tries the next candidate.
+-- that is not there makes SetFont raise, and UI/Theme.lua tries the next candidate.
 Compat.GAME_FONT_FILES = {
 	russian = { STANDARD = "Fonts\\FRIZQT___CYR.TTF", FRIZQT = "Fonts\\FRIZQT___CYR.TTF" },
 	korean = { STANDARD = "Fonts\\2002.TTF", FRIZQT = "Fonts\\2002B.TTF" },

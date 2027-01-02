@@ -75,17 +75,20 @@ describe("the fonts of the interface in a client that answers like that", functi
 		eq(#Mock.errors, 0)
 	end)
 
-	it("asks the client once for each file until the next setup", function()
+	it("a file that is gone at the next setup falls to the next candidate", function()
 		Th().SetupFonts("addon")
 		local row = Th().NameFont("Row", "noto")
 		eq(file(row), "NotoSans-Medium.ttf")
-		-- the file goes (an update that took it away): what was asked is not asked again until the next setup
+		-- the file goes (an update that took it away)
 		Mock.missingFonts[Mock.ns.Assets.fonts.notoMedium.path] = true
-		local other = Th().NameFont("Th", "noto")
-		eq(file(other), "NotoSans-SemiBold.ttf", "its own file, not asked yet")
-		Th().NameFont("Row", "noto")
 		Th().SetupFonts("addon")
-		falsy(file(row) == "NotoSans-Medium.ttf", "asked again at the setup: the file is gone")
+		falsy(file(row) == "NotoSans-Medium.ttf")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("a login makes no object but those of the fonts: a file is tried on the object that takes it", function()
+		isNil(Th().fileProbe)
+		eq(_G[Th().FontName("Probe")], nil)
 	end)
 end)
 
