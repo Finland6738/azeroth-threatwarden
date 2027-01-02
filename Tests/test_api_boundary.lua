@@ -38,13 +38,14 @@ local function compatSource()
 	return table.concat(texts, "\n")
 end
 
--- The plain Lua library and the client's Lua helpers (Tests/mock/00_core.lua): not game API.
+-- The plain Lua library and the client's Lua helpers (Libs/AzerothKit/Mock/environment.lua): not game API.
 local LUA = {}
 for name in ([[
 	_G assert error ipairs pairs next pcall xpcall select tonumber tostring type unpack rawget rawset rawequal
 	setmetatable getmetatable getfenv setfenv collectgarbage newproxy loadstring string table math coroutine os
 	format gsub gmatch strfind strlower strupper strsub strlen strmatch strrep strbyte strchar strtrim strsplit strjoin
 	strlenutf8 max min floor ceil abs tinsert tremove wipe tContains CopyTable Mixin CreateFromMixins LibStub
+	sort mod sqrt deg exp frexp ldexp log log10 rad random sin cos tan PI strrev foreach foreachi getn
 ]]):gmatch("%S+") do LUA[name] = true end
 
 -- What files of UI/ may name besides: they make frames.

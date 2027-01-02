@@ -476,7 +476,8 @@ describe("the Timeline card (SPEC-05 §4.8, M5.3)", function()
 	end
 
 	local function click(chart, t)
-		Mock.cursor.x = Mock.ns.Timeline.X(t, chart.a, chart.b, chart.plot.width)
+		Mock.cursor.x = chart.hit:GetLeft() + Mock.ns.Timeline.X(t, chart.a, chart.b, chart.plot.width)
+		Mock.cursor.y = chart.hit:GetBottom() + 10
 		Mock.RunScript(chart.hit, "OnEnter")
 		Mock.RunScript(chart.hit, "OnMouseDown", "LeftButton")
 		Mock.RunScript(chart.hit, "OnMouseUp", "LeftButton")

@@ -10,7 +10,50 @@
 before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
 
 local FRAME = 1000000
-local RESET = 880000      -- the frame of *Reset settings* (M24.2): room left for the settings of M24 and M23
+-- The frame of *Reset settings* (M24.2): room left for the settings of M24 and M23. M28.3, the mock not counted:
+-- 880 000; main 753 000 -> now 573 000.
+local RESET = 700000
+-- What the old mock client counted in the worst frame of an action, in thousands of instructions (M28.3). The count
+-- leaves the mock out, so the limit of an action is FRAME less that: the room above the measured value that it had on
+-- main (the worst frame there less the worst frame now, measured 2027-01-02). An action not listed: TOOK_ELSE.
+local TOOK_ELSE = 25
+local MOCK_TOOK = {
+	["Settings, every shipped switch on"] = 578, ["the Settings window, first time"] = 509,
+	["a profile with everything else, on"] = 363, ["the Reports window, first time"] = 356,
+	["the setting heatmap.raidFrames"] = 340, ["a copy of a profile"] = 335, ["the load of 25 recordings"] = 283,
+	["the Features page, first time"] = 281, ["the closed Aggro lost cards"] = 272,
+	["all but the optional turned on"] = 230, ["Reset settings, Vigilwarden on"] = 223, ["a report closed"] = 223,
+	["the first events of a fight"] = 207, ["reports off, a report open"] = 194,
+	["Reset settings, Vigilwarden off"] = 183, ["the demo"] = 182, ["40 situation events, round 2"] = 174,
+	["the window scaled"] = 166, ["40 situation events, round 3"] = 164, ["40 situation events, round 1"] = 158,
+	["the next fight"] = 152, ["Settings again"] = 149, ["a report drawn again"] = 140, ["the demo stopped"] = 136,
+	["the Info page"] = 123, ["a zoom"] = 122, ["the Settings page again"] = 121, ["the Analytics page"] = 109,
+	["a pointer over the selection"] = 105, ["Reset settings"] = 104, ["40 nameplates removed"] = 103,
+	["40 nameplates added"] = 102, ["a fight starts, both windows open"] = 100, ["40 changes of threat list"] = 98,
+	["the next event"] = 96, ["a change of the group"] = 94, ["the setting theme"] = 91,
+	["a palette change with the charts"] = 89, ["a theme change with the charts"] = 89, ["the end of the fight"] = 88,
+	["a marks change with the charts"] = 86, ["the setting activeColour"] = 84, ["one recording deleted"] = 82,
+	["the comparison drawn again"] = 81, ["the setting marks"] = 80, ["the window resized"] = 78,
+	["a profile switched"] = 75, ["the setting effects"] = 72, ["the setting palette"] = 69, ["another profile"] = 66,
+	["the same switch back"] = 58, ["a switch of the page"] = 57, ["the Reports window"] = 57,
+	["40 targets changing"] = 54, ["a switch that others wait for"] = 53, ["the limit of sessions lowered"] = 42,
+	["the report of /atw debug"] = 38, ["the replay closed"] = 35, ["the What's new button"] = 33,
+	["Reset settings with the page built"] = 28, ["the export box"] = 26,
+}
+-- The recordings of every size: the report, the report of the estimates, the replay, the replay of the estimates and
+-- the replay again, by the rows of the recording.
+local MOCK_TOOK_BY_ROWS = {
+	[200] = { 208, 194, 230, 158, 133 },
+	[360] = { 215, 202, 226, 200, 166 },
+	[400] = { 77, 169, 152, 135, 50 },
+	[1000] = { 79, 111, 88, 106, 36 },
+	[2000] = { 25, 0, 75, 137, 75 },
+	[3000] = { 4, 71, 3, 7, 4 },
+	[4000] = { 10, 16, 23, 29, 18 },
+	[5000] = { 12, 15, 3, 8, 8 },
+	[8000] = { 19, 18, 20, 14, 19 },
+	[15000] = { 4, 0, 13, 20, 5 },
+}
 
 before_boot(function(M)
 	M.WorkClock()      -- a slice of a job (AzerothLib-Jobs-1.0) is cut by its work
@@ -95,8 +138,10 @@ local function nextFrame() Mock.Advance(0.02, 0.02) end
 local worstOfAll = {}       -- name -> the worst frame, for the log
 
 -- Does `click` in one frame and then the frames after it, until `done()` says the work is over (and ten frames more
--- for what was left for later). Every frame is measured against FRAME, and the one of `click` against `limit` too.
-local function act(name, click, done, limit)
+-- for what was left for later). Every frame is measured against FRAME less what the mock took (`took`, or MOCK_TOOK
+-- by the name), and the one of `click` against `limit` too.
+local function act(name, click, done, limit, took)
+	local budget = FRAME - 1000 * (took or MOCK_TOOK[name] or TOOK_ELSE)
 	local worst, frames = frame(click), 1
 	local first = worst
 	if done then
@@ -109,7 +154,7 @@ local function act(name, click, done, limit)
 	for _ = 1, 40 do worst = math.max(worst, frame(nextFrame)) end
 	worstOfAll[#worstOfAll + 1] = { name, worst }
 	T.log(("%-34s the click %8d, the worst frame %8d, %d frames of work"):format(name, first, worst, frames))
-	truthy(worst <= FRAME, ("%s: %d instructions in one frame, budget %d"):format(name, worst, FRAME))
+	truthy(worst <= budget, ("%s: %d instructions in one frame, budget %d"):format(name, worst, budget))
 	truthy(not limit or first <= limit, ("%s: %d instructions in the click's frame, budget %d"):format(name, first,
 		limit or 0))
 	eq(#Mock.errors, 0, Mock.errors[1] and Mock.errors[1].message)
@@ -447,13 +492,14 @@ describe("one frame outside the ticks, recordings of every size", function()
 				return view.data and view.model and view.metrics
 					and (not view.timeline or view.timeline.chart.job == nil)
 			end
-			act(("report, %d rows %d events"):format(s.n, s.ne), function() view:Select(s.id) end, built)
-			act("report of the estimates", function() view:Select(other.id) end, built)
+			local took = MOCK_TOOK_BY_ROWS[ticks * UNITS] or {}
+			act(("report, %d rows %d events"):format(s.n, s.ne), function() view:Select(s.id) end, built, nil, took[1])
+			act("report of the estimates", function() view:Select(other.id) end, built, nil, took[2])
 			local RW = ns.ReplayWindow
 			local function ready() return RW.mode == "ready" and RW.frame.chart.job == nil end
-			act("replay", function() RW.Open(s.id) end, ready)
-			act("replay of the estimates", function() RW.Open(other.id) end, ready)
-			act("replay again", function() RW.Open(s.id) end, ready)
+			act("replay", function() RW.Open(s.id) end, ready, nil, took[3])
+			act("replay of the estimates", function() RW.Open(other.id) end, ready, nil, took[4])
+			act("replay again", function() RW.Open(s.id) end, ready, nil, took[5])
 		end)
 	end
 end)

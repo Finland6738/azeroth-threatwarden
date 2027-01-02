@@ -26,7 +26,10 @@ local TIME_TICKS, TIME_BATCHES = 100, 7
 -- Measured by M2.7 over the six cases: 156 000 to 168 000 instructions, 14 to 27 bytes and 9 to 14 reference units per
 -- tick. The same budget for every rate and case. One table made per tick (some 60 bytes) already breaks `bytes`.
 local BUDGET = {
-	instructions = 220000,   -- per tick
+	-- per tick. M28.3: the count leaves the mock client out, so each limit of this file was lowered to keep the room
+	-- above the measured value that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of
+	-- the measure with the least room). 220 000; 210 718 -> 146 229 (2 Hz, the new targets).
+	instructions = 155500,
 	bytes = 48,              -- allocated per tick
 	time = 30,               -- per tick, in runs of the reference loop
 }
@@ -49,7 +52,8 @@ local CONFIGS = {
 -- buffers of their joining; it was 8 600 before M4.6 made the packing reuse one table). The budgets are about 1.3
 -- times (work) and twice or more (allocation) that. At 2 Hz it is under a tenth of what
 -- the monitor does in a second at 5 Hz.
-local RECORD = { instructions = 36000, worst = 90000, bytes = { values = 1024, state = 48, none = 48 } }
+-- M28.3, as BUDGET above. Average: 36 000; 26 852 -> 21 922. One tick: 90 000; 67 300 -> 57 540.
+local RECORD = { instructions = 31000, worst = 80200, bytes = { values = 1024, state = 48, none = 48 } }
 local RECORD_TICKS = 400
 
 local function noop() end
@@ -72,25 +76,59 @@ local function unlimited()
 	L.rows, L.events = 1e7, 1e7
 end
 
--- The setters of the mock widgets the pipeline calls on a tick, writing into place instead of making a table.
-local function quietWidgets()
-	local widget = getmetatable(Mock.ns.ThreatList.view).__index
-	local function colour(field)
-		return function(self, r, g, b, a)
-			local c = rawget(self, field)
-			if not c then
-				c = {}
-				self[field] = c
+-- The kit works a rectangle out of the anchors at every question, with tables; in the game that is the client's own work.
+-- The layout is settled here (no anchor changes, below): a size is asked of the mock once, until one is given.
+local function keptSizes()
+	local kept = setmetatable({}, { __mode = "k" })
+	local function of(widget)
+		local size = kept[widget]
+		if not size then
+			size = {}
+			kept[widget] = size
+		end
+		return size
+	end
+	for _, kind in pairs(Mock.ui.kinds) do
+		local methods = kind.methods
+		local width, height = methods.GetWidth, methods.GetHeight
+		if width and height then
+			local function getWidth(me)
+				local size = of(me)
+				if size.w == nil then size.w = width(me) end
+				return size.w
 			end
-			c[1], c[2], c[3], c[4] = r, g, b, a or 1
+			local function getHeight(me)
+				local size = of(me)
+				if size.h == nil then size.h = height(me) end
+				return size.h
+			end
+			methods.GetWidth, methods.GetHeight = getWidth, getHeight
+			methods.GetSize = function(me) return getWidth(me), getHeight(me) end
+			for _, name in ipairs({ "SetWidth", "SetHeight", "SetSize" }) do
+				local set = methods[name]
+				if set then
+					methods[name] = function(me, a, b)
+						local size = of(me)
+						size.w, size.h = nil, nil
+						return set(me, a, b)
+					end
+				end
+			end
 		end
 	end
-	widget.SetVertexColor, widget.SetColorTexture, widget.SetTextColor =
-		colour("_vertex"), colour("_texture"), colour("_textColor")
-	widget.SetTexCoord, widget.SetPoint, widget.ClearAllPoints = noop, noop, noop
+end
+
+-- The setters of the mock widgets the pipeline calls on a tick, writing into place instead of making a table.
+local function quietWidgets()
+	keptSizes()
+	Mock.Override("SetVertexColor", Mock.QuietColour("vertexColor"))
+	Mock.Override("SetColorTexture", Mock.QuietColour("color"))
+	Mock.Override("SetTextColor", Mock.QuietColour("textColor"))
+	for _, name in ipairs({ "SetTexCoord", "SetPoint", "ClearAllPoints" }) do Mock.Override(name, noop) end
 	-- the mock runs the show and hide scripts of a frame and its children through tables of arguments
-	widget.Show = function(self) self._shown = true end
-	widget.Hide = function(self) self._shown = false end
+	Mock.Override("Show", function(self) Mock.ui.records[self].shown = true end)
+	Mock.Override("Hide", function(self) Mock.ui.records[self].shown = false end)
+	Mock.Override("SetShown", function(self, value) Mock.ui.records[self].shown = value and true or false end)
 	-- the mock's animations make a closure and a table at every call of a setter (the fades of the heat, M8.3): the
 	-- same calls, written into place
 	local anim = UIParent:CreateAnimationGroup():CreateAnimation("Alpha")
@@ -101,16 +139,25 @@ local function quietWidgets()
 			local field = key:sub(4)
 			if key:sub(1, 3) == "Set" then
 				fn = function(me, v)
-					local t = me._set[field]
+					local set = rawget(me, "quietSet")
+					if not set then
+						set = {}
+						rawset(me, "quietSet", set)
+					end
+					local t = set[field]
 					if not t then
 						t = {}
-						me._set[field] = t
+						set[field] = t
 					end
 					t[1] = v
 					return me
 				end
 			elseif key:sub(1, 3) == "Get" then
-				fn = function(me) local t = me._set[field]; if t then return t[1] end end
+				fn = function(me)
+					local set = rawget(me, "quietSet")
+					local t = set and set[field]
+					if t then return t[1] end
+				end
 			else
 				fn = function(me) return me end
 			end
@@ -360,7 +407,8 @@ end)
 -- frames of the game, Tests/mock/55_raidframes.lua, copied before the fight). The same budgets as the monitor alone;
 -- the heat may add at most HEAT instructions per tick and the overlay at most OVERLAY more, and neither any byte after
 -- the warm-up (within the noise of the measure, NOISE bytes).
-local HEAT, OVERLAY, NOISE = 8000, 15000, 4
+-- M28.3, as BUDGET above. HEAT: 8 000; 3 642 -> 2 882. OVERLAY: 15 000, as it was (1 967 -> 2 067, no less now).
+local HEAT, OVERLAY, NOISE = 7200, 15000, 4
 local heatMeasures = {}
 
 describe("the budget of one tick in a raid of 40 with the heatmap (M8.3)", function()
@@ -508,7 +556,8 @@ end)
 -- monitor at 5 Hz with the other mobs on, with the `timetopull` switch off and on: on, the tracker also feeds the
 -- monitored mob's ring after THREAT_UPDATED and takes the monitor's time for the list. Both stay inside the budgets of
 -- the monitor; the switch adds at most PULL instructions per tick and no byte (within NOISE).
-local PULL = 6000
+-- M28.3, as BUDGET above: 6 000; 2 711 -> 2 136.
+local PULL = 5400
 local pullMeasures = {}
 
 describe("the budget of one tick in a raid of 40 with the time to pull (M11.4)", function()

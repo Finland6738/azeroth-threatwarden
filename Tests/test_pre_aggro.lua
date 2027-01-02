@@ -405,7 +405,8 @@ describe("the cost (SPEC-07 §9.7, PA-10)", function()
 	-- One tick of the monitor with 40 reads may cost 220 000 instructions and 48 bytes
 	-- (Tests/long/test_monitor_budget.lua, SPEC-01 §5.1): a full pass of the count over 40 plates must not cost more (§9.7). The 40 mobs are hostile and out
 	-- of combat, so each plate is asked all eight questions (320 reads), the most a pass can ask.
-	local BUDGET = { instructions = 220000, bytes = 48 }
+	-- M28.3, the mock not counted: 220 000; main 98 835 -> now 35 075
+	local BUDGET = { instructions = 156200, bytes = 48 }
 	local PASSES = 20
 
 	before_boot(function(M)
@@ -478,7 +479,8 @@ end)
 describe("the cost with Plateswarden too (SPEC-07 §9.7, SPEC-10 §11)", function()
 	-- Both consumers of the registry: the plates' second of SPEC-10 §11 (440 000 instructions, Tests/test_plate_frame.lua)
 	-- out of combat, with the count marking at each PLATE_* and its two ticks (one full pass) in the same second.
-	local BUDGET = 440000 + 220000
+	-- M28.3, the mock not counted: 440 000 + 220 000; main 408 800 -> now 172 470
+	local BUDGET = 423600
 	local SECONDS = 10
 
 	before_boot(function(M)

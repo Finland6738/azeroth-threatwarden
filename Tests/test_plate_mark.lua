@@ -225,12 +225,12 @@ describe("the mark on the plate (SPEC-10 §17.1)", function()
 		same({ c.icon.disc:GetVertexColor() }, ink("plate-disc"))
 		eq(c.icon.mark:GetWidth(), 12)
 		eq(c.icon.mark:GetHeight(), 12)
-		deepEq(c.icon.mark._texCoord, { Mock.ns.Assets.IconCoords("near-may") })
+		deepEq(Mock.Look(c.icon.mark).texCoord, { Mock.ns.Assets.IconCoords("near-may") })
 		same({ c.icon.mark:GetVertexColor() }, ink("near-may"))
 		isNil(c.word, "no text with the icons")
 		move(1, CAREFUL)
 		step()
-		deepEq(c.icon.mark._texCoord, { Mock.ns.Assets.IconCoords("near-careful") })
+		deepEq(Mock.Look(c.icon.mark).texCoord, { Mock.ns.Assets.IconCoords("near-careful") })
 		same({ c.icon.mark:GetVertexColor() }, ink("near-careful"))
 		eq(N().stats.built, 1, "made once for a plate")
 	end)
@@ -298,6 +298,7 @@ describe("the mark on the plate (SPEC-10 §17.1)", function()
 			emit("VIGIL_MARK_CHANGED", unit, "may")
 		end
 		local one, two = function() return "nameplate1", "may" end, function() return "nameplate2", "may" end
+		Mock.QuietWidgets()   -- what is counted is the addon's work and not the mock's
 		change(1)
 		change(2)
 		local function turn()
@@ -308,8 +309,9 @@ describe("the mark on the plate (SPEC-10 §17.1)", function()
 		end
 		turn()
 		local work = T.instructions(function() for _ = 1, 20 do turn() end end) / 40
-		T.log(("a change of the plate mark: %.0f instructions (budget 2000)"):format(work))
-		truthy(work <= 2000, "instructions: " .. work)
+		T.log(("a change of the plate mark: %.0f instructions (budget 1670)"):format(work))
+		-- M28.3, the mock not counted: 2 000; main 560 -> now 230
+		truthy(work <= 1670, "instructions: " .. work)
 		local grown = math.huge
 		for _ = 1, 3 do
 			collectgarbage("collect")

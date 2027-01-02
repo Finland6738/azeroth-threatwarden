@@ -373,7 +373,7 @@ describe("a client whose Settings window refuses the panel", function()
 end)
 
 describe("a client without a reload function", function()
-	before_boot(function(M) M.Remove("C_UI.Reload") end)
+	before_boot(function(M) M.Remove("C_UI.Reload"); M.Remove("ReloadUI") end)   -- neither of the two the client has
 
 	it("says no, without an error", function()
 		falsy(AzerothThreatwarden.Compat.Reload())

@@ -599,7 +599,7 @@ describe("the menu of the minimap button (SPEC-03 §4.6)", function()
 		eq(rows[3].label:GetText(), "Last replay")
 		eq(rows[4].label:GetText(), "Settings")
 		eq(Menu().frame:GetName(), "AzerothThreatwardenMenu")
-		isNil(Menu().frame._template)
+		isNil(Mock.Template(Menu().frame))
 		deepEq(Mock.taint, {})
 	end)
 

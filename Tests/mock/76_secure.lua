@@ -28,7 +28,8 @@ local Mock, H = ...
 local secure = { blocked = {}, targets = {}, missing = false }
 Mock.secure = secure
 
-local Widget = getmetatable(UIParent).__index
+local ui = Mock.ui
+local records = ui.records
 local protected = {}      -- the frames made with the template
 local drivers = {}        -- frame -> { state = conditions }
 local guarded = setmetatable({}, { __mode = "k" })
@@ -45,9 +46,11 @@ local function reaches(from, frame, seen)
 	if from == frame then return true end
 	if not from or seen[from] then return false end
 	seen[from] = true
-	if reaches(from._parent, frame, seen) then return true end
-	for _, point in ipairs(from._points) do
-		if reaches(point[2], frame, seen) then return true end
+	local record = records[from]
+	if not record then return false end
+	if reaches(record.parent, frame, seen) then return true end
+	for _, point in ipairs(record.points) do
+		if reaches(point.to, frame, seen) then return true end
 	end
 	return false
 end
@@ -60,8 +63,8 @@ local function isProtected(frame)
 end
 
 -- Both values of IsProtected; a plate's frame keeps the flag of 57_nameplates.lua.
-function Widget:IsProtected()
-	local explicit = rawget(self, "_protected") == true
+function ui.Frame.methods.IsProtected(self)
+	local explicit = rawget(self, "_protected") == true or records[self].protected == true
 	return explicit or isProtected(self), explicit
 end
 
@@ -73,10 +76,10 @@ end
 
 local guard
 local function guardAll(frame)
-	if not frame or guarded[frame] then return end
+	if not frame or guarded[frame] or not records[frame].kind then return end   -- the root of the screen is no widget
 	guard(frame)
-	guardAll(frame._parent)
-	for _, point in ipairs(frame._points) do guardAll(point[2]) end
+	guardAll(records[frame].parent)
+	for _, point in ipairs(records[frame].points) do guardAll(point.to) end
 end
 
 local GUARDED = { "Show", "Hide", "SetShown", "SetPoint", "ClearAllPoints", "SetAllPoints", "SetSize", "SetWidth", "SetHeight",
@@ -84,36 +87,23 @@ local GUARDED = { "Show", "Hide", "SetShown", "SetPoint", "ClearAllPoints", "Set
 function guard(frame)
 	guarded[frame] = true
 	for _, name in ipairs(GUARDED) do
-		rawset(frame, name, function(self, ...)
-			if asGame == 0 and InCombatLockdown() and isProtected(self) then
-				refuse((self:GetName() or "a frame") .. ":" .. name .. "()")
-				return
-			end
-			Widget[name](self, ...)
-			if name == "SetPoint" or name == "SetAllPoints" or name == "SetParent" then
-				-- what it now stands on is protected too
-				for _, point in ipairs(self._points) do guardAll(point[2]) end
-				guardAll(self._parent)
-			end
-		end)
+		local index = records[frame].kind.meta.__index   -- the method of its type, past a metatable of the frame's own
+		if index(frame, name) then
+			rawset(frame, name, function(self, ...)
+				if asGame == 0 and InCombatLockdown() and isProtected(self) then
+					refuse((self:GetName() or "a frame") .. ":" .. name .. "()")
+					return
+				end
+				index(self, name)(self, ...)
+				if name == "SetPoint" or name == "SetAllPoints" or name == "SetParent" then
+					-- what it now stands on is protected too
+					for _, point in ipairs(records[self].points) do guardAll(point.to) end
+					guardAll(records[self].parent)
+				end
+			end)
+		end
 	end
 end
-
-function Widget:SetAttribute(name, value)
-	if type(name) ~= "string" then error("SetAttribute: bad argument #1 (string expected)", 2) end
-	if issecretvalue(value) then error("SetAttribute: a secret value", 2) end
-	local attributes = rawget(self, "_attributes")
-	if not attributes then
-		attributes = {}
-		self._attributes = attributes
-	end
-	attributes[name] = value
-end
-function Widget:GetAttribute(name)
-	local attributes = rawget(self, "_attributes")
-	return attributes and attributes[name]
-end
-function Widget:RegisterForClicks(...) self._clicks = { ... } end
 
 local create = CreateFrame
 function CreateFrame(objectType, name, parent, template)
@@ -123,7 +113,6 @@ function CreateFrame(objectType, name, parent, template)
 	end
 	local frame = create(objectType, name, parent, template)
 	if template == "SecureActionButtonTemplate" then
-		frame._protected = true
 		protected[#protected + 1] = frame
 		guardAll(frame)
 	end
@@ -167,11 +156,9 @@ end
 function RegisterStateDriver(frame, state, conditions) driver("RegisterStateDriver()", frame, state, conditions) end
 function UnregisterStateDriver(frame, state) driver("UnregisterStateDriver()", frame, state, nil) end
 
-local runOnUpdate = Mock.RunOnUpdate
-function Mock.RunOnUpdate(dt)
-	runOnUpdate(dt)
+Mock.OnFrame(function()
 	if next(drivers) then secure.Resolve() end
-end
+end)
 
 local enter, leave = Mock.combat.Enter, Mock.combat.Leave
 Mock.combat.eventFirst = false
@@ -202,11 +189,8 @@ end
 function secure.Click(button, mouse, when)
 	mouse, when = mouse or "LeftButton", when or "up"
 	if not button:IsVisible() or not button:IsEnabled() then return {} end
-	local takes = false
-	for _, click in ipairs(button._clicks or {}) do
-		if click:lower() == (mouse .. when):lower() then takes = true end
-	end
-	if not takes or button:GetAttribute("useOnKeyDown") ~= (when == "down") then return {} end
+	local clicks = records[button].clicks
+	if not (clicks and clicks[(mouse .. when):lower()]) or button:GetAttribute("useOnKeyDown") ~= (when == "down") then return {} end
 	local lines = {}
 	if button:GetAttribute("type") == "macro" then
 		for line in (button:GetAttribute("macrotext") or ""):gmatch("[^\r\n]+") do

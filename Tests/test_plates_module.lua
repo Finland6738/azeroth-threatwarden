@@ -27,7 +27,7 @@ local function without(M)
 end
 
 local function show(token, key) return Mock.plates.Show(token, key) end
-local function alphaOf(plate) return rawget(rawget(plate, "UnitFrame"), "_alpha") end
+local function alphaOf(plate) return Mock.Alpha(rawget(plate, "UnitFrame")) end
 local function setting(key, value)
 	local db = Mock.ns.Config.db.account.settings
 	db.plates = db.plates or {}

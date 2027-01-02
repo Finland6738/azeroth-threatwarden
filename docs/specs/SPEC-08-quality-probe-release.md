@@ -1125,7 +1125,8 @@ Ogni voce arriva con il modulo che prova.
 Il raid simulato è `Tests/lib/raid.lua` (globale `Raid`): costruisce il raid con uno script di combattimento e
 sostituisce le funzioni della threat con risposte calcolate una volta per passo, senza allocazioni, così che si misuri
 l'addon; le regole restano **ipotesi** fino al probe. Le tre misure del budget: **lavoro**, istruzioni della VM per
-tick (`T.instructions`, uguale su ogni macchina); **allocazioni**, crescita dello stato Lua per tick con il garbage
+tick (`T.instructions`, uguale su ogni macchina; da M28.3 quelle del client simulato non sono contate, perché nel
+gioco un metodo di un widget non esegue istruzioni Lua: contano l'addon e le librerie); **allocazioni**, crescita dello stato Lua per tick con il garbage
 collector fermo, il minimo di tre blocchi dopo una raccolta completa e un riscaldamento (i setter dei widget del mock
 che allocano scrivono sul posto); **tempo**, `os.clock` per tick in rapporto a un ciclo di riferimento fisso eseguito
 a turno, la mediana di sette blocchi.

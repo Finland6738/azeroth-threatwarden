@@ -42,12 +42,21 @@ local WARMUP = 300        -- seconds before the memory is first measured
 local EVERY = 300         -- and then every so often
 local GROWTH_KB = 64      -- how much the Lua state may grow between the first and the last measure
 local TANKS = { 1, 2 }    -- raid1, raid2
-local MARGIN = 0.05       -- what an average tick of the mobs costs less than the monitor's at least (SPEC-08 §8, M8.6)
+-- What an average tick of the mobs costs less than the monitor's at least. SPEC-08 §8 (M8.6) asks 5 %. M28.3: the count
+-- leaves the mock client out, and 8.32 % keeps the room of main, where the mock was counted (2027-01-02, 12 mobs, the
+-- least room: main 148 829 against 154 877, 6 047 under; now 95 086 against a monitor of 110 306).
+local MARGIN = 0.0832
 -- What an average tick of the mobs costs more with `timetopull` at most (SPEC-07 §8.10). 8 % until M26.2: there the tick
 -- without it got about 3 000 instructions cheaper (Core/Compat.lua) and the switch cost the same 10 146 as before, 8.1 %
 -- (7.9 % before). The owner raised it to 8.5 % (2026-12-27).
 local ON_LIMIT = 0.085
-local FRAME = 1000000     -- instructions in one frame at most (SPEC-08 §8, ADR 0022)
+-- What the old mock client weighed in the share (M28.3): the count leaves the mock out, so the tick without the switch is
+-- smaller and the same percentage would allow less work. Measured on main on 2027-01-02, the case with the least room
+-- (12 mobs, bar): counting the mock, 125 318 instructions off and 135 462 on, 508 under the limit; the addon alone, 77 492
+-- and 84 612. 508 under the limit for the addon alone is 0.085 x (77 492 + 12 249): no case has more room than it had.
+local OLD_MOCK = 12249
+-- instructions in one frame at most (SPEC-08 §8, ADR 0022). M28.3: 1 000 000; main 236 800 -> now 157 900
+local FRAME = 921100
 local SETTLE = 5          -- seconds after a /reload whose ticks build widgets and rings: only the frame limit holds
 
 -- The mobs' tokens, each string made once.
@@ -298,22 +307,13 @@ end
 -- test_monitor_budget.lua): what grows is then the addon's.
 local function noop() end
 local function quietWidgets()
-	local widget = getmetatable(Mock.ns.ThreatList.view).__index
-	local function colour(field)
-		return function(self, r, g, b, a)
-			local c = rawget(self, field)
-			if not c then
-				c = {}
-				self[field] = c
-			end
-			c[1], c[2], c[3], c[4] = r, g, b, a or 1
-		end
-	end
-	widget.SetVertexColor, widget.SetColorTexture, widget.SetTextColor =
-		colour("_vertex"), colour("_texture"), colour("_textColor")
-	widget.SetTexCoord, widget.SetPoint, widget.ClearAllPoints = noop, noop, noop
-	widget.Show = function(self) self._shown = true end
-	widget.Hide = function(self) self._shown = false end
+	Mock.Override("SetVertexColor", Mock.QuietColour("vertexColor"))
+	Mock.Override("SetColorTexture", Mock.QuietColour("color"))
+	Mock.Override("SetTextColor", Mock.QuietColour("textColor"))
+	for _, name in ipairs({ "SetTexCoord", "SetPoint", "ClearAllPoints" }) do Mock.Override(name, noop) end
+	-- the mock runs the show and hide scripts of a frame and its children through tables of arguments
+	Mock.Override("Show", function(self) Mock.ui.records[self].shown = true end)
+	Mock.Override("Hide", function(self) Mock.ui.records[self].shown = false end)
 end
 
 local function stats() return { n = 0, total = 0, worst = 0 } end
@@ -685,7 +685,7 @@ local function checkCosts(r, monitor, margin)
 	for _, cost in ipairs({ r.bar, r.list }) do
 		if margin then
 			truthy(mean(cost) <= mean(monitor) * (1 - MARGIN),
-				("a mobs tick costs %.0f instructions, a monitor tick %.0f: less than %d %% of margin"):format(mean(cost),
+				("a mobs tick costs %.0f instructions, a monitor tick %.0f: less than %.2f %% of margin"):format(mean(cost),
 					mean(monitor), MARGIN * 100))
 		end
 		truthy(cost.worst <= monitor.worst,
@@ -753,8 +753,10 @@ local function offAndOn(opts)
 
 	-- the bound of SPEC-07 §8.10: no read more, and at most ON_LIMIT more work
 	eq(on.mostReads <= on.budget, true)
+	T.log(("%s: off and on, bar %.0f and %.0f, list %.0f and %.0f instructions"):format(label, mean(off.bar), mean(on.bar),
+		mean(off.list), mean(on.list)))
 	for _, view in ipairs({ "bar", "list" }) do
-		truthy(mean(on[view]) <= mean(off[view]) * (1 + ON_LIMIT),
+		truthy(mean(on[view]) - mean(off[view]) <= ON_LIMIT * (mean(off[view]) + OLD_MOCK),
 			("with the switch on a mobs tick (%s) costs %.0f instructions, off %.0f: more than %.1f %%"):format(view,
 				mean(on[view]), mean(off[view]), ON_LIMIT * 100))
 	end

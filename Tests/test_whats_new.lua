@@ -801,7 +801,8 @@ describe("nothing to show leaves nothing (WN-03, SPEC-13 §7)", function()
 			AzerothThreatwardenDB.newsSeen = case[2].saved and case[2].saved.newsSeen or ""
 			local cost = T.instructions(function() W().Enable() end, 1)
 			T.log(("%s: %d instructions"):format(case[1], cost))
-			truthy(cost <= 5000, case[1] .. ": " .. cost)
+			-- M28.3, the mock not counted: 5 000; main 2 664 -> now 1 770
+			truthy(cost <= 4100, case[1] .. ": " .. cost)
 		end
 	end)
 
@@ -851,7 +852,7 @@ describe("the cost of waiting and of opening (SPEC-13 §7)", function()
 		tick()
 		local cost = T.instructions(tick, 1)
 		T.log("a tick: " .. cost .. " instructions")
-		truthy(cost <= 2000, cost)
+		truthy(cost <= 1110, cost)   -- M28.3: 2 000; main 1 702 -> now 812
 		eq(grownBy(W().Reason), 0, "KB in 50 looks at a quiet client, every question asked")
 		Mock.screen.panels.fullscreen = SettingsPanel
 		SettingsPanel:Show()
@@ -870,7 +871,7 @@ describe("the cost of waiting and of opening (SPEC-13 §7)", function()
 				eq(loads(), loaded, "not the frame that loads")
 				costs.open = cost
 			end
-			truthy(cost <= 1000000, cost)
+			truthy(cost <= 996800, cost)   -- M28.3: 1 000 000; main 8 800 -> now 5 600
 		end
 		notNil(costs.load)
 		notNil(costs.open)

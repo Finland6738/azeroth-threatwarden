@@ -7,8 +7,13 @@
 
 before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
 
-local FRAME, PIECE = 1000000, 150000
-local FRAMES = 12               -- for one export of a report that is open
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- FRAME: 1 000 000; 868 000 -> 855 000. PIECE: 150 000; 92 700 -> 70 900. FRAMES, for one export of a report that
+-- is open: 12, one less now.
+local FRAME, PIECE = 987000, 128200
+local FRAMES = 11
 
 before_boot(function(M)
 	M.WorkClock()      -- an export is a job of AzerothLib-Jobs-1.0, cut by its work

@@ -10,7 +10,6 @@
 --   Mock.sound.refuse     true: the call answers false (not played)
 --   Mock.sound.fail       true: the call raises
 local Mock = ...
-local W = Mock.world
 
 local sound = { calls = {}, refuse = false, fail = false }
 Mock.sound = sound
@@ -18,7 +17,7 @@ Mock.sound = sound
 local function play(kit)
 	if type(kit) ~= "number" then error("Usage: PlaySound(soundKitID)", 3) end
 	if sound.fail then error("mock sound error", 3) end
-	sound.calls[#sound.calls + 1] = { kit = kit, at = W.clock.now }
+	sound.calls[#sound.calls + 1] = { kit = kit, at = GetTime() }
 	if sound.refuse then return false, nil end
 	return true, #sound.calls
 end
@@ -30,7 +29,7 @@ function PlaySound(...) return play((...)) end
 Mock.flash = { calls = {}, fail = false }
 function FlashClientIcon(briefly)
 	if Mock.flash.fail then error("mock flash error", 2) end
-	Mock.flash.calls[#Mock.flash.calls + 1] = { briefly = briefly, at = W.clock.now }
+	Mock.flash.calls[#Mock.flash.calls + 1] = { briefly = briefly, at = GetTime() }
 end
 
 C_Sound = {}

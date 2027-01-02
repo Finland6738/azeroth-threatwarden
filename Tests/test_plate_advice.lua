@@ -441,7 +441,7 @@ describe("the threat tool after the advice (M16.4, SPEC-04 §9.6, SPEC-10 §15.7
 		isNil(tool("nameplate2"))
 		local a = advice("nameplate1")
 		eq(a.toolIcon:GetWidth(), 10)
-		truthy((a.toolIcon.cooldown._fills or 0) >= 1)
+		truthy((Mock.Look(a.toolIcon.cooldown).fills or 0) >= 1)
 		truthy(a.line:GetWidth() <= 140, "width " .. a.line:GetWidth())
 		falsy(a.toolIcon:IsMouseEnabled())
 		falsy(a.toolIcon.cooldown:IsMouseEnabled())
@@ -452,11 +452,11 @@ describe("the threat tool after the advice (M16.4, SPEC-04 §9.6, SPEC-10 §15.7
 		Mock.spells.Answer("cooldown", "values")
 		rogue()
 		local a = advice("nameplate1")
-		eq(a.toolIcon.cooldown._cooldown, "secret")
-		local fills = a.toolIcon.cooldown._fills
+		eq(Mock.Look(a.toolIcon.cooldown).cooldown, "secret")
+		local fills = Mock.Look(a.toolIcon.cooldown).fills
 		Mock.Fire("SPELL_UPDATE_COOLDOWN")
 		Mock.Advance(1.2)
-		truthy(a.toolIcon.cooldown._fills > fills)
+		truthy(Mock.Look(a.toolIcon.cooldown).fills > fills)
 		Mock.spells.Forget(FEINT)
 		Mock.Fire("SPELLS_CHANGED")
 		Mock.Advance(1.2)
@@ -816,7 +816,7 @@ describe("the threat tool on every plate (M16.4, M15.7; SPEC-04 §9.6)", functio
 			local a = frame(token).threat.advice
 			notNil(a.toolIcon, token)
 			truthy(a.toolIcon:IsShown(), token)
-			truthy((a.toolIcon.cooldown._fills or 0) >= 1, token .. " has its cooldown")
+			truthy((Mock.Look(a.toolIcon.cooldown).fills or 0) >= 1, token .. " has its cooldown")
 			truthy(a.line:GetWidth() <= 140, token)
 		end
 		eq(#Mock.errors, 0)
@@ -1063,7 +1063,7 @@ describe("the tactical rules on the plates (M17.4, SPEC-04 §10.5)", function()
 	-- The advice line of a plate, and what the game was asked to choose for it: nil while its alpha is the addon's.
 	local function alpha(token)
 		local l = frame(token).threat.advice.line
-		return l:GetAlpha(), l._alphaFromBoolean
+		return l:GetAlpha(), Mock.Look(l).alphaFromBoolean
 	end
 	local function secretCast(token, key, value)
 		Mock.plates.Answer(key, "lock", "secret")
@@ -1116,9 +1116,9 @@ describe("the tactical rules on the plates (M17.4, SPEC-04 §10.5)", function()
 		local p = pull("ROGUE", KICK)
 		secretCast("nameplate1", "boss", true)
 		local l = frame("nameplate1").threat.advice.line
-		local first = l._alphaFromBoolean
+		local first = Mock.Look(l).alphaFromBoolean
 		cast("nameplate1", "boss", false)   -- a cast that begins without the end of the one before: the same advice
-		truthy(l._alphaFromBoolean ~= first, "the flag of the new cast")
+		truthy(Mock.Look(l).alphaFromBoolean ~= first, "the flag of the new cast")
 		l:SetAlpha(0)                        -- what the game did with a secret true
 		p:aggro("boss", "player"):threat("boss", "player", 1500)
 		Mock.Advance(1)

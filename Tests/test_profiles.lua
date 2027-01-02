@@ -1026,7 +1026,7 @@ describe("a profile applied in one batch (M23.2, SPEC-03 §8.8)", function()
 			local function walk(w)
 				if w.IsShown and not w:IsShown() then return end
 				if w.GetText and w:GetText() then out.texts[#out.texts + 1] = w:GetText() end
-				for _, child in ipairs(w._children or {}) do walk(child) end
+				for _, child in ipairs(Mock.Parts(w)) do walk(child) end
 			end
 			walk(UIParent)
 			-- without its numbers: how many times something was counted is the one thing that may differ
@@ -1037,7 +1037,7 @@ describe("a profile applied in one batch (M23.2, SPEC-03 §8.8)", function()
 		end
 		local function run(apply)
 			boot()
-			math.randomseed(2302)
+			Mock.Seed(2302)
 			local ns = Mock.ns
 			local raid = Raid.new{ adds = 3 }
 			truthy(C():Set("char.ui.mobs.window", true))

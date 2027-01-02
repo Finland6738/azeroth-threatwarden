@@ -152,7 +152,7 @@ describe("the table of the recordings", function()
 	local function small(w, out)
 		if w == R().frame.title then return out end
 		for _, r in ipairs({ w:GetRegions() }) do
-			if r._type == "FontString" and r:IsVisible() and (r:GetText() or "") ~= "" then
+			if r:GetObjectType() == "FontString" and r:IsVisible() and (r:GetText() or "") ~= "" then
 				local _, size = r:GetFont()
 				if not size and r:GetFontObject() then _, size = r:GetFontObject():GetFont() end
 				if size and size < 12 then out[#out + 1] = ("%s (%d)"):format(r:GetText(), size) end

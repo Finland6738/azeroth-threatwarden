@@ -354,6 +354,6 @@ What is already known for that step:
 - `Core/Bus.lua` becomes a **facade**: the list of events and the functions called with a dot stay, and the module delivers. No caller changes.
 - The rest of the memory (about 14 KB) needs another saving first: after M26 only some 5 KB are free.
 - The heaviest change of profile was 1 001 000 instructions with the savings of M26.2, 1 000 over the limit; the check of the secret arguments (`accept`) runs for each event and is the first place to look at.
-- The mock's `xpcall` (`Tests/mock/00_core.lua`) must keep its arguments in variables, or every measure of allocation sees tables that the game does not make.
+- The mock's `xpcall` (`Tests/mock/00_core.lua`, the kit's since M28.3) must keep its arguments in variables, or every measure of allocation sees tables that the game does not make.
 - Four cases of `test_bus.lua` change: `Off` without a function, the number of errors kept, where a refused secret value is written, the first debug line.
 - It touches every path of a fight, so it comes after the tests in the game, alone in its release.

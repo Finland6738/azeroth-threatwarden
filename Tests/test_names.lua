@@ -307,7 +307,7 @@ describe("Name Surname on the screen, Name-Surname-Forever in the file (M18.16, 
 		local U = Mock.units
 		U.Add("rival", { name = "Dain", server = "Holt", hostile = true })
 		U.Get("rival").isPlayer = true
-		local text = CreateFrame("Frame"):CreateFontString()
+		local text = CreateFrame("Frame"):CreateFontString(nil, nil, "GameFontNormal")
 		U.SetToken("nameplate1", "rival")
 		truthy(Mock.ns.Compat.Plates.FillName(text, "nameplate1", "Unknown"))
 		eq(text:GetText(), "Dain Holt")

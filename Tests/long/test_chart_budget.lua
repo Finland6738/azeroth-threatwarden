@@ -6,8 +6,12 @@
 
 before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
 
-local FRAME, PIECE = 1000000, 150000
-local FRAMES = 15               -- for one chart (3 to 9 measured)
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- FRAME: 1 000 000; 852 000 -> 820 000. PIECE: 150 000; 64 000 -> 40 000. FRAMES, for one chart: 15; 9 -> 8.
+local FRAME, PIECE = 968000, 126000
+local FRAMES = 14
 
 before_boot(function(M)
 	M.WorkClock()      -- the drawing is a job of AzerothLib-Jobs-1.0, cut by its work

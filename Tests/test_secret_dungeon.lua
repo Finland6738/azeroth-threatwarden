@@ -1,5 +1,5 @@
 -- A dungeon as the owner's client answers it (2026-12-20): the GUIDs of the mobs secret, most threat reads secret (the
--- party's), the player's own readable or secret too, and a client ticker that is not a Lua table (Tests/mock/30_timers.lua).
+-- party's), the player's own readable or secret too, and a client ticker that is not a Lua table (Libs/AzerothKit/Mock/timers.lua).
 -- What an unreadable read shows is an UNKNOWN with its reason, never an empty plate, and the fight is recorded with it
 -- (ADR 0003, SPEC-10 §15.3, SPEC-05 §1.3). Nothing secret is used: the mock raises an error if it is.
 

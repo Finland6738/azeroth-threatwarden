@@ -14,7 +14,7 @@
 --   matches(text, pattern)    Lua pattern found in text
 --   raises(fn, pattern)       fn() must raise; with `pattern` the message must match it; returns the message
 --   fail(message)             fails the test
--- Every failure message carries the file and line of the assertion. A secret value of the mock (Tests/mock/05_secrets)
+-- Every failure message carries the file and line of the assertion. A secret value of the mock (Tests/mock/05_threat_secrets)
 -- is never looked into: compare it only through issecretvalue.
 local T = {}
 

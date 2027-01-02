@@ -96,7 +96,7 @@ describe("a cast (SPEC-10 §2.2, §7.1)", function()
 		eq(p.spell:GetText(), "Shadow Bolt")
 		for _, copy in ipairs(p.spellHalo) do eq(copy:GetText(), "Shadow Bolt", "the halo holds the name") end
 		eq(p.spellIcon:GetTexture(), 136197)
-		local timer = p.castBar._timer
+		local timer = Mock.Look(p.castBar).timer
 		notNil(timer, "the duration object went to SetTimerDuration")
 		eq(timer[1].duration, "cast")
 		eq(timer[2], Enum.StatusBarInterpolation.Immediate)
@@ -159,9 +159,9 @@ describe("a cast (SPEC-10 §2.2, §7.1)", function()
 		show("nameplate1", "orc")
 		begin("nameplate1", "orc")
 		local p = partsOf("nameplate1")
-		p.castBar._timer = nil
+		Mock.Forget(p.castBar, "timer")
 		fire("UNIT_SPELLCAST_DELAYED", "nameplate1")
-		notNil(p.castBar._timer, "the duration again")
+		notNil(Mock.Look(p.castBar).timer, "the duration again")
 		truthy(shownBar(p))
 		eq(R().stats.castUpdates, 1)
 	end)
@@ -200,11 +200,11 @@ describe("a channel", function()
 		local p = partsOf("nameplate2")
 		truthy(shownBar(p))
 		eq(p.spell:GetText(), "Drain")
-		eq(p.castBar._timer[1].duration, "channel")
-		eq(p.castBar._timer[3], Enum.StatusBarTimerDirection.RemainingTime, "a channel shrinks")
-		p.castBar._timer = nil
+		eq(Mock.Look(p.castBar).timer[1].duration, "channel")
+		eq(Mock.Look(p.castBar).timer[3], Enum.StatusBarTimerDirection.RemainingTime, "a channel shrinks")
+		Mock.Forget(p.castBar, "timer")
 		fire("UNIT_SPELLCAST_CHANNEL_UPDATE", "nameplate2")
-		notNil(p.castBar._timer)
+		notNil(Mock.Look(p.castBar).timer)
 		fire("UNIT_SPELLCAST_STOP", "nameplate2")   -- the STOP of a cast does not end a channel
 		truthy(shownBar(p))
 		finish("nameplate2", "boar", "UNIT_SPELLCAST_CHANNEL_STOP")
@@ -349,7 +349,7 @@ describe("can the cast be interrupted: the look of the bar (SPEC-10 §7.1, Q70, 
 			local p = partsOf("nameplate1")
 			truthy(shownBar(p))
 			for region, want in pairs({ [p.lock] = { 1, 0 }, [p.sign] = { 0, 1 } }) do
-				local alpha = region._alphaFromBoolean
+				local alpha = Mock.Look(region).alphaFromBoolean
 				notNil(alpha)
 				truthy(issecretvalue(alpha[1]), "the secret flag itself")
 				deepEq({ alpha[2], alpha[3] }, want)
@@ -357,7 +357,7 @@ describe("can the cast be interrupted: the look of the bar (SPEC-10 §7.1, Q70, 
 			local lr, lg, lb = Th().Color("plate-cast-locked")
 			local nr, ng, nb = Th().Color("plate-cast")
 			for _, region in ipairs({ p.castFill, p.square }) do
-				local colour = region._vertexFromBoolean
+				local colour = Mock.Look(region).vertexFromBoolean
 				notNil(colour)
 				truthy(issecretvalue(colour[1]))
 				near(colour[2].r, lr, 1e-6); near(colour[2].g, lg, 1e-6); near(colour[2].b, lb, 1e-6)
@@ -508,12 +508,12 @@ describe("the stopwatch: every tool that stops a cast is on cooldown (M18.9)", f
 		Mock.plates.Answer("orc", "lock", "secret")
 		local p = cast(false)
 		local r, g, b = Th().Color("plate-cast-cooling")
-		local other = p.castFill._vertexFromBoolean[3]
+		local other = Mock.Look(p.castFill).vertexFromBoolean[3]
 		near(other.r, r, 1e-6); near(other.g, g, 1e-6); near(other.b, b, 1e-6)
 		deepEq({ p.sign:GetTexCoord() }, { Mock.ns.Assets.IconCoords("stopwatch") })
 		Mock.Advance(2.2)
 		r, g, b = Th().Color("plate-cast")
-		other = p.castFill._vertexFromBoolean[3]
+		other = Mock.Look(p.castFill).vertexFromBoolean[3]
 		near(other.r, r, 1e-6); near(other.g, g, 1e-6); near(other.b, b, 1e-6)
 		deepEq({ p.sign:GetTexCoord() }, { Mock.ns.Assets.IconCoords("hand") })
 	end)
@@ -585,7 +585,7 @@ describe("secret and missing answers of a cast (NP-04, NP-05, ADR 0024)", functi
 		begin("nameplate1", "orc")
 		local p = partsOf("nameplate1")
 		truthy(shownBar(p))
-		truthy(issecretvalue(p.castBar._timer[1]))
+		truthy(issecretvalue(Mock.Look(p.castBar).timer[1]))
 		eq(Mock.plates.handed.SetTimerDuration, 1)
 		truthy(p.castBar:IsShown())
 		eq(Mock.ns.Bus.errorCount, 0)
@@ -658,14 +658,14 @@ describe("no OnUpdate (NP-15)", function()
 		begin("nameplate1", "orc")
 		local f = V().ForUnit("nameplate1")
 		local p = f.parts
-		for _, w in ipairs({ f, p.bar, p.over, p.cast, p.castBar }) do isNil(w._scripts.OnUpdate) end
+		for _, w in ipairs({ f, p.bar, p.over, p.cast, p.castBar }) do isNil(w:GetScript("OnUpdate")) end
 		local list = {}
 		local function walk(w)
 			list[#list + 1] = w
-			for _, child in ipairs(w._children or {}) do walk(child) end
+			for _, child in ipairs(Mock.Parts(w)) do walk(child) end
 		end
 		walk(f)
-		for _, w in ipairs(list) do isNil(w._scripts and w._scripts.OnUpdate) end
+		for _, w in ipairs(list) do isNil(Mock.Script(w, "OnUpdate")) end
 		truthy(#list >= 5)
 	end)
 end)
@@ -768,7 +768,7 @@ describe("the disc over the bars (SPEC-10 §7.1)", function()
 	local LAYERS = { BACKGROUND = 1, BORDER = 2, ARTWORK = 3, OVERLAY = 4, HIGHLIGHT = 5 }
 	local function rank(region)
 		local parent = region:GetParent()
-		return { parent:GetFrameLevel(), LAYERS[region._layer or "ARTWORK"], region._sublevel or 0 }
+		return { parent:GetFrameLevel(), LAYERS[region:GetDrawLayer() or "ARTWORK"], select(2, region:GetDrawLayer()) or 0 }
 	end
 	local function over(a, b, note)
 		local x, y = rank(a), rank(b)

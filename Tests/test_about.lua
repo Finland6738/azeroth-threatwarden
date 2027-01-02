@@ -59,7 +59,7 @@ describe("the Info page", function()
 		local edit = info.links.repo.edit
 		Mock.TypeInto(edit, "something else")
 		eq(edit:GetText(), "https://github.com/Finland6738/azeroth-threatwarden")
-		truthy(edit._highlighted)
+		truthy(Mock.Look(edit).highlight)
 	end)
 
 	it("says the licence, where the notices are and that it is a fan project", function()

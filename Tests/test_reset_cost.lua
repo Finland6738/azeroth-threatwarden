@@ -66,8 +66,8 @@ local function colours()
 		return type(colour) == "table" and table.concat(colour, " ") or tostring(colour)
 	end
 	local function walk(w)
-		out[w] = { text(w._texture), text(w._vertex), text(w._textColor) }
-		for _, child in ipairs(w._children or {}) do walk(child) end
+		out[w] = { text(Mock.Fill(w)), text(Mock.Look(w).vertexColor), text(Mock.Look(w).textColor) }
+		for _, child in ipairs(Mock.Parts(w)) do walk(child) end
 	end
 	walk(UIParent)
 	return out
@@ -80,7 +80,7 @@ local function sameColours(before, after, skip)
 		local now = after[w]
 		if now and not skip[w] then
 			compared = compared + 1
-			deepEq(now, was, "the colours of " .. tostring(w._type))
+			deepEq(now, was, "the colours of " .. tostring(w:GetObjectType()))
 		end
 	end
 	truthy(compared > 200, "widgets compared: " .. compared)
@@ -112,7 +112,7 @@ describe("a repaint", function()
 				local r, g, b, a = Th().Color(case.token, theme)
 				local want = rgba(r, g, b, (a or 1) * (case.alpha or 1))
 				local got
-				if case.kind == "fill" then got = case.region._texture else got = case.region._vertex end
+				if case.kind == "fill" then got = Mock.Fill(case.region) else got = Mock.Look(case.region).vertexColor end
 				eq(rgba(unpack(got)), want, theme .. " " .. case.kind .. " " .. tostring(case.token) .. " " .. tostring(case.alpha))
 			end
 		end

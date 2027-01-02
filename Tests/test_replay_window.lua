@@ -656,7 +656,7 @@ describe("the keys (Q19)", function()
 	it("never listens on a client without SetPropagateKeyboardInput", function()
 		boot(function(M)
 			M.features = ALL()
-			M.OnFilesLoaded(function() getmetatable(UIParent).__index.SetPropagateKeyboardInput = nil end)
+			M.OnFilesLoaded(function() M.RemoveMethod("SetPropagateKeyboardInput") end)
 		end)
 		local f = ready(fight())
 		falsy(f:IsKeyboardEnabled())
@@ -851,10 +851,10 @@ describe("the event list (SPEC-05 §5.4)", function()
 			local ink = row.focused and "on-secondary-container" or "text-3"
 			near((row.time:GetTextColor()), (Theme.Color(ink)), 1e-6)
 			near((row.icon:GetVertexColor()), (Theme.Color(row.focused and ink or row.iconToken)), 1e-6)
-			eq(row.mark._texture[4], row.focused and 1 or 0)
+			eq(Mock.Fill(row.mark)[4], row.focused and 1 or 0)
 			if row.focused then
 				focusedRows = focusedRows + 1
-				deepEq(row.back._texture, { Theme.Color("secondary-container") })
+				deepEq(Mock.Fill(row.back), { Theme.Color("secondary-container") })
 			end
 		end
 		eq(focusedRows, 1)

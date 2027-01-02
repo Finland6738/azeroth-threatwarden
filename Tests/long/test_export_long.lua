@@ -11,7 +11,11 @@ local UNITS, TICKS, STEP = 40, 750, 5
 
 -- No frame costs more than FRAME (SPEC-08 §8): a job fills the time of its frame, so 1.5 times the report's worst frame
 -- (SLICED, until M26.7) is no measure any more. The pieces are in Tests/long/test_export_budget.lua.
-local FRAME = 1000000
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- FRAME: 1 000 000; 864 000 -> 832 000.
+local FRAME = 968000
 -- What the first export may leave (the client's string table and buffers, which grew with the text, not the text
 -- itself: measured about 380 KB), and what three more of it may add.
 local LEFT_KB, REPEAT_KB = 768, 64

@@ -934,12 +934,12 @@ describe("where the labels go (SPEC-11 §12.4)", function()
 		for _ = 1, 3 do labels().Arrange() end
 		local cost = T.instructions(labels().Arrange)
 		T.log(("arrange 40 labels below: %d instructions"):format(cost))
-		truthy(cost <= 30000, "instructions: " .. cost)
+		truthy(cost <= 25900, "instructions: " .. cost)   -- M28.3: 30 000; main 19 000 -> now 14 900
 		set(PLACE, "bar")
 		for _ = 1, 3 do labels().Arrange() end
 		cost = T.instructions(labels().Arrange)
 		T.log(("arrange 40 labels in the bar: %d instructions"):format(cost))
-		truthy(cost <= 12000, "instructions: " .. cost)
+		truthy(cost <= 7900, "instructions: " .. cost)   -- M28.3: 12 000; main 6 100 -> now 2 000
 	end)
 end)
 
@@ -1051,12 +1051,12 @@ describe("diagnostics and cost (SPEC-11 §12.3)", function()
 		for _ = 1, 5 do G().Step() end
 		local cost = T.instructions(G().Step)
 		T.log(("one step, 8 members, every question: %d instructions"):format(cost))
-		truthy(cost <= 70000, "instructions: " .. cost)
+		truthy(cost <= 42000, "instructions: " .. cost)   -- M28.3: 70 000; main 61 800 -> now 33 800
 		far = false
 		for _ = 1, 5 do G().Step() end
 		cost = T.instructions(G().Step)
 		T.log(("one step, 8 members, positions: %d instructions"):format(cost))
-		truthy(cost <= 70000, "instructions: " .. cost)
+		truthy(cost <= 61700, "instructions: " .. cost)   -- M28.3: 70 000; main 17 700 -> now 9 400
 		far = true
 		for _ = 1, 6 do G().Step() end
 		local grown = math.huge
@@ -1096,6 +1096,6 @@ describe("diagnostics and cost (SPEC-11 §12.3)", function()
 		local changed = T.instructions(labels().Paint)
 		eq(labels().stats.draws - draws, 8)
 		T.log(("40 labels: paint %d instructions unchanged, %d after a step"):format(idle, changed))
-		truthy(changed <= 20000, "instructions: " .. changed)
+		truthy(changed <= 12400, "instructions: " .. changed)   -- M28.3: 20 000; main 11 700 -> now 4 100
 	end)
 end)

@@ -1205,6 +1205,8 @@ describe("the call icon in the list (M18.5, SPEC-10 §16.8)", function()
 
 	it("takes its room from the name's cell only: every other column stays", function()
 		local pull = withPlate()
+		-- the window as wide as the view asked for: a new height of the window lays the view out again at its width
+		Mock.ns.Window.frame:SetWidth(380)
 		open()
 		local w = row("loose")
 		isNil(w.call, "the tank holds it: no icon, nothing made")

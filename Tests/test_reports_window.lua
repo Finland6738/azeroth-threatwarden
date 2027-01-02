@@ -34,7 +34,7 @@ end
 
 local function drag(f, x, y)
 	Mock.RunScript(f.title, "OnDragStart", "LeftButton")
-	if f._moving then
+	if Mock.Moving(f) then
 		f:ClearAllPoints()
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
 	end
@@ -43,7 +43,7 @@ end
 
 local function resize(f, w, h)
 	Mock.RunScript(f.grip, "OnMouseDown", "LeftButton")
-	if f._sizing then f:SetSize(w, h) end
+	if Mock.Sizing(f) then f:SetSize(w, h) end
 	Mock.RunScript(f.grip, "OnMouseUp", "LeftButton")
 end
 

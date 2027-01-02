@@ -13,7 +13,11 @@ local FIGHTS = 20
 -- A frame of the comparison, a job since M26.6, may cost at most FRAME, the limit of one frame outside the ticks
 -- (docs/roadmap/M26-azeroth-lib.md, "What must not get slower"): a job fills the time of its frame, so the number of the
 -- time it was cut by rows (1.5 times the report's worst frame then, 585 000) is no measure any more.
-local FRAME = 1000000
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- FRAME: 1 000 000; 833 000 -> 829 000.
+local FRAME = 996000
 -- What a second comparison of the same twenty fights (all from the cache) may leave in memory.
 local REPEAT_KB = 256
 

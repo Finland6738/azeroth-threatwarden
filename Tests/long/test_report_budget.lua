@@ -7,8 +7,13 @@
 
 before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
 
-local FRAME, PIECE = 1000000, 150000
-local FRAMES = 30               -- the largest recording took 23, and 44 to 61 before M26.5
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- FRAME: 1 000 000, now 981 000. PIECE: 150 000; 59 000 -> 38 200. FRAMES: 30, three less now (the largest recording
+-- took 23, and 44 to 61 before M26.5).
+local FRAME, PIECE = 981000, 129200
+local FRAMES = 27
 
 -- As the recording of the fixtures: the addon as shipped, so the card, the drops and every switch are on.
 before_boot(function(M)
@@ -44,7 +49,7 @@ describe("the report of recordings at the limits as a job (M26.5, ADR 0022)", fu
 			for _ = 1, 10 do Mock.Advance(0.02, 0.02) end
 			local report
 			local worst = T.instructions(function() ns.Report.Build(s.id, function(r) report = r end) end, 1000)
-			truthy(worst < 20000, "nothing heavy in the frame that asks: " .. worst)
+			truthy(worst < 19000, "nothing heavy in the frame that asks: " .. worst)
 			local frames = 1
 			while not report do
 				worst = math.max(worst, T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000))

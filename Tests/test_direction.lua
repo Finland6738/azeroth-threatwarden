@@ -356,7 +356,7 @@ describe("the arc and its words (SPEC-11 §11.4, ui-style §3.14)", function()
 		on()
 		local Theme, Assets = Mock.ns.Theme, Mock.ns.Assets
 		truthy(frame().arc:IsShown())
-		deepEq(frame().arc._texCoord, { Assets.BehindCoords("careful") })
+		deepEq(Mock.Look(frame().arc).texCoord, { Assets.BehindCoords("careful") })
 		for _, theme in ipairs({ "nebula", "aurora", "warden" }) do
 			truthy(config():Set("account.settings.theme", theme))
 			local r, g, b = Theme.Color("near-careful", "nebula")
@@ -368,7 +368,7 @@ describe("the arc and its words (SPEC-11 §11.4, ui-style §3.14)", function()
 		end
 		first.behind = true
 		Mock.Advance(0.4)
-		deepEq(frame().arc._texCoord, { Assets.BehindCoords("may") })
+		deepEq(Mock.Look(frame().arc).texCoord, { Assets.BehindCoords("may") })
 		local r, g, b = Theme.Color("near-may", "nebula")
 		deepEq({ colour(frame().arc) }, { r, g, b, 1 })
 		-- the halo: four copies of each line, in the dark background
@@ -520,7 +520,7 @@ describe("diagnostics and cost", function()
 		D().Step()
 		local cost = T.instructions(D().Step)
 		T.log(("one step, 12 questions: %d instructions"):format(cost))
-		truthy(cost <= 10000, "instructions: " .. cost)
+		truthy(cost <= 7900, "instructions: " .. cost)   -- M28.3, the mock not counted: 10 000; main 4 800 -> now 2 700
 		local grown = math.huge
 		for _ = 1, 3 do
 			collectgarbage("collect")

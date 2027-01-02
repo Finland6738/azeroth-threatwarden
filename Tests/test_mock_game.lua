@@ -1,5 +1,5 @@
 -- The game parts of the mock client: units and groups (50_units.lua), combat (60_combat.lua), the threat API
--- (70_threat.lua) and secret values (05_secrets.lua). They pin the answers later tests build on (SPEC-01 §8.3,
+-- (70_threat.lua) and secret values (05_threat_secrets.lua). They pin the answers later tests build on (SPEC-01 §8.3,
 -- SPEC-08 §2 QA-03); the numbers the mock computes are assumptions until the M0 probe (see 70_threat.lua).
 
 -- A party of two others and one mob on the player's target and a nameplate.
@@ -238,7 +238,7 @@ describe("secret values", function()
 		eq(type(n), "number")
 		eq(type(b), "boolean")
 		eq(type(5), "number")
-		falsy(rawequal(n, Mock.Secret("number")))
+		falsy(Mock.Same(n, Mock.Secret("number")))
 	end)
 
 	it("raise on any use of them", function()
@@ -369,11 +369,11 @@ describe("nameplates (Tests/mock/57_nameplates.lua, M14.3)", function()
 		truthy(issecretvalue((UnitChannelInfo("nameplate1"))))
 		local bar = CreateFrame("StatusBar")
 		bar:SetTimerDuration(d, 0, 1)
-		local timer = bar._timer
+		local timer = Mock.Look(bar).timer
 		bar:SetTimerDuration(d, 0, 0)
-		truthy(bar._timer == timer, "rewritten in place")
+		truthy(Mock.Look(bar).timer == timer, "rewritten in place")
 		deepEq(timer, { d, 0, 0 })
-		eq(bar._timers, 2)
+		eq(Mock.Look(bar).timers, 2)
 	end)
 
 	it("answers a question secret, nil or failing when a test says so, and only for that unit", function()
@@ -528,13 +528,13 @@ describe("nameplates (Tests/mock/57_nameplates.lua, M14.3)", function()
 		f:SetScript("OnEvent", function(_, _, addon, fn) blamed[#blamed + 1] = addon .. " " .. fn end)
 		Mock.plates.BlockAlpha("combat")
 		unitFrame:SetAlpha(0.5)
-		eq(rawget(unitFrame, "_alpha"), 0.5, "out of combat")
+		eq(Mock.Alpha(unitFrame), 0.5, "out of combat")
 		Mock.combat.Enter()
 		unitFrame:SetAlpha(0)
-		eq(rawget(unitFrame, "_alpha"), 0.5, "blocked")
+		eq(Mock.Alpha(unitFrame), 0.5, "blocked")
 		deepEq(blamed, { "AzerothThreatwarden UnitFrame:SetAlpha()" })
 		Mock.plates.GameSetAlpha(unitFrame, 1)
-		eq(rawget(unitFrame, "_alpha"), 1, "the game's own code is never blocked")
+		eq(Mock.Alpha(unitFrame), 1, "the game's own code is never blocked")
 		Mock.combat.Leave()
 		raises(function() Mock.plates.BlockAlpha("sometimes") end, "BlockAlpha")
 	end)
@@ -776,5 +776,18 @@ describe("the range questions of the mock client (62_ranges.lua, M21.3)", functi
 		CheckInteractDistance("target", 3)
 		C_Item.IsItemInRange(8149, "target")
 		deepEq(Mock.ranges.inCombat, { "interact 3", "item 8149" }, "the log a test of RB-05 looks at")
+	end)
+end)
+
+describe("the count of instructions (Tests/lib/harness.lua)", function()
+	it("counts a work one instruction at a time as in blocks of 100", function()
+		local function work()
+			local x = 0
+			for i = 1, 3000 do x = x + i end
+			return x
+		end
+		local one, hundred = T.instructions(work, 1), T.instructions(work)
+		truthy(one >= 6000, "one at a time: " .. one)
+		truthy(math.abs(one - hundred) <= 0.1 * one, ("one at a time %d, in blocks of 100 %d"):format(one, hundred))
 	end)
 end)

@@ -125,7 +125,7 @@ describe("what the window says (SPEC-12 §2.4, PW-01, PW-02)", function()
 		eq(text(frame().category), "hypothesis")
 		eq(filled(), 3)
 		truthy(frame().icon:IsShown())
-		deepEq(frame().icon._texCoord, { Mock.ns.Assets.IconCoords("school-fire") })
+		deepEq(Mock.Look(frame().icon).texCoord, { Mock.ns.Assets.IconCoords("school-fire") })
 		eq(frame():GetWidth(), 320)
 		truthy(math.abs(frame():GetHeight() - 124) <= 6, "about 124: " .. frame():GetHeight())
 		eq(frame():GetFrameStrata(), "HIGH")
@@ -140,7 +140,7 @@ describe("what the window says (SPEC-12 §2.4, PW-01, PW-02)", function()
 			on()
 			hits(3, case[1])
 			eq(text(frame().foot), case[2] .. " · 3 hits in a row")
-			deepEq(frame().icon._texCoord, { Mock.ns.Assets.IconCoords(case[3]) })
+			deepEq(Mock.Look(frame().icon).texCoord, { Mock.ns.Assets.IconCoords(case[3]) })
 		end
 	end)
 
@@ -319,7 +319,7 @@ describe("the place and the size (SPEC-12 §2.4)", function()
 		on()
 		hits(3)
 		for _, screen in ipairs({ { 1920, 1080 }, { 1024, 576 } }) do
-			UIParent._width, UIParent._height = screen[1], screen[2]
+			UIParent:SetSize(screen[1], screen[2])
 			for _, corner in ipairs({ { -500, -500 }, { 5000, 5000 }, { -500, 5000 }, { 5000, -500 } }) do
 				set(POS, { point = "CENTER", relativePoint = "BOTTOMLEFT", x = corner[1], y = corner[2] })
 				for _, id in ipairs({ "small", "medium", "large" }) do
@@ -504,11 +504,11 @@ describe("the word in every language (SPEC-12 §2.4)", function()
 	-- The mock measures 6 points a character whatever the font: here the width follows the font's size, as if a
 	-- character were half an em (tools/check_fonts.py measures with the real fonts).
 	local function measure()
-		local Widget = getmetatable(UIParent).__index
-		local real = Widget.GetStringWidth
-		Widget.GetStringWidth = function(self)
-			local font = self._fontObject
-			if font and font._font then return Mock.TextWidth(self:GetText() or "") * font._font[2] / 12 end
+		local strings = Mock.ui.kinds.FontString.methods
+		local real = strings.GetStringWidth
+		strings.GetStringWidth = function(self)
+			local font = self:GetFontObject()
+			if font and font:GetFont() then return Mock.TextWidth(self:GetText() or "") * select(2, font:GetFont()) / 12 end
 			return real(self)
 		end
 	end
@@ -624,6 +624,7 @@ describe("the cost of a draw (SPEC-12 §2.3)", function()
 	local function cost(fn)
 		local debug = getfenv(0).debug
 		local n = 0
+		local debug = Mock.debug
 		debug.sethook(function()
 			local info = debug.getinfo(2, "S")
 			if info and info.source:find("^@AzerothThreatwarden") then n = n + 1 end
@@ -686,6 +687,7 @@ end
 describe("it always goes (SPEC-12 §2.4, Q160)", function()
 	it("is hidden at the deadline of its fade when the animation never says it finished", function()
 		on()
+		Mock.holdAnimations = true
 		hits(3)
 		Mock.Advance(2.6)                  -- hits stopped
 		Mock.Advance(1.6)                  -- the alert ends: the fade begins
@@ -932,10 +934,10 @@ describe("moving it with Shift whenever it is shown (SPEC-12 §2.4)", function()
 			inside()
 			near((centre()), x, 1e-6, id)
 		end
-		UIParent._width, UIParent._height = 1024, 576
+		UIParent:SetSize(1024, 576)
 		Mock.ns.Bus.Emit("DISPLAY_CHANGED")
 		inside()
-		UIParent._width, UIParent._height = 1920, 1080
+		UIParent:SetSize(1920, 1080)
 		Mock.ns.Bus.Emit("DISPLAY_CHANGED")
 		near((centre()), x, 1e-6)
 		near(select(2, centre()), y, 1e-6)
@@ -1043,6 +1045,7 @@ end)
 describe("/atw debug: the window", function()
 	it("says whether it is shown, how many times the deadline hid it and how many it was moved with Shift", function()
 		on()
+		Mock.holdAnimations = true   -- the fade's end never comes: the deadline hides it
 		hits(3)
 		contains(Mock.ns.Diagnostics.Report(), "pool window: shown, ")
 		contains(Mock.ns.Diagnostics.Report(), "(0 with Shift), 0 hidden by the deadline")

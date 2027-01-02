@@ -1005,7 +1005,7 @@ describe("the cost of the replay (SPEC-05 §5.2, ARC-06)", function()
 			local work = T.instructions(step, 1)
 			if work > worst then worst = work end
 		end
-		truthy(worst <= 2000, "instructions in a tick: " .. worst)
+		truthy(worst <= 1890, "instructions in a tick: " .. worst)   -- M28.3: 2 000; main 637 -> now 535
 	end)
 
 	it("changes `moment` only when the cursor passes something recorded", function()

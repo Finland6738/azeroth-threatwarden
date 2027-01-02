@@ -560,13 +560,13 @@ describe("the cost and the switch (RB-09, ARC-06)", function()
 		C_SpellBook.GetSpellBookItemType = function(slot) return 1, ids[slot], ids[slot] end
 		local spent = T.instructions(function() RB().Rebuild() end)
 		T.log(("a rebuild with 200 spells: about %d instructions"):format(spent))
-		truthy(spent <= 300000, tostring(spent))
+		truthy(spent <= 138200, tostring(spent))   -- M28.3: 300 000; main 273 500 -> now 111 700
 		-- without the types of the slots the game is asked about each spell too: the same limit
 		Mock.Remove("Enum.SpellBookItemType")
 		C_SpellBook.IsSpellKnown = function() return true end
 		spent = T.instructions(function() RB().Rebuild() end)
 		T.log(("the same without the types of the slots: about %d instructions"):format(spent))
-		truthy(spent <= 300000, tostring(spent))
+		truthy(spent <= 134900, tostring(spent))   -- M28.3: 300 000; main 278 800 -> now 113 700
 	end)
 
 	it("off: nothing is asked, and the band says off", function()

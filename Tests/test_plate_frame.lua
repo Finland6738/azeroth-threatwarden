@@ -34,7 +34,7 @@ end
 
 local function show(token, key, opts) return Mock.plates.Show(token, key, opts) end
 local function unitFrameOf(plate) return rawget(plate, "UnitFrame") end
-local function alphaOf(frame) return rawget(frame, "_alpha") end
+local function alphaOf(frame) return Mock.Alpha(frame) end
 local function setting(key, value)
 	local db = Mock.ns.Config.db.account.settings
 	db.plates = db.plates or {}
@@ -79,7 +79,7 @@ describe("the frame of a plate (SPEC-10 §4.3)", function()
 		truthy(f:IsShown())
 		truthy(V().ForUnit("nameplate1") == f)
 		eq(alphaOf(unitFrameOf(plate)), 0, "the game's unit frame hidden with its alpha")
-		truthy(rawget(unitFrameOf(plate), "_shown"), "never hidden with Hide")
+		truthy(Mock.IsShown(unitFrameOf(plate)), "never hidden with Hide")
 		eq(Mock.ns.Compat.Capability("plates"), "available")
 		noOtherTouch()
 	end)
@@ -556,7 +556,9 @@ describe("the cost (SPEC-10 §11)", function()
 	-- and turning on asks each enemy whether it casts, which took turning on to 492 000; the registry now asks its
 	-- questions through Compat.OwnUnit (its own tokens are not checked for secrecy again), so one second measures
 	-- 396 000 and turning on 422 000 (SPEC-10 §11).
-	local BUDGET = { instructions = 440000, bytes = 48, turnOn = 440000 }
+	-- M28.3: the mock is not counted, and the limits keep the room of main. One second: 440 000; 373 215 -> 160 480.
+	-- Turning on: 440 000; 423 100 -> 167 300.
+	local BUDGET = { instructions = 227200, bytes = 48, turnOn = 184200 }
 	local SECONDS = 20
 
 	before_boot(function(M)
@@ -589,6 +591,7 @@ describe("the cost (SPEC-10 §11)", function()
 
 	it("stays within two ticks of the monitor in work for one second of 40 plates", function()
 		forty()
+		Mock.QuietWidgets()   -- what is counted is the addon's work and not the mock's
 		second()
 		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
 		T.log(("one second of 40 plates: %.0f instructions (budget %d)"):format(work, BUDGET.instructions))
@@ -624,15 +627,8 @@ describe("the cost (SPEC-10 §11)", function()
 	-- The mock's SetVertexColor makes a table at each call (the fill of a cast bar is painted at each cast, M14.6):
 	-- written into place, as Tests/long/test_monitor_budget.lua does, so that what is counted is the addon's.
 	local function quietVertex()
-		local Widget = getmetatable(UIParent).__index
-		Widget.SetVertexColor = function(self, r, g, b, a)
-			local c = rawget(self, "_vertex")
-			if not c then
-				c = {}
-				self._vertex = c
-			end
-			c[1], c[2], c[3], c[4] = r, g, b, a or 1
-		end
+		Mock.Override("SetVertexColor", Mock.QuietColour("vertexColor"))
+		Mock.QuietWidgets()
 	end
 
 	it("allocates nothing after the warm-up", function()
@@ -677,7 +673,7 @@ describe("the cost (SPEC-10 §11)", function()
 		-- change, and EVERY plate has an advice with a threat tool (M15.7, one advice per plate), the 10 whose state
 		-- changes with another advice too: three ticks of the monitor in all (Q81). The data are measured by
 		-- Tests/long/test_plate_budget.lua, so the slots are written by hand here.
-		local THREE_TICKS = 660000
+		local THREE_TICKS = 409000   -- M28.3: 660 000; main 443 050 -> now 192 060, the mock not counted
 		before_boot(function(M) M.features = { plates = true, platethreat = true, multitarget = false } end)
 
 		local slots, ticks = {}, 0
@@ -711,6 +707,7 @@ describe("the cost (SPEC-10 §11)", function()
 
 		it("stays within three ticks of the monitor in work for one second of 40 plates", function()
 			setup()
+			Mock.QuietWidgets()
 			threatSecond()
 			local work = T.instructions(function() for _ = 1, SECONDS do threatSecond() end end) / SECONDS
 			T.log(("one second of 40 plates with the threat: %.0f instructions (budget %d)"):format(work, THREE_TICKS))
@@ -722,42 +719,14 @@ describe("the cost (SPEC-10 §11)", function()
 			setup()
 			quietVertex()
 			-- the mock's SetTexCoord makes a table at each call (the pill's icon at each of the 10 state changes)
-			local Widget = getmetatable(UIParent).__index
-			Widget.SetTexCoord = function(self, a, b, c, d)
-				local t = rawget(self, "_texCoord")
-				if not t then
-					t = {}
-					self._texCoord = t
-				end
-				t[1], t[2], t[3], t[4] = a, b, c, d
-			end
+			Mock.Override("SetTexCoord", Mock.QuietTexCoord)
 			-- and its SetPoint (a point set again is written into place: the mock's own record is not the addon's)
-			Widget.SetPoint = function(self, point, relativeTo, relativePoint, x, y)
-				if type(relativeTo) == "number" then relativeTo, relativePoint, x, y = nil, nil, relativeTo, relativePoint end
-				local points = self._points
-				local at = #points + 1
-				for i = 1, #points do
-					if points[i][1] == point then at = i break end
-				end
-				local p = points[at]
-				if not p then
-					p = {}
-					points[at] = p
-				end
-				p[1], p[2], p[3], p[4], p[5] = point, relativeTo or self._parent, relativePoint or point, x or 0, y or 0
-			end
+			Mock.Override("SetPoint", Mock.QuietPoint)
 			-- and the duration object the game hands out for a tool's cooldown (a plate that appears with a tool asks it)
 			local duration = C_Spell.GetSpellCooldownDuration(25302, true)
 			C_Spell.GetSpellCooldownDuration = function() return duration end
 			-- and its SetTextColor (the advice takes the badge's colour at each change)
-			Widget.SetTextColor = function(self, r, g, b, a)
-				local c = rawget(self, "_textColor")
-				if not c then
-					c = {}
-					self._textColor = c
-				end
-				c[1], c[2], c[3], c[4] = r, g, b, a or 1
-			end
+			Mock.Override("SetTextColor", Mock.QuietColour("textColor"))
 			for _ = 1, 3 do threatSecond() end
 			local grown = math.huge
 			for _ = 1, 3 do
@@ -778,7 +747,7 @@ describe("the cost (SPEC-10 §11)", function()
 	describe("with the threat and the call icons (M18.5, SPEC-10 §16.12)", function()
 		-- The second of §15.9 as above, plus the call icons: all 40 plates have one, 10 of them move to another icon
 		-- (the collision rule) and 10 advice lines come or go, which moves their icons. The three ticks stay (§16.12).
-		local THREE_TICKS = 660000
+		local THREE_TICKS = 402100   -- M28.3: 660 000; main 455 935 -> now 198 125, the mock not counted
 		before_boot(function(M)
 			M.features = { plates = true, platethreat = true, callicons = true, multitarget = false }
 		end)
@@ -821,6 +790,7 @@ describe("the cost (SPEC-10 §11)", function()
 
 		it("stays within three ticks of the monitor in work for one second of 40 plates", function()
 			setup()
+			Mock.QuietWidgets()
 			callSecond()
 			local work = T.instructions(function() for _ = 1, SECONDS do callSecond() end end) / SECONDS
 			T.log(("one second of 40 plates with call icons: %.0f instructions (budget %d)"):format(work, THREE_TICKS))
@@ -846,6 +816,7 @@ describe("the cost (SPEC-10 §11)", function()
 		setting("enabled", true)   -- the frames are made and the hooks set once (the warm-up)
 		setting("enabled", false)
 		Mock.plates.Quiet(true)
+		Mock.QuietWidgets()
 		local work = T.instructions(function() setting("enabled", true) end)
 		T.log(("turning on with 40 plates: %d instructions (budget %d)"):format(work, BUDGET.turnOn))
 		truthy(work <= BUDGET.turnOn, "instructions: " .. work)

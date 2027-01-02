@@ -15,7 +15,11 @@ local UNITS, TICKS, STEP = 40, 750, 5     -- 30 000 rows, one tick every 5 tenth
 -- SPEC-05 §4.7 proposed 2 000 000 instructions for a view of the whole session at 30 000 rows. M5.2 measured about
 -- 132 000 with the six default series and 884 000 with all 40 units, 0 bytes once warm; computing the model of such a
 -- session is about 2.5 million, in slices. The budget stays the proposal.
-local BUDGET = { instructions = 2000000, bytes = 512 }
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- BUDGET: 2 000 000; 1 100 -> 1 000.
+local BUDGET = { instructions = 1999900, bytes = 512 }
 
 before_boot(function(M)
 	M.WorkClock()      -- a build is a job of AzerothLib-Jobs-1.0, cut by its work (M26.4)
@@ -89,8 +93,9 @@ end)
 -- The Threat Replay over the same session (SPEC-05 §5.2, M5.4). The tick moves the cursor and, when it passes a
 -- recorded moment, finds it by binary search: its work does not grow with the session. M5.2 proposed nothing for the
 -- detail; M5.4 measures it and bounds it, because the window reads it again at every recorded moment.
-local TICK_BUDGET = { instructions = 2000, bytes = 64 }
-local DETAIL_BUDGET = { instructions = 60000, bytes = 64 }
+-- M28.3, as BUDGET above. A tick: 2 000; 852 -> 750. A detail: 60 000; 25 910 -> 25 890.
+local TICK_BUDGET = { instructions = 1898, bytes = 64 }
+local DETAIL_BUDGET = { instructions = 59980, bytes = 64 }
 
 describe("the cost of a replay at the row limit (SPEC-05 §5.2, ARC-06)", function()
 	before_boot(function(M)
@@ -169,7 +174,8 @@ end)
 -- The build of the model in slices (SPEC-05 §4.2, ADR 0022, ARC-07) over sessions at the row limit whose rows are
 -- unknown (secret), with and without a change of target every second tick (#179): no frame over FRAME, the budget of
 -- Tests/long/test_frame_budget.lua.
-local FRAME = 1000000
+-- M28.3, as BUDGET above: 1 000 000; 834 000 -> 811 000.
+local FRAME = 977000
 
 describe("the build of the timeline in frames, rows unknown (#179)", function()
 	before_boot(function(M)
@@ -234,7 +240,8 @@ end)
 
 -- The recordings at the limits of Tests/fixtures/v1_1_0/common.lua (M26.4): the same model as v1.1.0, in at most FRAMES
 -- frames; and nothing between two looks at the clock over PIECE, from the decoding to the result.
-local FRAMES, PIECE = 20, 150000
+-- M28.3, as BUDGET above. FRAMES: 20, three less now. PIECE: 150 000; 62 700 -> 40 300.
+local FRAMES, PIECE = 17, 127600
 
 describe("the timeline of recordings at the limits as a job (M26.4, ADR 0022)", function()
 	before_boot(function(M)
@@ -263,7 +270,7 @@ describe("the timeline of recordings at the limits as a job (M26.4, ADR 0022)", 
 			for _ = 1, 10 do Mock.Advance(0.02, 0.02) end
 			local model
 			local worst = T.instructions(function() ns.Timeline.Build(s.id, function(m) model = m end) end, 1000)
-			truthy(worst < 20000, "nothing heavy in the frame that asks: " .. worst)
+			truthy(worst < 19000, "nothing heavy in the frame that asks: " .. worst)
 			local frames = 1
 			while not model do
 				worst = math.max(worst, T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000))

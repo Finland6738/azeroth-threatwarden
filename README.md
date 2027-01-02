@@ -359,8 +359,8 @@ The game cannot run in a test, so the addon runs on a simulated one
 
 - **4,744 offline tests** in the quick suite (109 files, all passing on `main`), plus 14 files of long scenarios, run
   the real addon code on Lua 5.1 through
-  [lupa](https://github.com/scoder/lupa), on a mock client of 20 modules: frames, timers, units, threat, secret values,
-  nameplates, spells, combat, raid frames and taint.
+  [lupa](https://github.com/scoder/lupa), on the mock client of `azeroth-kit` (frames, timers, secret values, widgets)
+  with our own parts of the game on top: units, threat, nameplates, spells, combat, raid frames and taint.
 - **Scripted fights** (`Tests/lib/fight.lua`) describe who has how much threat and when, the tank's death, a mob that
   vanishes or changes GUID.
 - **Long scenarios** (`Tests/long/`, 14 files) run hours of combat ticks in a 40-player raid, recording with the store at

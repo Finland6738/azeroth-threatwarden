@@ -6,8 +6,12 @@
 -- against the frame. As for the monitor (SPEC-01 §5.1) the game functions are constant answers, so what is measured is the
 -- addon: the mock's own search of a unit and its log are not its cost. Offline numbers: the cost in the game is P10's.
 
-local BUDGET = { instructions = 110000, bytes = 48 }
-local FRAME = 1000000
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- BUDGET: 110 000; 88 170 -> 52 838. FRAME: 1 000 000; 376 900 -> 157 300.
+local BUDGET = { instructions = 74600, bytes = 48 }
+local FRAME = 780400
 local STEPS = 50
 
 local function PX() return Mock.ns.Proximity end
@@ -174,8 +178,8 @@ describe("the draw of the panel with every row changing (SPEC-11 §13.3)", funct
 		end
 		for _ = 1, 4 do change() end
 		local work = T.instructions(function() for _ = 1, STEPS do change() end end) / STEPS
-		T.log(("the panel, five rows changed: %.0f instructions a draw (budget 60000)"):format(work))
-		truthy(work <= 60000, "instructions: " .. work)
+		T.log(("the panel, five rows changed: %.0f instructions a draw (budget 56600)"):format(work))
+		truthy(work <= 56600, "instructions: " .. work)   -- M28.3: 60 000; 9 870 -> 6 490
 	end)
 end)
 
@@ -208,9 +212,9 @@ describe("the draw of the panel with the buttons of the click (SPEC-11 §13.3)",
 			end
 		end) / STEPS
 		eq(target.stats.written, written + 5 * STEPS)
-		T.log(("the panel with five buttons: %.0f instructions a draw, %.0f with every name changing (budget 60000)"):format(
+		T.log(("the panel with five buttons: %.0f instructions a draw, %.0f with every name changing (budget 55600)"):format(
 			idle, work))
-		truthy(work <= 60000, "instructions: " .. work)
+		truthy(work <= 55600, "instructions: " .. work)   -- M28.3: 60 000; 10 332 -> 5 936
 		eq(#Mock.errors, 0)
 	end)
 end)

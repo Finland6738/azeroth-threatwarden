@@ -835,6 +835,6 @@ describe("the cost (SPEC-12 §1.7)", function()
 		end
 		T.log("one crowd control, event and message: " .. worst .. " instructions (the mock's frame: " .. mock .. ")")
 		eq(#sent(), 41)
-		truthy(worst <= 5000, worst)
+		truthy(worst <= 2230, worst)   -- M28.3, the mock not counted: 5 000; main 4 595 -> now 1 825
 	end)
 end)

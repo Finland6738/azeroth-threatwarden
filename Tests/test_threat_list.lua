@@ -636,6 +636,7 @@ describe("nothing on screen without a locale key, with the monitor", function()
 				rest = rest:gsub("[%d%p%s]", "")
 				if rest ~= "" and rest ~= "?" then bad[#bad + 1] = widget_:GetText() end
 			end
+			if not widget_.GetChildren then return end   -- a text or a texture has no parts of its own
 			for _, child in ipairs({ widget_:GetChildren() }) do walk(child) end
 			for _, region in ipairs({ widget_:GetRegions() }) do walk(region) end
 		end

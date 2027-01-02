@@ -19,7 +19,11 @@
 -- Tests/lib/raid.lua does), so that what is measured is the addon. The handlers of the module are called directly
 -- (PlateThreat.Tick, PlateThreat.Pass, PlateThreat.Handle): the registry's own work is SPEC-10 §11's.
 
-local BUDGET = { instructions = 220000, bytes = 48 }
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- 220 000; 179 700 -> 121 740 (with advice and pet).
+local BUDGET = { instructions = 162000, bytes = 48 }
 local SECONDS = 20
 
 local function PT() return Mock.ns.PlateThreat end
@@ -145,6 +149,7 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 	end
 
 	it("costs no more than one tick of the monitor and allocates nothing after the warm-up", function()
+		Mock.QuietWidgets()   -- what is measured is the addon: the mock's setters make no table
 		forty(true, 20)   -- the player a tank holding half of them
 		for _ = 1, 10 do second() end
 		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
@@ -173,6 +178,7 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 	end)
 
 	it("with an advice on every plate (WARNING, ten flipping to DANGER) stays within the same budget", function()
+		Mock.QuietWidgets()   -- what is measured is the addon: the mock's setters make no table
 		forty(false, 0)
 		-- What is measured is Data/PlateThreat.lua's work (SPEC-10 §15.9): the drawing of the advice on 40 plates, with a
 		-- tool each, is measured by Tests/test_plate_frame.lua, so the module's call to draw a plate does nothing here.
@@ -208,6 +214,7 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 	-- The plates without a badge are the ones whose combat is asked again at each tick (SPEC-10 §15.9): all 39, with the
 	-- player on no list, half of them out of combat.
 	it("with no plate on whose list the player is, the combat asked again, stays within the same budget", function()
+		Mock.QuietWidgets()   -- what is measured is the addon: the mock's setters make no table
 		local tick = PT().Tick
 		forty(false, 0)
 		UnitDetailedThreatSituation = function() return nil end
@@ -247,6 +254,7 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 	-- With a pet every plate is also asked whether its mob is on it (Y3 of the Coach, SPEC-04 §11.3): the same second,
 	-- same budget.
 	it("with an advice on every plate and a pet out stays within the same budget", function()
+		Mock.QuietWidgets()   -- what is measured is the addon: the mock's setters make no table
 		forty(false, 0)
 		Mock.pet.Summon{ key = "wolf" }
 		Mock.ns.PlateBadges.Update = function() end
@@ -276,6 +284,7 @@ describe("the limit of the data with the call icons (SPEC-10 §16.12, M18.4)", f
 	before_boot(function(M) M.features.callicons = true end)
 
 	it("with ten loose mobs and ten changes of holder a second stays within the same budget", function()
+		Mock.QuietWidgets()   -- what is measured is the addon: the mock's setters make no table
 		local pull = Fight.new{
 			player = { class = "MAGE", role = "DAMAGER" },
 			party = { { key = "other", class = "WARRIOR", role = "TANK" } },

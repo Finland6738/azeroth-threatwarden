@@ -12,7 +12,7 @@ local function drag(layout, pos)
 	local f = F()
 	local bar = f.titles[layout]
 	Mock.RunScript(bar, "OnDragStart", "LeftButton")
-	local moving = f._moving
+	local moving = Mock.Moving(f)
 	if moving and pos then
 		f:ClearAllPoints()
 		f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
@@ -24,7 +24,7 @@ end
 local function pull(w, h)
 	local f = F()
 	Mock.RunScript(f.grip, "OnMouseDown", "LeftButton")
-	local sizing = f._sizing
+	local sizing = Mock.Sizing(f)
 	if sizing then f:SetSize(w, h) end
 	Mock.RunScript(f.grip, "OnMouseUp", "LeftButton")
 	return sizing
@@ -84,7 +84,7 @@ describe("the window at login", function()
 
 	it("is made of ordinary frames only, with no template", function()
 		local function walk(frame)
-			isNil(frame._template)
+			isNil(Mock.Template(frame))
 			for _, child in ipairs({ frame:GetChildren() }) do walk(child) end
 		end
 		walk(F())
@@ -217,7 +217,7 @@ describe("moving and resizing", function()
 	it("saves the position when the title bar is released", function()
 		truthy(drag("compact", { "TOPLEFT", "TOPLEFT", 40, -60 }))
 		deepEq(ui().pos, { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 40, y = -60 })
-		falsy(F()._moving)
+		falsy(Mock.Moving(F()))
 	end)
 
 	it("saves its size, within its limits", function()
@@ -230,10 +230,10 @@ describe("moving and resizing", function()
 
 	it("does neither while locked, hides the grip and shows the closed lock", function()
 		local bar = F().titles.compact
-		local open = { bar.lock.icon._texCoord[1], bar.lock.icon._texCoord[3] }
+		local open = { Mock.Look(bar.lock.icon).texCoord[1], Mock.Look(bar.lock.icon).texCoord[3] }
 		bar.lock:Click()
 		eq(ui().locked, true)
-		ne(bar.lock.icon._texCoord[1] .. ":" .. bar.lock.icon._texCoord[3], open[1] .. ":" .. open[2])
+		ne(Mock.Look(bar.lock.icon).texCoord[1] .. ":" .. Mock.Look(bar.lock.icon).texCoord[3], open[1] .. ":" .. open[2])
 		falsy(F().grip:IsShown())
 		falsy(drag("compact", { "TOPLEFT", "TOPLEFT", 40, -60 }))
 		falsy(pull(420, 300))
@@ -249,7 +249,7 @@ describe("moving and resizing", function()
 		local f = F()
 		Mock.RunScript(f.titles.compact, "OnDragStart")
 		f:Hide()
-		falsy(f._moving)
+		falsy(Mock.Moving(f))
 	end)
 
 	it("applies a scale and keeps a moved window where it is", function()

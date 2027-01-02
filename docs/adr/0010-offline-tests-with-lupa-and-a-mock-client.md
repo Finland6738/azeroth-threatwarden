@@ -77,3 +77,24 @@ game's time; the tests that measure the frames of long work ask for it. `Tests/t
 
 *2026-12-31*: the quick tests no longer run at every publication: `tools/ship_step.py` runs them only when the owner says
 yes ([ADR 0006](0006-git-flow-and-automated-shipping.md)).
+
+## Update (2027-01-02, M28.3): the mock client is the kit's, with our domains on top
+
+The common part of the mock client (the Lua of the client, secrets, clock, timers, frames, textures, fonts, controls, animations,
+input) is the one of `azeroth-kit` ([ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md),
+[ADR 0044](0044-the-kit-enters-fetched-not-loaded-and-not-shipped.md)): the harness builds it from the fetched copy, which is never
+edited here, and our copies of it are deleted. `Tests/mock/` keeps what only this addon needs (threat, units, nameplates, ranges,
+spells, tactics, raid frames, pets, combat, taint and secure frames) and, in `00_kit.lua`, `05_threat_secrets.lua`,
+`20_widgets.lua` and `40_player.lua`, the places where our tests ask for something else than the kit gives; each says why.
+
+1. The runner stays ours. The kit's runs only `Tests/test_*.lua` and `.py` on its own client in a strict environment: it does not load
+   this addon by its TOC, and has no `Tests/long/`, `--long` or `--real-widths`.
+2. The addon runs in the plain globals of Lua, where a missing name is nil as in the game. The tables of the client made by the kit and
+   its widgets stay strict: a method the client has and the mock does not is an error, not nil.
+3. A test asks a widget through its getters, through `Mock.Look(widget)` or through the helpers of `20_widgets.lua`, not by reading
+   fields of the mock.
+4. The instructions that run in the mock client are not counted, by `T.instructions` and by the work clock: in the game a method of a
+   widget is C code and runs no Lua instruction. A budget speaks of the addon and its libraries, and measures the same on either mock.
+   With the mock out of the count, each instruction limit was lowered to keep the room it had while the mock was counted.
+
+Where the two clients differ, and what is asked of the kit, is in [M28](../roadmap/M28-the-kit.md).

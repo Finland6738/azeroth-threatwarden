@@ -22,7 +22,7 @@ local function size() return { SF():GetSize() } end
 local function drag(pos)
 	local f = SF()
 	Mock.RunScript(f.title, "OnDragStart", "LeftButton")
-	local moving = f._moving
+	local moving = Mock.Moving(f)
 	if moving and pos then
 		f:ClearAllPoints()
 		f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
@@ -34,7 +34,7 @@ end
 local function pull(w, h)
 	local f = SF()
 	Mock.RunScript(f.grip, "OnMouseDown", "LeftButton")
-	local sizing = f._sizing
+	local sizing = Mock.Sizing(f)
 	if sizing and w then f:SetSize(w, h) end
 	Mock.RunScript(f.grip, "OnMouseUp", "LeftButton")
 	return sizing
@@ -53,7 +53,7 @@ local function lines(widget)
 end
 
 local function isGear(button)
-	deepEq(button.icon._texCoord, { ATW().Assets.IconCoords("gear") })
+	deepEq(Mock.Look(button.icon).texCoord, { ATW().Assets.IconCoords("gear") })
 end
 
 describe("the gear of the title bar", function()
@@ -371,11 +371,11 @@ describe("the Settings window: the player's place and size", function()
 		SW().Open()
 		Mock.RunScript(SF().title, "OnDragStart")
 		SW().Close()
-		falsy(SF()._moving)
+		falsy(Mock.Moving(SF()))
 		SW().Open()
 		Mock.RunScript(SF().grip, "OnMouseDown")
 		SW().Close()
-		falsy(SF()._sizing)
+		falsy(Mock.Sizing(SF()))
 	end)
 end)
 
@@ -413,7 +413,7 @@ describe("the Settings window: Esc, combat and read-only data", function()
 	it("is made of ordinary frames only, with no template", function()
 		SW().Open()
 		local function walk(frame)
-			isNil(frame._template)
+			isNil(Mock.Template(frame))
 			for _, child in ipairs({ frame:GetChildren() }) do walk(child) end
 		end
 		walk(SF())
@@ -574,7 +574,13 @@ describe("the cards in one column or two", function()
 		SW().Open()
 		pull(900, 420)
 		local f = view().settings
-		f.page.scroll:SetHeight(348)
+		-- held by one point, so that the height is the one given: two points would give it from the window
+		local scroll = f.page.scroll
+		local width, point, to, toPoint, x, y = scroll:GetWidth(), scroll:GetPoint(1)
+		scroll:ClearAllPoints()
+		scroll:SetPoint(point, to, toPoint, x, y)
+		scroll:SetSize(width, 348)
+		eq(scroll:GetHeight(), 348)
 		f.page:ScrollTo(f.combatCard)
 		eq(f.page.scroll:GetVerticalScroll(), math.min(f.page.height - 348, f.combatCard.y))
 	end)

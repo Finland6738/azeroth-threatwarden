@@ -28,7 +28,7 @@ local function icon(el) return (el and el.shown and el.region:IsShown()) and el.
 
 -- The badge's word, state, and the colour of the fill and the icon's coordinates.
 local function badgeLook(badge)
-	local coords = rawget(badge.icon, "_texCoord")
+	local coords = Mock.Look(badge.icon).texCoord
 	return { state = badge:GetState(), word = badge.label:GetText(), fill = { badge.fill:GetVertexColor() }, icon = coords }
 end
 

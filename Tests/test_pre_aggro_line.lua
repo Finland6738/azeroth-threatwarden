@@ -127,8 +127,9 @@ describe("the pre-aggro line (SPEC-07 §9.6)", function()
 		open()
 		-- the client bounds GetStringWidth by a width set before; the mock's ignores it
 		line().text.GetStringWidth = function(self)
-			local n = #(self._text or "") * 6
-			if self._width and self._width > 0 then return math.min(n, self._width) end
+			local n = #(self:GetText() or "") * 6
+			local width = Mock.GivenWidth(self)
+			if width and width > 0 then return math.min(n, width) end
 			return n
 		end
 		V():Layout(300, 220)

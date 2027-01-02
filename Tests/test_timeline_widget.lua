@@ -81,7 +81,10 @@ end
 
 -- A widget of `width` x `height` showing `m`; the plot is 32 narrower than the widget.
 local function widget(m, opts, width, height)
-	local w = TL().Widget(CreateFrame("Frame", nil, UIParent), opts or { legend = true, lanes = true })
+	local parent = CreateFrame("Frame", nil, UIParent)
+	parent:SetAllPoints()
+	local w = TL().Widget(parent, opts or { legend = true, lanes = true })
+	w:SetPoint("TOPLEFT")   -- a frame with no place has no rectangle, and the pointer is read against it
 	w:SetModel(m)
 	w:Layout(width or 532, height or 260)
 	return w
@@ -114,8 +117,8 @@ local function yOf(t) local _, _, _, _, y = t:GetPoint(1); return -y end
 
 -- The pointer over time `t` of the widget.
 local function pointAt(w, t)
-	Mock.cursor.x = TL().X(t, w.a, w.b, w.plot.width)
-	Mock.cursor.y = 10
+	Mock.cursor.x = w.hit:GetLeft() + TL().X(t, w.a, w.b, w.plot.width)
+	Mock.cursor.y = w.hit:GetBottom() + 10
 end
 local function script(w, name, ...) Mock.RunScript(w.hit, name, ...) end
 local function hover(w, t)
@@ -292,7 +295,7 @@ describe("the chart of a fight in values (§4.2–§4.5)", function()
 		truthy(back:GetWidth() < TL().NARROW_BAND)
 		truthy(stripe:GetWidth() < back:GetWidth())
 		truthy(xOf(stripe) > xOf(back) and xOf(stripe) + stripe:GetWidth() < xOf(back) + back:GetWidth())
-		isNil(stripe._horizTile and true or nil)
+		isNil(Mock.Look(stripe).horizTile and true or nil)
 	end)
 
 	it("draws the grid, the 100 % line and the recorded thresholds", function()
@@ -532,7 +535,7 @@ describe("colours (ui-style 3.5, ADR 0015)", function()
 					notNil(r.token, r.kind)
 					local er, eg, eb = Th().Color(r.token, theme)
 					local cr, cg, cb
-					if type(r._texture) == "table" then cr, cg, cb = r._texture[1], r._texture[2], r._texture[3]
+					if type(Mock.Fill(r)) == "table" then cr, cg, cb = Mock.Fill(r)[1], Mock.Fill(r)[2], Mock.Fill(r)[3]
 					else cr, cg, cb = r:GetVertexColor() end
 					near(cr, er, 1e-6, theme .. " " .. r.kind)
 					near(cg, eg, 1e-6, theme .. " " .. r.kind)
@@ -542,7 +545,7 @@ describe("colours (ui-style 3.5, ADR 0015)", function()
 			end
 			truthy(checked > 150, tostring(checked))
 			for _, overlay in ipairs({ w.cursor, w.selected, w.hover }) do
-				near(overlay._texture[1], (Th().Color(overlay.token, theme)), 1e-6)
+				near(Mock.Fill(overlay)[1], (Th().Color(overlay.token, theme)), 1e-6)
 			end
 		end
 		-- a region reused for something else takes its new colour, and the old one does not come back
@@ -553,7 +556,7 @@ describe("colours (ui-style 3.5, ADR 0015)", function()
 		for i = 1, w.textures.used do
 			local r = w.textures.list[i]
 			local er = Th().Color(r.token, "aurora")
-			local cr = type(r._texture) == "table" and r._texture[1] or r:GetVertexColor()
+			local cr = type(Mock.Fill(r)) == "table" and Mock.Fill(r)[1] or r:GetVertexColor()
 			near(cr, er, 1e-6, r.kind)
 		end
 	end)
@@ -757,7 +760,7 @@ end)
 describe("without Line regions", function()
 	before_boot(function(M)
 		M.features = ON()
-		getmetatable(UIParent).__index.CreateLine = nil
+		Mock.RemoveMethod("CreateLine")
 	end)
 
 	it("shows dots and bars, estimates as sparse dots, and says so", function()
@@ -964,7 +967,7 @@ describe("the pointer (§4.8)", function()
 		deepEq(of(got, "select"), { { "select", 200, 800 } })
 		eq(#of(got, "seek"), 0)
 		deepEq(w.selection, { 200, 800 })
-		eq(select(2, w.selected:GetVertexColor()) and w.selected._texture[4], 0.15)
+		eq(select(2, w.selected:GetVertexColor()) and Mock.Fill(w.selected)[4], 0.15)
 		contains(table.concat(Tip().Lines(), "\n"), "Selection 0:20.0 to 1:20.0")
 		contains(table.concat(Tip().Lines(), "\n"), L().TIMELINE_CLEAR_HINT)
 		script(w, "OnMouseUp", "RightButton")

@@ -6,8 +6,12 @@
 
 before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
 
-local FRAME, PIECE = 1000000, 150000
-local FRAMES = 30               -- for one recording
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- FRAME: 1 000 000, now 992 000. PIECE: 150 000, now 149 000. FRAMES, for one recording: 30, one less now.
+local FRAME, PIECE = 992000, 149000
+local FRAMES = 29
 
 before_boot(function(M)
 	M.WorkClock()      -- the summaries are a job of AzerothLib-Jobs-1.0, cut by its work

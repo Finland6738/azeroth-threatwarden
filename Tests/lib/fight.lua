@@ -50,7 +50,7 @@ Pull.__index = Pull
 local VERBS = { "start", "stop", "threat", "add", "drop", "aggro", "taunt", "die", "vanish", "newGUID", "token",
 	"target", "role", "outcome", "secrets", "answer", "clearAnswers", "silent", "event", "call" }
 
--- The three probe outcomes of SPEC-03 §1.1, as the secrecy of the mock client (Tests/mock/05_secrets.lua).
+-- The three probe outcomes of SPEC-03 §1.1, as the secrecy of the mock client (Tests/mock/05_threat_secrets.lua).
 Fight.OUTCOMES = { "values", "state", "none" }
 local OUTCOME_SECRETS = {
 	values = { values = false, state = false },

@@ -362,7 +362,7 @@ describe("why a function cannot be used (SPEC-03 §8.6)", function()
 	-- A function that works has everything it needs working: no reason of one is hidden from those that hang on it.
 	it("never lets a function work without those it needs, and agrees with the parts of Vigilwarden", function()
 		local rows = FT().LIST
-		math.randomseed(23)
+		Mock.Seed(23)
 		for round = 1, 150 do
 			for _, row in ipairs(rows) do
 				C():Batch(function() C():Set(row.path, math.random(5) > 1) end)
@@ -572,7 +572,7 @@ describe("with the featuretoggles switch off (the code up to v0.22.0)", function
 			local function walk(w)
 				if w.IsShown and not w:IsShown() then return end
 				if w.GetText and w:GetText() then texts[#texts + 1] = w:GetText() end
-				for _, child in ipairs(w._children or {}) do walk(child) end
+				for _, child in ipairs(Mock.Parts(w)) do walk(child) end
 			end
 			walk(UIParent)
 			return { events = Mock.AllEvents(), ticks = Mock.ns.Scheduler.Active(),

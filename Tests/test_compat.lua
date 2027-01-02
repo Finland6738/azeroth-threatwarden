@@ -1137,7 +1137,7 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 	local UNKNOWN = { r = 0.7, g = 0.5, b = 1, a = 1 }
 	local function PL() return C().Plates end
 	local function bar() return CreateFrame("StatusBar") end
-	local function text() return bar():CreateFontString() end
+	local function text() return bar():CreateFontString(nil, nil, "GameFontNormal") end
 	local function texture() return bar():CreateTexture() end
 
 	it("fills readable parts with the game's answers", function()
@@ -1150,10 +1150,10 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		eq(t:GetText(), "Orc Grunt")
 		local cast, spell, icon = bar(), text(), texture()
 		deepEq({ PL().FillCast(cast, "nameplate1", "cast") }, { true, nil })
-		eq(cast._timer[2], Enum.StatusBarInterpolation.Immediate)
-		eq(cast._timer[3], Enum.StatusBarTimerDirection.ElapsedTime)
+		eq(Mock.Look(cast).timer[2], Enum.StatusBarInterpolation.Immediate)
+		eq(Mock.Look(cast).timer[3], Enum.StatusBarTimerDirection.ElapsedTime)
 		deepEq({ PL().FillCast(cast, "nameplate2", "channel") }, { true, nil })
-		eq(cast._timer[3], Enum.StatusBarTimerDirection.RemainingTime, "a channel empties")
+		eq(Mock.Look(cast).timer[3], Enum.StatusBarTimerDirection.RemainingTime, "a channel empties")
 		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "cast") }, { true, nil })
 		eq(spell:GetText(), "Fireball")
 		eq(icon:GetTexture(), 135812)
@@ -1199,7 +1199,7 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		deepEq({ PL().FillLock(look, "nameplate1", "cast", LOCKED, NORMAL, UNKNOWN) }, { nil, "secret" })
 		local line = texture()
 		truthy(PL().ShowInterruptible(line, "nameplate1", "cast"))
-		deepEq({ line._alphaFromBoolean[2], line._alphaFromBoolean[3] }, { 0, 1 }, "hidden for a cast that cannot be interrupted")
+		deepEq({ Mock.Look(line).alphaFromBoolean[2], Mock.Look(line).alphaFromBoolean[3] }, { 0, 1 }, "hidden for a cast that cannot be interrupted")
 		deepEq({ PL().FillTapped(fill, "nameplate1", LOCKED, NORMAL) }, { nil, "secret" })
 		deepEq(Mock.plates.handed, { SetMinMaxValues = 1, SetValue = 1, SetText = 5, SetTimerDuration = 1,
 			SetTexture = 1, SetAlphaFromBoolean = 3, SetVertexColorFromBoolean = 3 })
@@ -1214,10 +1214,10 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 			Mock.plates.Answer("orc", "marker", nil)
 			deepEq({ PL().FillMarker(plain, "nameplate1") }, { true, nil })
 			local column, row = (index - 1) % 4, index > 4 and 1 or 0
-			deepEq(plain._texCoord, { column / 4, (column + 1) / 4, row / 4, (row + 1) / 4 }, "marker " .. index)
+			deepEq(Mock.Look(plain).texCoord, { column / 4, (column + 1) / 4, row / 4, (row + 1) / 4 }, "marker " .. index)
 			Mock.plates.Answer("orc", "marker", "secret")
 			deepEq({ PL().FillMarker(hidden, "nameplate1") }, { true, "secret" })
-			deepEq(hidden._texCoord, plain._texCoord, "secret marker " .. index)
+			deepEq(Mock.Look(hidden).texCoord, Mock.Look(plain).texCoord, "secret marker " .. index)
 		end
 		deepEq(Mock.plates.handed, { SetSpriteSheetCell = 8 }, "handed to this method only")
 		truthy(issecretvalue((hidden:GetTexCoord())), "its coordinates are secret from now on")
@@ -1246,7 +1246,7 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		GetRaidTargetIndex = real
 		deepEq({ PL().FillMarker(nil, "nameplate1") }, { false, "no-widget" })
 		deepEq({ PL().FillMarker(t, Mock.Secret("string")) }, { false, "no-unit" })
-		isNil(t._texCoord, "never drawn")
+		isNil(Mock.Look(t).texCoord, "never drawn")
 		deepEq(Mock.plates.handed, {})
 	end)
 
@@ -2198,7 +2198,7 @@ describe("the buttons that target a mob (M21.8, SPEC-11 §10)", function()
 		isNil(why)
 		falsy(b:IsShown())
 		truthy(b:GetParent() == UIParent)
-		deepEq(b._clicks, { "LeftButtonUp" })
+		deepEq(Mock.Look(b).clicksGiven, { "LeftButtonUp" })
 		eq(b:GetAttribute("type"), "macro")
 		eq(b:GetAttribute("macrotext"), "")
 		eq(b:GetAttribute("useOnKeyDown"), false)
@@ -2257,7 +2257,7 @@ describe("an event for one unit (Compat.UnitEvent, M24.3, SPEC-12 §1.7)", funct
 		eq(#seen, 3)
 		eq(seen[1][1], "player")
 		eq(seen[1][2], 2)
-		truthy(rawequal(seen[2][2], secret))
+		truthy(Mock.Same(seen[2][2], secret))
 		eq(seen[3].n, 2)
 	end)
 

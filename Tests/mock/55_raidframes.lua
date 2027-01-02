@@ -165,18 +165,21 @@ function hooksecurefunc(a, b, c)
 	return plainHook(a, b, c)
 end
 
--- Widgets anchored or parented to a frame of the game.
-local Widget = getmetatable(UIParent).__index
-local setPoint, setAllPoints, setParent = Widget.SetPoint, Widget.SetAllPoints, Widget.SetParent
-function Widget:SetPoint(point, relativeTo, ...)
-	if raidFrames.IsFrame(relativeTo) then log(defs[relativeTo].name, "anchored to") end
-	return setPoint(self, point, relativeTo, ...)
+-- Widgets anchored or parented to a frame of the game: logged, and left where they were (these frames are no widgets of
+-- the kit).
+local region = Mock.ui.ScriptRegion.methods
+local setPoint, setAllPoints, setParent = region.SetPoint, region.SetAllPoints, region.SetParent
+function region.SetPoint(self, point, ...)
+	local relativeTo = ...
+	if raidFrames.IsFrame(relativeTo) then log(defs[relativeTo].name, "anchored to") return end
+	return setPoint(self, point, ...)
 end
-function Widget:SetAllPoints(relativeTo)
-	if raidFrames.IsFrame(relativeTo) then log(defs[relativeTo].name, "anchored to") end
-	return setAllPoints(self, relativeTo)
+function region.SetAllPoints(self, ...)
+	local relativeTo = ...
+	if raidFrames.IsFrame(relativeTo) then log(defs[relativeTo].name, "anchored to") return end
+	return setAllPoints(self, ...)
 end
-function Widget:SetParent(parent)
+function region.SetParent(self, parent)
 	if raidFrames.IsFrame(parent) then
 		log(defs[parent].name, "parented to")
 		return

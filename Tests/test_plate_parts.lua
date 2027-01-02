@@ -73,7 +73,7 @@ describe("a hostile enemy (SPEC-10 §7.1)", function()
 		truthy(p.bar:IsShown())
 		isColour(p.fill, "plate-hostile")
 		eq(p.fill:GetTexture(), Parts().BAR_TEXTURE)
-		local r, g, b, a = p.back:GetTexture()[1], p.back:GetTexture()[2], p.back:GetTexture()[3], p.back:GetTexture()[4]
+		local r, g, b, a = Mock.Fill(p.back)[1], Mock.Fill(p.back)[2], Mock.Fill(p.back)[3], Mock.Fill(p.back)[4]
 		local er, eg, eb, ea = Th().Color("plate-back")
 		near(r, er, 1e-6); near(g, eg, 1e-6); near(b, eb, 1e-6); near(a, ea, 1e-6)
 		eq(ea, .80)
@@ -114,7 +114,7 @@ describe("a hostile enemy (SPEC-10 §7.1)", function()
 		local long = partsOf(show("nameplate1", "long"))
 		eq(long.name:GetWidth(), 140)
 		for _, copy in ipairs(long.nameHalo) do eq(copy:GetWidth(), 140) end
-		eq(partsOf(show("nameplate2", "orc")).name:GetWidth(), 0)
+		isNil(Mock.GivenWidth(partsOf(show("nameplate2", "orc")).name))
 	end)
 
 	it("follows UNIT_HEALTH, UNIT_MAXHEALTH, UNIT_NAME_UPDATE and UNIT_LEVEL", function()
@@ -190,7 +190,7 @@ describe("the colour (SPEC-10 §2.2, §8)", function()
 		entity("orc").classification = "elite"
 		local p = partsOf(show("nameplate1", "orc"))
 		for _, region in ipairs({ p.fill, p.icon }) do
-			local handed = region._vertexFromBoolean
+			local handed = Mock.Look(region).vertexFromBoolean
 			notNil(handed)
 			truthy(issecretvalue(handed[1]), "the secret flag itself, never read")
 			local tr, tg, tb = Th().Color("plate-tapped")
@@ -208,7 +208,7 @@ describe("the colour (SPEC-10 §2.2, §8)", function()
 		local p = partsOf(show("nameplate1", "orc"))
 		entity("orc").reaction = 4
 		Mock.Fire("UNIT_FACTION", "nameplate1")
-		near(p.fill._vertexFromBoolean[3].r, (Th().Color("plate-neutral")), 1e-6)
+		near(Mock.Look(p.fill).vertexFromBoolean[3].r, (Th().Color("plate-neutral")), 1e-6)
 	end)
 
 	it("follows the palette and keeps the colours in every theme", function()
@@ -235,7 +235,7 @@ describe("a secret health, name and tapped flag (NP-04, ADR 0024)", function()
 		truthy(issecretvalue(p.bar:GetValue()))
 		truthy(issecretvalue(p.name:GetText()))
 		for _, copy in ipairs(p.nameHalo) do truthy(issecretvalue(copy:GetText())) end
-		eq(p.name:GetWidth(), 0, "a secret name is not measured")
+		isNil(Mock.GivenWidth(p.name), "a secret name is not measured")
 		truthy(p.bar:IsShown())
 		falsy(p.hatch:IsShown(), "a secret health is a known health")
 		eq(p.name:GetFontObject(), Th().Font("PlateName"))
@@ -347,7 +347,7 @@ describe("the classification (SPEC-10 §6, §7.1)", function()
 			return
 		end
 		truthy(p.icon:IsShown()); truthy(p.disc:IsShown()); truthy(p.ring:IsShown())
-		deepEq(p.icon._texCoord, coords(name))
+		deepEq(Mock.Look(p.icon).texCoord, coords(name))
 		local r, g, b = p.icon:GetVertexColor()
 		local fr, fg, fb = p.fill:GetVertexColor()
 		deepEq({ r, g, b }, { fr, fg, fb }, "the icon in the bar's colour")
@@ -394,17 +394,17 @@ describe("the raid marker (SPEC-10 §7.1)", function()
 		local p = partsOf(show("nameplate1", "orc"))
 		truthy(p.marker:IsShown())
 		eq(p.marker:GetTexture(), "Interface\\TargetingFrame\\UI-RaidTargetingIcons")
-		deepEq(p.marker._texCoord, { 0.5, 0.75, 0, 0.25 })
+		deepEq(Mock.Look(p.marker).texCoord, { 0.5, 0.75, 0, 0.25 })
 		entity("orc").marker = 6
 		Mock.Fire("RAID_TARGET_UPDATE")
-		deepEq(p.marker._texCoord, { 0.25, 0.5, 0.25, 0.5 })
+		deepEq(Mock.Look(p.marker).texCoord, { 0.25, 0.5, 0.25, 0.5 })
 		entity("orc").marker = nil
 		Mock.Fire("RAID_TARGET_UPDATE")
 		falsy(p.marker:IsShown())
 		entity("orc").marker = 8
 		Mock.Fire("RAID_TARGET_UPDATE")
 		truthy(p.marker:IsShown())
-		deepEq(p.marker._texCoord, { 0.75, 1, 0.25, 0.5 })
+		deepEq(Mock.Look(p.marker).texCoord, { 0.75, 1, 0.25, 0.5 })
 	end)
 
 	local function cell(index)
@@ -413,7 +413,7 @@ describe("the raid marker (SPEC-10 §7.1)", function()
 	end
 	local function isMark(p, index, note)
 		eq(p.marker:IsShown(), index ~= nil, note)
-		if index then deepEq(p.marker._texCoord, cell(index), note) end
+		if index then deepEq(Mock.Look(p.marker).texCoord, cell(index), note) end
 	end
 	-- Nothing of the plate holds a secret: the parts' own fields (the widgets keep what the game gave them).
 	local function holdsNothing(p)
@@ -504,8 +504,8 @@ describe("the raid marker (SPEC-10 §7.1)", function()
 			deepEq({ point, at, x, y }, { "RIGHT", "LEFT", -2, 0 }, key)
 			truthy(to == p.name)
 			-- above the bars' frames, and above the disc (ARTWORK) on the same frame: a short name brings it near the left edge
-			eq(p.marker._layer, "OVERLAY")
-			eq(p.disc._layer, "ARTWORK")
+			eq(p.marker:GetDrawLayer(), "OVERLAY")
+			eq(p.disc:GetDrawLayer(), "ARTWORK")
 			truthy(p.marker:GetParent() == p.disc:GetParent())
 			truthy(p.marker:GetParent():GetFrameLevel() > p.bar:GetFrameLevel(), key)
 			-- and above the cast bar, which the first cast makes (M18.9)
@@ -548,7 +548,7 @@ describe("the target's line (SPEC-10 §2.2)", function()
 
 	local function accent(p)
 		local r, g, b = Th().Color("accent")
-		local t = p.target:GetTexture()
+		local t = Mock.Fill(p.target)
 		near(t[1], r, 1e-6); near(t[2], g, 1e-6); near(t[3], b, 1e-6)
 	end
 

@@ -74,9 +74,14 @@ Run them without `-I` when lupa is installed with `--user`: isolated mode hides 
 
 - A test file is `Tests/test_<name>.lua` (`describe`, `it`, `before_boot`; each test starts on a fresh client). Long
   scenarios go in `Tests/long/`.
-- `Tests/mock/` imitates the client, one area per file, and cites the dump entries it follows. A new API is added there
-  after checking the dump; what the dump does not say (what a function returns in a given case) is marked as an
-  assumption.
+- The client the tests run on is the mock client of `azeroth-kit` (`AzerothThreatwarden/Libs/AzerothKit/Mock`, fetched
+  with `python -I -X utf8 tools/kit.py fetch` and never edited here: its facts about the client are in its
+  `docs/client-facts.md`), with the parts of the game this addon needs in `Tests/mock/`, one area per file. A file there
+  cites the dump entries it follows, and says why where it takes the place of the kit. A new API of the game is added
+  there after checking the dump; what the dump does not say (what a function returns in a given case) is marked as an
+  assumption. A new widget method belongs in the kit: ask for it there (the list is in `docs/roadmap/M28-the-kit.md`).
+- A test asks a widget through its getters, through `Mock.Look(widget)` for what has none, or through the helpers of
+  `Tests/mock/20_widgets.lua`; it never reads the fields of the mock.
 - `Tests/lib/fight.lua` scripts a pull (who has how much threat when, the tank's death, a mob that vanishes or changes
   GUID).
 

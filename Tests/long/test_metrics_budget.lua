@@ -7,8 +7,13 @@
 
 before_boot(function(M) M.reports = true end)   -- the folder of the reports is loaded (ADR 0043)
 
-local FRAME, PIECE = 1000000, 150000
-local FRAMES = 30               -- for one recording's metrics
+-- M28.3: the count leaves the mock client out, so each limit was lowered to keep the room above the measured value
+-- that it had on main, where the mock was counted (2027-01-02: old limit; main -> now, of the measure with the least
+-- room).
+-- FRAME: 1 000 000, now 981 000. PIECE: 150 000; 56 300 -> 38 200. FRAMES, for one recording's metrics: 30, three
+-- less now.
+local FRAME, PIECE = 981000, 131900
+local FRAMES = 27
 
 before_boot(function(M)
 	M.WorkClock()      -- a build is a job of AzerothLib-Jobs-1.0, cut by its work
@@ -57,7 +62,7 @@ end
 local function pump(start)
 	local result
 	local worst = T.instructions(function() start(function(r) result = r end) end, 1000)
-	truthy(worst < 20000, "nothing heavy in the frame that asks: " .. worst)
+	truthy(worst < 19000, "nothing heavy in the frame that asks: " .. worst)
 	local frames = 1
 	while not result do
 		worst = math.max(worst, T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000))

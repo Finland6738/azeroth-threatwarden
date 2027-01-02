@@ -6,7 +6,8 @@ Usage: python -X utf8 Tests/run_tests.py [filter] [-v] [--long] [--real-widths] 
   filter   run only the tests whose "file > group > test" name contains this text (case-insensitive)
   -v       print a traceback under every failure
   --real-widths  the mock measures a text with the advance widths of the addon's own fonts (Tests/mock/21_font_metrics.lua)
-           instead of 6 pt a character (also AZTW_REAL_WIDTHS=1); the widths of the game's fonts are not known offline
+           instead of the kit's half of the height a character (also AZTW_REAL_WIDTHS=1); the widths of the game's fonts are
+           not known offline
   --long   also run the long scenarios of Tests/long/ (the same as the environment variable AZTW_LONG=1); they
            run only by hand, no workflow does it (ADR 0010)
   --jobs N how many test files run at the same time, each in a process of its own (Tests/parallel.py); the default leaves
@@ -14,8 +15,8 @@ Usage: python -X utf8 Tests/run_tests.py [filter] [-v] [--long] [--real-widths] 
 Exit code: 0 all tests passed, 1 a test failed, a worker process ended without its result, or no test ran, 2 the harness
 could not start (lupa or libraries missing, bad TOC, unknown option), 130 interrupted.
 
-What it does (ADR 0010): reads AzerothThreatwarden.toc, follows every embeds.xml / Include / Script, loads the mock
-client (Tests/mock/*.lua), then the files of the addon in TOC order exactly like the client (each file gets the addon
+What it does (ADR 0010): reads AzerothThreatwarden.toc, follows every embeds.xml / Include / Script, builds the mock
+client of azeroth-kit (Libs/AzerothKit/Mock) with this addon's domains on top (Tests/mock/*.lua), then the files of the addon in TOC order exactly like the client (each file gets the addon
 name and one private table), restores the SavedVariables and fires ADDON_LOADED; then each module of MODULES the same
 way (its own TOC, name and private table, then its ADDON_LOADED; ADR 0026, a test can leave one out with Mock.addons), but
 those with ## LoadOnDemand: 1, which wait for C_AddOns.LoadAddOn as in the client (ADR 0036, Tests/mock/41_addons.lua);
@@ -24,8 +25,8 @@ With more than one job this process first loads every test file to count its tes
 new Lua state, the files with the most tests first (almost all the time of a test is building its client): what a file measures
 cannot depend on the others, and a process that does not answer for exactly the counted tests is a failure. The output is printed in
 the order of the files, whole. A filter that matches one file runs it here. The Ace3, LibDataBroker and LibDBIcon libraries
-are the real ones from AzerothThreatwarden/Libs/ (tools/fetch_libs.py downloads them; this script runs it when they are
-missing). Last, Tests/new_locale.py checks in a temporary copy that a new language is one file and one TOC line
+are the real ones from AzerothThreatwarden/Libs/ (tools/fetch_libs.py downloads them and azeroth-kit; this script runs
+it when they are missing). Last, Tests/new_locale.py checks in a temporary copy that a new language is one file and one TOC line
 (filter "new language" to run only that), and Tests/check_runner.py that this runner fails when it must (filter "test runner").
 """
 import json
@@ -47,6 +48,8 @@ ADDON_DIR = os.path.join(ROOT, ADDON_NAME)
 MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden", "AzerothThreatwarden_News",
            "AzerothThreatwarden_Legend", "AzerothThreatwarden_Reports"]
 LUPA_PINNED = "2.8"
+# The mock client of azeroth-kit (ADR 0044, M28.3): fetched with the libraries, read only.
+KIT_MOCK = os.path.join(ADDON_DIR, "Libs", "AzerothKit", "Mock")
 # The Forever API dump is optional: with it the mock rejects event names the client does not have (ADR 0002).
 API_DUMP = os.environ.get("AZTW_API_DUMP") or os.path.join(os.path.dirname(ROOT), "WoW-Addons", "docs", "api.json")
 
@@ -167,13 +170,16 @@ def b(text):
 def prepare(flt, verbose, long_runs, real_widths):
     """Everything a Lua state needs to run the tests, as plain data: a worker gets it on its standard input."""
     fields, plan, missing = build_plan()
-    if missing and any("Libs" in split_path(rel(m)) for m in missing):
+    kit_missing = not os.path.isfile(os.path.join(KIT_MOCK, "client.lua"))
+    if kit_missing or missing and any("Libs" in split_path(rel(m)) for m in missing):
         print("Libraries are missing: running tools/fetch_libs.py")
         sys.stdout.flush()
         result = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(ROOT, "tools", "fetch_libs.py")])
         if result.returncode != 0:
             die("Could not fetch the libraries. Run: python -I -X utf8 tools/fetch_libs.py")
         fields, plan, missing = build_plan()
+        if not os.path.isfile(os.path.join(KIT_MOCK, "client.lua")):
+            die(f"{rel(KIT_MOCK)} is missing. Run: python -I -X utf8 tools/kit.py fetch")
     modules = []
     for name in MODULES:
         module_fields, module_plan, module_missing = build_plan(name)
@@ -240,6 +246,7 @@ def new_harness(setup, test_files):
     cfg = lua.table_from({
         b"addonName": b(ADDON_NAME),
         b"root": b(ROOT),
+        b"kitMock": b(KIT_MOCK),
         b"assertPath": b(os.path.join(HERE, "lib", "assert.lua")),
         b"fightPath": b(os.path.join(HERE, "lib", "fight.lua")),
         b"raidPath": b(os.path.join(HERE, "lib", "raid.lua")),

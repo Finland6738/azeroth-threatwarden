@@ -5,10 +5,12 @@
 -- Two Lua "worlds" live in one Lua 5.1 state (lupa.lua51):
 --   * the harness (this file, the assertion library, the test files' own helpers) runs in the real globals;
 --   * the "game" (mock client, the libraries, the addon) runs in the table E, its global environment, via setfenv.
+-- The mock client is the one of azeroth-kit (Libs/AzerothKit/Mock, fetched and never edited here, ADR 0044) with the
+-- domains of this addon on top (Tests/mock/*.lua, M28.3).
 -- Booting empties E in place and fills it again, so a test that holds `_G` or `Mock` keeps a valid reference, while a
 -- value copied out of the game before a reload goes stale, as it would after a real /reload.
 --
--- Boot order, as the client does it: the mock client, the setups of the test, the libraries and the addon files in TOC
+-- Boot order, as the client does it: the mock client (the kit's, then Tests/mock), the setups of the test, the libraries and the addon files in TOC
 -- order (each called with the addon name and one private table, Mock.ns), the SavedVariables, ADDON_LOADED,
 -- PLAYER_LOGIN, PLAYER_ENTERING_WORLD.
 --
@@ -46,27 +48,64 @@ local H = {
 
 local E, Mock = {}, {}
 H.E, H.Mock = E, Mock
+H.debug, H.type, H.tostring, H.rawequal, H.randomseed = debug, type, tostring, rawequal, math.randomseed
 
 local T = assert(loadstring(cfg.readfile(cfg.assertPath), "@Tests/lib/assert.lua"))()
 
+-- The plain Lua names the test files see while no client is built (testEnv, below).
 local STD_GLOBALS = {
 	"assert", "error", "ipairs", "pairs", "next", "pcall", "xpcall", "select", "tonumber", "tostring", "type", "unpack",
 	"rawget", "rawset", "rawequal", "setmetatable", "getmetatable", "getfenv", "setfenv", "collectgarbage", "newproxy",
 }
 
--- The count of the Lua VM instructions, for T.instructions and for the work clock (Mock.WorkClock, Tests/mock/10_clock.lua).
+-- The count of the Lua VM instructions, for T.instructions and for the work clock (Mock.WorkClock, Tests/mock/00_kit.lua).
 -- Lua 5.1 hooks one thread at a time, so every coroutine of the game gets the hook in use when it is made, and the wrapper
 -- that does it is there before the libraries load: one that keeps coroutine.create and resume for itself
--- (AzerothLib-Jobs-1.0) would otherwise run uncounted. The hook's own instructions count towards the next block, so both
--- hooks below have the same four (an upvalue read, added to, written, the return): 4 in each block of 100, in every count.
+-- (AzerothLib-Jobs-1.0) would otherwise run uncounted.
+--
+-- The mock client is not counted (M28.3): in the game a method of a widget or a function of the client is C code and
+-- runs no Lua instruction, so a budget speaks of the addon and its libraries whatever the mock client costs. A block of
+-- instructions that ends in a file of Mock/ (the kit's) or of Tests/mock/ is left out. Each hook sets itself again as it
+-- ends, for 3 instructions less than a block (its return is one more): a block holds 96 instructions of 100, as it
+-- did when the hook's own four were in it, so a count means what it meant. A block of 1 to 3 is not set again: one
+-- instruction at a time is counted exactly, and a count under 1 would take the hook away.
 local CLOCK_STEP = 100                                 -- the grain of the work clock: 1/2000 ms
 local work = 0                                         -- instructions counted before the count that runs
 local measured, measureStep = 0, 0                     -- the blocks of the T.instructions that runs, and their size
 local threads = setmetatable({}, { __mode = "k" })     -- the game's coroutines
 local hookNow, stepNow                                 -- the hook every thread has now (nil: none)
 
-local function clockHook() work = work + 100 end       -- CLOCK_STEP, as a constant of the code
-local function measureHook() measured = measured + 1 end
+local getinfo, sethook = debug.getinfo, debug.sethook
+-- getinfo gives a new table at each call: what the hooks make is kept apart, and the collectgarbage of the game and of the
+-- tests (H.boot) does not count it. A measure of bytes collects, stops the collector and reads the count twice.
+local gc = collectgarbage
+local hookKB = 0                                       -- made by the hooks since the last full collection
+local function countOfGame(option, argument)
+	if option == "count" then return gc("count") - hookKB end
+	if option == nil or option == "collect" then hookKB = 0 end
+	return gc(option, argument)
+end
+local ofMock = setmetatable({}, { __index = function(t, source)
+	local mock = (source:find("Mock/", 1, true) or source:find("Tests/mock/", 1, true)) ~= nil
+	t[source] = mock
+	return mock
+end })
+
+local function clockHook()
+	local before = gc("count")
+	local mock = ofMock[getinfo(2, "S").source]
+	hookKB = hookKB + gc("count") - before
+	if not mock then work = work + CLOCK_STEP end
+	sethook(clockHook, "", CLOCK_STEP - 3)
+end
+
+local function measureHook()
+	local before = gc("count")
+	local mock = ofMock[getinfo(2, "S").source]
+	hookKB = hookKB + gc("count") - before
+	if not mock then measured = measured + 1 end
+	if measureStep > 3 then sethook(measureHook, "", measureStep - 3) end   -- a count under 1 takes the hook away
+end
 
 -- The thread that runs is set last and unset first, so that the arming itself is not counted.
 local function arm(hook, step)
@@ -99,6 +138,20 @@ local function loadChunk(path, display, env)
 	setfenv(chunk, env or E)
 	return chunk
 end
+
+-- The builder of the kit's mock client: buildKit(Mock, E) empties both tables and fills them. It gives the game copies of
+-- the plain Lua library as it was before the first client (the kit changes the methods of strings, for the whole state).
+local function plainLibrary()
+	local plain = copyTable(_G)
+	for _, name in ipairs({ "string", "table", "math", "coroutine", "os", "debug" }) do plain[name] = copyTable(_G[name]) end
+	plain._G = _G
+	return plain
+end
+local kitHost = { lua = plainLibrary(), prefix = "" }
+function kitHost.read(path) return readSource(cfg.root .. "/" .. path) end
+function kitHost.readMock(name) return readSource(cfg.kitMock .. "/" .. name) end
+function kitHost.list() error("Mock.List is not used in this repository", 2) end
+local buildKit = assert(loadstring(kitHost.readMock("client.lua"), "@Libs/AzerothKit/Mock/client.lua"))(kitHost)
 
 -- SavedVariables as the client writes them: a table literal per variable. Functions and userdata cannot be saved (the
 -- client drops them silently; the harness fails, because it is always a bug in the addon, and a secret value of the mock
@@ -208,14 +261,10 @@ function H.boot(opts)
 	opts = opts or {}
 	local world = opts.carry and Mock.world or {}
 
-	setmetatable(E, nil)
-	for k in pairs(E) do rawset(E, k, nil) end
-	for k in pairs(Mock) do Mock[k] = nil end
+	buildKit(Mock, E)   -- empties both first: who holds `_G` or `Mock` keeps a good reference
+	E.collectgarbage = countOfGame
 	Mock.world = world
 
-	E._G = E
-	for _, name in ipairs(STD_GLOBALS) do E[name] = _G[name] end
-	E.string, E.table, E.math, E.coroutine = copyTable(string), copyTable(table), copyTable(math), copyTable(coroutine)
 	if hookNow ~= measureHook then arm(nil) end
 	for thread in pairs(threads) do threads[thread] = nil end
 	local create = E.coroutine.create
@@ -244,7 +293,7 @@ function H.boot(opts)
 	function Mock.OnFilesLoaded(fn) filesLoaded[#filesLoaded + 1] = fn end
 
 	for _, setup in ipairs(opts.setups or {}) do setup(Mock) end
-	-- the client's own fonts follow its language, which a setup may have changed (Tests/mock/20_frames.lua)
+	-- the client's own fonts follow its language, which a setup may have changed (Tests/mock/20_widgets.lua)
 	if Mock.ApplyClientFonts then Mock.ApplyClientFonts() end
 	-- Mock.world.measureMemory (a setup): the Lua state in KB before the files of the addon and its libraries load, and
 	-- after the login (Mock.memory, through /reload too).
@@ -414,6 +463,7 @@ function H.logout()
 		if value ~= nil then saved[name] = serialize(value, name) end
 	end
 	Mock.world.savedText = saved
+	Mock.world.now = Mock.Now() / 1e6   -- the clock of the next client goes on from here (Tests/mock/00_kit.lua)
 	return saved
 end
 
@@ -431,6 +481,7 @@ function H.relog(away, change)
 	local saved = H.logout()
 	Mock.StepClock(away or 0)
 	if change then change() end
+	Mock.world.now = Mock.Now() / 1e6
 	H.boot({ carry = true, saved = saved })
 	Mock.savedText = saved
 end
@@ -502,7 +553,7 @@ local function checkErrors()
 	if errors and #errors > 0 then
 		local extra = #errors > 1 and (" (+" .. (#errors - 1) .. " more)") or ""
 		error("Lua error caught by the client's error handler" .. extra .. ": " .. errors[1].message .. "\n"
-			.. errors[1].trace, 0)
+			.. errors[1].stack, 0)
 	end
 end
 

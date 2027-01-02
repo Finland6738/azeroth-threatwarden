@@ -60,7 +60,8 @@ local Mock, H = ...
 local W = Mock.world
 
 local units = Mock.units
-local Widget = getmetatable(UIParent).__index
+local ui = Mock.ui
+local records = ui.records
 
 W.plates = W.plates or { answers = {}, addons = {} }
 local answers = W.plates.answers
@@ -231,15 +232,15 @@ local WRAPPED = {
 	{ "UnitChannelDuration", "duration", 1, 1, "table" },
 }
 
-local behind = setmetatable({}, { __mode = "k" })   -- secret -> what the game sees behind it (its widgets only)
 local function secretAnswers(at, kind, n, ...)
 	local out = { ... }
 	if at and at > n then n = at end
 	for i = 1, n do
 		if (at == nil and out[i] ~= nil) or i == at then
 			local plain = out[i]
-			out[i] = Mock.Secret(at == i and kind or type(plain))
-			behind[out[i]] = plain
+			-- a secret that keeps what it hides, which the game's widgets see (SetSpriteSheetCell below)
+			if plain ~= nil and (at ~= i or type(plain) == kind) then out[i] = Mock.SecretOf(plain)
+			else out[i] = Mock.Secret(at == i and kind or type(plain)) end
 		end
 	end
 	return unpack(out, 1, n)
@@ -332,60 +333,64 @@ Enum.StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 }
 Enum.StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 }
 
 -- Widget methods of the hand-overs ----------------------------------------------------------------------------------
--- The last duration handed to a bar in _timer (one table per bar, rewritten) and how many in _timers.
-function Widget:SetTimerDuration(d, interpolation, direction)
-	local t = rawget(self, "_timer")
+-- Over those of the kit, which keeps what a widget was told (Mock.Look). Beside it here: the last duration handed to a
+-- bar in `timer` (one table per bar, rewritten) and how many in `timers`; what SetVertexColorFromBoolean and
+-- SetAlphaFromBoolean were given in `vertexFromBoolean` and `alphaFromBoolean`.
+local bars = ui.kinds.StatusBar.methods
+local handTimer = bars.SetTimerDuration
+function bars.SetTimerDuration(self, d, interpolation, direction)
+	local look = ui.rec(self, "SetTimerDuration").look
+	local t = look.timer
 	if not t then
 		t = {}
-		self._timer = t
+		look.timer = t
 	end
 	t[1], t[2], t[3] = d, interpolation, direction
-	self._timers = (rawget(self, "_timers") or 0) + 1
+	look.timers = (look.timers or 0) + 1
+	-- A secret duration is taken here. The kit refuses it (its fact V22, read in the documentation and not measured);
+	-- Core/Compat/Plates.lua hands it under pcall, so a client that refuses leaves the bar without its fill.
+	if not issecretvalue(d) then handTimer(self, d, interpolation, direction) end
 end
-function Widget:SetVertexColorFromBoolean(value, yes, no)
-	if type(yes) ~= "table" or type(no) ~= "table" then error("SetVertexColorFromBoolean: colours expected", 2) end
-	self._vertexFromBoolean = { value, yes, no }
-	if not issecretvalue(value) then
-		local c = value and yes or no
-		self._vertex = { c.r, c.g, c.b, c.a or 1 }
+
+local function keeping(methods, name, field)
+	local plain = methods[name]
+	methods[name] = function(self, value, yes, no)
+		ui.rec(self, name).look[field] = { value, yes, no }
+		return plain(self, value, yes, no)
 	end
 end
-function Widget:SetAlphaFromBoolean(value, yes, no)
-	self._alphaFromBoolean = { value, yes, no }
-	if not issecretvalue(value) then self._alpha = value and yes or no end
-end
+keeping(ui.Region.methods, "SetVertexColorFromBoolean", "vertexFromBoolean")
+keeping(ui.Region.methods, "SetAlphaFromBoolean", "alphaFromBoolean")
+keeping(ui.Frame.methods, "SetAlphaFromBoolean", "alphaFromBoolean")
+
 -- A cell of a sheet, counted from 1, left to right, then down (the dump: cell a luaIndex, numRows, numColumns; [game]
--- the order is that of the game's SetRaidTargetIconTexture). The game draws a secret cell too: _texCoord is the picture on
--- the screen, for the tests. The texture then has the secret aspect TexCoords: GetTexCoord answers secrets from then on,
--- also after a readable SetTexCoord (only SetToDefaults would clear it).
-function Widget:SetSpriteSheetCell(cell, rows, columns)
+-- the order is that of the game's SetRaidTargetIconTexture). The game draws a secret cell too: Mock.Look's `texCoord` is
+-- the picture on the screen, for the tests. The texture then has the secret aspect TexCoords: GetTexCoord answers secrets
+-- from then on, also after a readable SetTexCoord (only SetToDefaults would clear it).
+local textures = ui.kinds.TextureBase.methods
+function textures.SetSpriteSheetCell(self, cell, rows, columns)
+	local record = ui.rec(self, "SetSpriteSheetCell")
 	if type(cell) ~= "number" then error("Usage: SetSpriteSheetCell(cell, numRows, numColumns)", 2) end
 	if issecretvalue(cell) then
-		self._texCoordSecret = true
-		cell = behind[cell] or 1
+		record.texCoordSecret = true
+		cell = Mock.Reveal(cell)
+		if cell == 0 then cell = 1 end   -- a secret made by hand hides no cell
 	end
 	local column, row = (cell - 1) % columns, math.floor((cell - 1) / columns)
-	self._texCoord = { column / columns, (column + 1) / columns, row / rows, (row + 1) / rows }
+	record.look.texCoord = { column / columns, (column + 1) / columns, row / rows, (row + 1) / rows }
 end
-function Widget:GetTexCoord()
-	if rawget(self, "_texCoordSecret") then
+local getTexCoord = textures.GetTexCoord
+function textures.GetTexCoord(self)
+	if ui.rec(self, "GetTexCoord").texCoordSecret then
 		return Mock.Secret("number"), Mock.Secret("number"), Mock.Secret("number"), Mock.Secret("number")
 	end
-	return unpack(rawget(self, "_texCoord") or { 0, 1, 0, 1 })
+	return getTexCoord(self)
 end
-function Widget:IsForbidden() return self._forbidden == true end
-function Widget:IsProtected() return self._protected == true, self._protected == true end
-
--- A status bar's fill texture (the plates tint it, M14.5): one texture per bar, made by SetStatusBarTexture.
-function Widget:SetStatusBarTexture(texture)
-	local t = rawget(self, "_barTexture")
-	if not t then
-		t = self:CreateTexture(nil, "ARTWORK")
-		self._barTexture = t
-	end
-	t:SetTexture(texture)
+function ui.Named.methods.IsForbidden(self) return rawget(self, "_forbidden") == true end
+function ui.Frame.methods.IsProtected(self)
+	local protected = rawget(self, "_protected") == true
+	return protected, protected
 end
-function Widget:GetStatusBarTexture() return rawget(self, "_barTexture") end
 
 -- The game's nameplate frames ---------------------------------------------------------------------------------------
 local defs = setmetatable({}, { __mode = "k" })   -- frame -> { name, token, forbidden }
@@ -442,10 +447,14 @@ function plates.Touches(allowed)
 	return out
 end
 
+-- The frames of the game are parented, as in the client, to WorldFrame: the interface's scale does not reach them.
+WorldFrame = CreateFrame("Frame", "WorldFrame")
+WorldFrame:SetAllPoints(nil)
+
 local gameMeta = {
 	__index = function(self, key)
 		local d = defs[self]
-		local value = Widget[key]
+		local value = d.index(self, key)
 		if key == "SetAlpha" then value = plates.gameSetAlpha end
 		if silent then return value end
 		log(d.name, "read", key)
@@ -467,15 +476,14 @@ local function makeGame(objectType, name, parent, forbidden, protected)
 	local frame = CreateFrame(objectType, nil, parent)
 	rawset(frame, "_forbidden", forbidden == true)
 	rawset(frame, "_protected", protected == true)
-	rawset(frame, "_allEvents", false)   -- read by Mock.Fire: a plain field, not a touch
-	defs[frame] = { name = name, forbidden = forbidden == true }
+	defs[frame] = { name = name, forbidden = forbidden == true, index = getmetatable(frame).__index }
 	return setmetatable(frame, gameMeta)
 end
 
 local function newPlate(forbidden, protected)
 	plates.created = plates.created + 1
 	local name = "NamePlate" .. plates.created
-	local plate = makeGame("Frame", name, UIParent, forbidden, protected)
+	local plate = makeGame("Frame", name, WorldFrame, forbidden, protected)
 	Mock.Fire(forbidden and "FORBIDDEN_NAME_PLATE_CREATED" or "NAME_PLATE_CREATED", plate)
 	return plate
 end
@@ -498,7 +506,7 @@ function plates.Show(token, key, opts)
 	defs[plate].token = token
 	byToken[token] = plate
 	rawset(plate, "_protected", opts.protected == true)
-	Widget.Show(plate)
+	ui.setShown(plate, true)
 	if opts.noUnitFrame then
 		rawset(plate, "UnitFrame", nil)
 	elseif rawget(plate, "UnitFrame") == nil then
@@ -535,7 +543,7 @@ function plates.Hide(token)
 		units.SetToken(token, nil)
 	end
 	byToken[token], defs[plate].token = nil, nil
-	Widget.Hide(plate)
+	ui.setShown(plate, false)
 	free[#free + 1] = plate
 end
 
@@ -572,7 +580,7 @@ end
 -- SetAlpha of a game frame: blocked when a test says so.
 function plates.gameSetAlpha(self, alpha)
 	if alphaBlocked() then return end
-	return Widget.SetAlpha(self, alpha)
+	return ui.Frame.methods.SetAlpha(self, alpha)
 end
 
 -- Hooks on a game frame log (M14.4 allows hooksecurefunc(unitFrame, "SetAlpha") and HookScript("OnShow")). The wrapper
@@ -592,20 +600,12 @@ function hooksecurefunc(a, b, c)
 	Mock.secureHooks[wrapper] = true
 end
 
-local function runHooks(frame, script, ...)
-	local fn = frame._scripts[script]
-	if fn then fn(frame, ...) end
-	local hooks = frame._hooks[script]
-	if hooks then
-		for i = 1, #hooks do hooks[i](frame, ...) end
-	end
-end
-
 -- The game shows a frame of its plates again: its OnShow runs (script and hooks).
 function plates.GameShow(frame)
 	plates.AsGame(function()
-		frame._shown = true
-		runHooks(frame, "OnShow")
+		local record = records[frame]
+		record.shown, record.reported = true, ui.visible(frame)
+		ui.run(frame, "OnShow")
 	end)
 end
 
@@ -629,8 +629,8 @@ function Mock.Fire(event, ...)
 	end
 	return fire(event, ...)
 end
-local plainHookScript = Widget.HookScript
-function Widget:HookScript(name, fn)
+local plainHookScript = ui.ScriptRegion.methods.HookScript
+function ui.ScriptRegion.methods.HookScript(self, name, fn)
 	if plates.IsGameFrame(self) then log(defs[self].name, "HookScript", name) end
 	return plainHookScript(self, name, fn)
 end
@@ -644,20 +644,21 @@ local strict = false
 function plates.Strict()
 	if strict then return end
 	strict = true
-	local names = {}
-	for name, fn in pairs(Widget) do
-		if type(fn) == "function" and name ~= "__index" then names[#names + 1] = name end
-	end
-	for _, name in ipairs(names) do
-		local fn = Widget[name]
-		Widget[name] = function(self, ...)
-			for i = 1, select("#", ...) do
-				if issecretvalue((select(i, ...))) then
-					if not HAND_OVERS[name] then error("secret value used: given to " .. name, 2) end
-					plates.handed[name] = (plates.handed[name] or 0) + 1
+	for _, kind in pairs(ui.kinds) do
+		local methods = kind.methods
+		local names = {}
+		for name in pairs(methods) do names[#names + 1] = name end
+		for _, name in ipairs(names) do
+			local fn = methods[name]
+			methods[name] = function(self, ...)
+				for i = 1, select("#", ...) do
+					if issecretvalue((select(i, ...))) then
+						if not HAND_OVERS[name] then error("secret value used: given to " .. name, 2) end
+						plates.handed[name] = (plates.handed[name] or 0) + 1
+					end
 				end
+				return fn(self, ...)
 			end
-			return fn(self, ...)
 		end
 	end
 end
