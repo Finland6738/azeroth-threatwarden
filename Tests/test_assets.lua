@@ -65,10 +65,12 @@ describe("the textures and logos", function()
 			(A().logos.logo_64.path:gsub("%.tga$", "")))
 	end)
 
-	it("the client accepts every texture of the table", function()
-		eq(AzerothThreatwarden.Theme.Probes().texturesRefused, 0)
+	-- The client answers true to SetTexture also for a file it does not have (azeroth-kit, fact G11, seen in the game): a
+	-- count of refusals would always say 0, so there is none.
+	it("says nothing about textures the client refuses, which it cannot tell", function()
 		Mock.missingTextures[A().textures.circle.path] = true
-		eq(AzerothThreatwarden.Theme.Probes().texturesRefused, 1)
+		isNil(AzerothThreatwarden.Theme.Probes().texturesRefused)
+		falsy(table.concat(AzerothThreatwarden.Theme.DebugLines(), "\n"):find("textures the client refused", 1, true))
 	end)
 
 	it("AllPaths lists every texture, logo and font once", function()

@@ -40,6 +40,9 @@ All notable changes to this project are documented here. The format follows
 
 - M18.16: in an export with replaced names two players with the same first name are now two players.
 - M18.16: `/atw debug` also takes out the names of other players written as in the recordings.
+- The list of the mobs no longer sends the game an empty position for the *Pull in* column when the column goes away: when a fight ends and
+  the list shows it, or with *Time to pull* turned off and the window resized. Not tried in the game.
+- `/atw debug` no longer says how many textures the game refused: the game does not tell, and the line always said 0.
 - M18.17 (issue 339, first part): **the addon's own fonts are used in the game again**. The addon tried each font file in a way the game
   refuses for the files of an addon, so every text was drawn with the game's font and names in other alphabets could be empty boxes. The
   interface now draws with Outfit, JetBrains Mono and Orbitron, so it looks different and its texts have other widths, and each name uses

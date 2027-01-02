@@ -964,6 +964,84 @@ describe("the Pull in column (SPEC-07 §8.7-§8.8)", function()
 	end)
 end)
 
+describe("the Pull in cells when the column goes away (SPEC-07 §8.8)", function()
+	before_boot(function(M) M.features = PULL_FEATURES end)
+
+	local function x(region) return (select(4, region:GetPoint(1))) end
+
+	-- Where the two cells of each shown row are.
+	local function places()
+		local out = {}
+		for _, w in ipairs(shownRows()) do out[w] = { x(w.pull), x(w.predict) } end
+		return out
+	end
+
+	-- Hidden, each at the place it had: this mock takes a nil offset in SetPoint, so the place is asked.
+	local function keptAndHidden(before)
+		eq(FL().Frozen() or not Mock.ns.MobRisk.TimeToPullOn(), true)
+		eq(F().columns.pullX, nil)
+		local n = 0
+		for _, w in ipairs(shownRows()) do
+			local at = before[w]
+			if at then
+				n = n + 1
+				eq(x(w.pull), at[1])
+				eq(x(w.predict), at[2])
+				falsy(w.pull:IsShown())
+				falsy(w.predict:IsShown())
+			end
+		end
+		truthy(n > 0, "a row that had the cells")
+		eq(#Mock.errors, 0, Mock.errors[1] and Mock.errors[1].message)
+	end
+
+	local function atTheColumn()
+		F():Draw()
+		local columns = F().columns
+		truthy(columns.pullX, "the column is back")
+		for _, w in ipairs(shownRows()) do
+			eq(x(w.pull), columns.pullX)
+			eq(x(w.predict), columns.predictX)
+		end
+		eq(#Mock.errors, 0, Mock.errors[1] and Mock.errors[1].message)
+	end
+
+	it("stay where they were, hidden, over the last fight, and are placed again with the next one", function()
+		local pull = rising(6)
+		open()
+		local before, had = places(), F().columns.pullX
+		pull:stop():to(9)
+		F():Draw()
+		truthy(FL().Frozen(), "the last fight is shown")
+		keptAndHidden(before)
+		V():Layout(460, 320)   -- another width meanwhile
+		F():Draw()
+		keptAndHidden(before)
+		pull:start():to(14)
+		falsy(FL().Frozen(), "the next fight")
+		truthy(FL().SetOpen(true))
+		V():Layout(460, 320)
+		atTheColumn()
+		truthy(F().columns.pullX ~= had, "at the place of the new width")
+	end)
+
+	it("stay where they were with Time to pull turned off and the window made narrow and wide, then come back", function()
+		rising(6)
+		open()
+		local before = places()
+		truthy(Mock.ns.Config:Set("account.settings.features.timeToPull", false))
+		falsy(Mock.ns.MobRisk.TimeToPullOn())
+		for _, width in ipairs({ 284, 460 }) do
+			V():Layout(width, 320)
+			F():Draw()
+			keptAndHidden(before)
+		end
+		truthy(Mock.ns.Config:Set("account.settings.features.timeToPull", true))
+		V():Layout(380, 320)
+		atTheColumn()
+	end)
+end)
+
 describe("the pull bar with a time (SPEC-07 §8.9)", function()
 	before_boot(function(M) M.features = PULL_FEATURES end)
 

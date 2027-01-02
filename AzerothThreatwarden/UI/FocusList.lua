@@ -761,7 +761,7 @@ function Focus:LayoutRow(w, unknown)
 	place(w.percent, w, unknown and (self.contentWidth - 14) or c.percentX, unknown and 12 or 34)
 	place(w.margin, w, c.marginX, 30)
 	place(w.why, w, c.whyX, c.why)
-	if w.pull then
+	if w.pull and c.pullX then   -- without the column the cells keep their place, and FillPull hides them
 		place(w.pull, w, c.pullX, FocusList.PULL_WIDTH)
 		place(w.predict, w, c.predictX)
 	end

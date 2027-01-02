@@ -1089,11 +1089,6 @@ function Theme.Probes()
 	res.pixel = Theme.PixelSize()
 	local parent = Compat.UIParent()
 	res.scale = parent and parent:GetEffectiveScale() or 1
-	local refused = 0
-	for _, path in ipairs(Assets.TexturePaths()) do
-		if tex:SetTexture(path) == false then refused = refused + 1 end
-	end
-	res.texturesRefused = refused
 	return res
 end
 
@@ -1152,7 +1147,6 @@ function Theme.DebugLines()
 			Theme.lastFailure and (" (last: " .. Theme.lastFailure .. ")") or ""),
 		("client: 9-slice %s, blend modes %s, line regions %s; one pixel is %.4f UI units at scale %.2f"):format(
 			yesNo(p.slicing), yesNo(p.addBlend), yesNo(p.lines), p.pixel, p.scale),
-		("textures the client refused: %d"):format(p.texturesRefused),
 	}
 end
 

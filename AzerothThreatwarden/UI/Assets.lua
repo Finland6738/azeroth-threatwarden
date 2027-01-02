@@ -103,7 +103,7 @@ function Assets.AllPaths()
 	return out
 end
 
--- Every texture file (textures and logos, not fonts): what the probes ask the client to load.
+-- Every texture file (textures and logos, not fonts).
 function Assets.TexturePaths()
 	local out = {}
 	for _, group in ipairs({ Assets.textures, Assets.logos }) do
