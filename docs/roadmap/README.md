@@ -55,7 +55,7 @@ flowchart LR
 **2027-01-01 (M29 planned):** the refactor has its plan. Its group 1 does not need the kit; each step of its group 2 has its place between two steps of M28, and no
 step of M28 changes; its group 3 waits for the owner's test in the game.
 
-**2027-01-02 (group 1 of M29 started):** the owner said yes (Q174); M29.2, the room in `Compat`, is done: it frees 3.36 KB where 3.5 was asked, and the owner accepted it.
+**2027-01-02 (group 1 of M29 started):** the owner said yes (Q174); M29.2, the room in `Compat`, is done: it frees 3.36 KB where 3.5 was asked, and the owner accepted it. M29.3, `Compat` in eight files, is done too: 2.2 KB are left for M29.4.
 
 **2026-12-31 (`v1.3.0`):** M18.14 and M18.15, with the fix of the enemy nameplates and the clearer logo, come out as `v1.3.0` (the legend is
 new for a player). The in-game checks move to it.

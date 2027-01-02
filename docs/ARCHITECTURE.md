@@ -122,7 +122,7 @@ Principles everything else rests on:
   state with its reason.
 - **Secret values are never read** ([SPEC-01](specs/SPEC-01-platform-architecture.md) ARC-11): every returned value is
   checked with `issecretvalue` before anything else touches it.
-- **One door to the game** (ARC-02): only `Core/Compat.lua` calls the client; no `UI/` file does (a test checks it).
+- **One door to the game** (ARC-02): only `Core/Compat.lua` and the files of `Core/Compat/` call the client ([ADR 0045](adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)); no `UI/` file does (a test checks it).
 - **A missing API switches a function off, not the addon** (ARC-10).
 - **Local only** ([ADR 0001](adr/0001-local-only-addon-no-network.md)): no network, no addon messages, nothing posted
   in chat. One exception ([ADR 0033](adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)): the crowd
@@ -147,7 +147,7 @@ copied from Azeroth Accord and renamed; each copied file says so in its header.
 | `Core/Init.lua` | the AceAddon object; the Forever check (diagnostic mode on another client); lifecycle (`ADDON_LOADED` → Config, Locale, Compat; `PLAYER_LOGIN` → interface); combat start and end from `PLAYER_REGEN_*`; `/atw debug` sections | M1.2 |
 | `Core/Features.lua` | the switches of later parts (`monitor`, `alerts`, `coach`, `recording`, `reports`, …), `monitor` on since `v0.2.0`, `alerts` and `coach` since `v0.3.0`, `recording` and `reports` since `v0.4.0`, `timeline` and `replay` since `v0.5.0`, `analytics` and `export` since `v0.6.0`, `multitarget` since `v0.7.0`, `profiles`, `heatmap` and `accessibility` since `v0.8.0` | M1.2 |
 | `Core/Bus.lua` | internal publish/subscribe (`Bus.On`, `Off`, `Emit`); a failing listener never stops the others; an emit allocates nothing and refuses a secret argument | M1.4 |
-| `Core/Compat.lua` | the API table (state per API: available, missing, restricted, error), the capabilities (`threatValues`, `threatState`, `groupThreat`…: available, missing, restricted, unknown), guarded calls, secret-value checks, the normalized threat read, timers, restrictions | M1.4 |
+| `Core/Compat.lua`, `Core/Compat/` | one table, `ns.Compat`, in files by topic ([ADR 0045](adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)): `Catalogue`, `Client`, `Units`, `Spells`, `Plates`, `Player`, `Range`. The API table (state per API: available, missing, restricted, error), the capabilities (`threatValues`, `threatState`, `groupThreat`…: available, missing, restricted, unknown), guarded calls, secret-value checks, the normalized threat read, timers, restrictions | M1.4, M29.3 |
 | `Core/Scheduler.lua` | named, bounded ticks (1–10 Hz), only while needed, each guarded and timed | M1.4 |
 | `Core/Config.lua` | the two SavedVariables: schema 1, typed rules, defaults, migrations, read-only on a newer schema, damaged tables set aside under `corrupt` | M1.5 |
 | `Core/Diagnostics.lua`, `UI/DiagnosticsBox.lua` | error ring buffer and the `/atw debug` report (English, no names), shown in a copy box (a movable dialog of the widget kit since M1.6) | M1.4 |

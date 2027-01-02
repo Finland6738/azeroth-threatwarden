@@ -43,7 +43,8 @@ diagnostica e lo dice in `/atw debug` invece di dare numeri.
 
 L'elenco completo delle API che l'addon usa, con lo stato nel dump, è la tabella delle capacità di Compat (§8).
 
-**ARC-02** MUST: ogni chiamata passa da `Core/Compat.lua` (l'*API Adapter* della fonte §7.2), che dice per ogni
+**ARC-02** MUST: ogni chiamata passa da Compat (l'*API Adapter* della fonte §7.2), cioè da `Core/Compat.lua` e dai file di
+`Core/Compat/`, gli unici che nominano un'API del gioco (da M29.3, [ADR 0045](../adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)), che dice per ogni
 funzione `available`, `missing`, `restricted` (segreta) o `error`, normalizza i risultati e fa da unico punto di
 ripiego. Nessun modulo di `UI/` chiama le API del gioco direttamente (un test lo verifica da M1.4).
 
@@ -71,7 +72,7 @@ ha solo `Data/WhatsNew.lua`, che decide se e quando caricarla ([SPEC-13](SPEC-13
 | Fonte §7 | File | Milestone |
 |---|---|---|
 | Bootstrap, Events, Scheduler | `Core/Init.lua`, `Core/Bus.lua` (eventi interni), `Core/Scheduler.lua` (tick limitati) | M1 |
-| Compatibility, APIAdapter | `Core/Compat.lua` | M1 |
+| Compatibility, APIAdapter | `Core/Compat.lua`, `Core/Compat/` (da M29.3) | M1 |
 | Diagnostics | `Core/Diagnostics.lua`, `UI/DiagnosticsBox.lua` (`/atw debug`) | M1 |
 | — | `Core/Config.lua` (SavedVariables, schema), `Core/Features.lua` (interruttori), `Core/Locale.lua` (lingua), `Core/Commands.lua` (comandi) | M1 |
 | ThreatScanner, TargetTracker | `Data/ThreatScanner.lua`, `Data/TargetTracker.lua` | M2 |
@@ -99,7 +100,7 @@ c'è anche la finestra del replay `AzerothThreatwardenReplay` (frame con nome pe
 
 Ogni file riceve `ADDON_NAME, ns = ...`; i moduli si appendono a `ns` (`ns.Compat`, `ns.Config`…) e, per i test,
 all'oggetto dell'addon (`AzerothThreatwarden.Compat`…), come in Accord. Ordine di caricamento nel TOC: librerie
-(`embeds.xml`), `Core/Bus.lua`, `Core/Compat.lua` (prima della lingua, perché `Locale` chiede la lingua del client
+(`embeds.xml`), `Core/Bus.lua`, `Core/Compat.lua` e i file di `Core/Compat/` (prima della lingua, perché `Locale` chiede la lingua del client
 mentre si caricano i file di `Locales/`, M1.4), `Core/Locale.lua`, `Locales/enUS.lua`, `Locales/itIT.lua`,
 `Core/Init.lua` (che aggancia Bus, Compat e Locale all'oggetto dell'addon), `Core/Features.lua`,
 `Core/Scheduler.lua`, `Core/Config.lua`, `Core/Diagnostics.lua`, `Core/Commands.lua`, poi (da M2.2)
@@ -113,7 +114,7 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `Core/Init.lua` | oggetto AceAddon `AzerothThreatwarden`; controllo Forever (ARC-01); ciclo di vita: `ADDON_LOADED` → `Config:Load`, `Locale.Apply`, `Compat:Probe`; `PLAYER_LOGIN` → interfaccia; `PLAYER_LOGOUT`; stato del combattimento da `PLAYER_REGEN_DISABLED/ENABLED`; cambi di schermo da `DISPLAY_SIZE_CHANGED` e `UI_SCALE_CHANGED`; registrazione dei comandi; sezioni di `/atw debug` (`AddDebugSection`) | emette `ADDON_READY`, `COMBAT_STARTED`, `COMBAT_ENDED`, `DISPLAY_CHANGED` | `test_init.lua` (avvio, client non Forever, `/reload`) | M1.2, M1.3 |
 | `Core/Features.lua` | interruttori delle parti non finite (§3.4); `Features.On(name)` si chiede quando si agisce, mai una volta sola al caricamento | — | `test_features.lua` | M1.2 |
 | `Core/Bus.lua` | publish/subscribe interno, copiato da Accord: `Bus.On`, `Bus.Off`, `Bus.Emit` (chiamate con il punto); un ascoltatore che solleva un errore non ferma gli altri (l'errore va nell'anello degli errori); un `Emit` non alloca (ARC-06) e non consegna un evento con un argomento segreto | — | `test_bus.lua` | M1.4 |
-| `Core/Compat.lua` | unica porta verso le API del gioco: `Resolve`, `Call` sotto `pcall`, `IsSecret`/`Readable`, tabella delle API e delle capacità (§8), lettura normalizzata della threat (§8.3), timer, restrizioni | emette `CAPABILITY_CHANGED`; ascolta (dal gioco) `ADDON_RESTRICTION_STATE_CHANGED` | `test_compat.lua`, `test_api_boundary.lua` (nessun file di `UI/` chiama il gioco) | M1.4 |
+| `Core/Compat.lua`, `Core/Compat/` | unica porta verso le API del gioco, una tabella sola (`ns.Compat`) in otto file per argomento ([ADR 0045](../adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)): `Resolve`, `Call` sotto `pcall`, `IsSecret`/`Readable`, tabella delle API e delle capacità (§8), lettura normalizzata della threat (§8.3), timer, restrizioni | emette `CAPABILITY_CHANGED`; ascolta (dal gioco) `ADDON_RESTRICTION_STATE_CHANGED` | `test_compat.lua`, `test_api_boundary.lua` (nessun file di `UI/` chiama il gioco) | M1.4 |
 | `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo (la coda di un lavoro per frame, qui dalla M8.6, non c'è più dalla M26.9: `Core/Work.lua`) | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
 | `Core/Work.lua` | l'unico oggetto *Jobs* dell'addon (`Work.Jobs()`) e la forma di ogni costruzione lunga (ARC-07): `Work.Run(build)`, `Work.Build(id, build)`, `Work.Later(fn)`, `Work.Spent()`, `Work.Sort(list, less, step)` | — (chiama `Storage.Decode`) | `test_work.lua` | M26.4 |
 | `Core/Config.lua` | SavedVariables, schema 1, regole tipizzate, predefiniti, migrazioni, sola lettura, `corrupt` ([SPEC-02 §3](SPEC-02-data-model-storage.md#3-savedvariables)); `Config:Get(path)`, `Config:Set(path, value)`, `Config:ResetSettings()`, `Config:ResetWindow()`, `Config:DebugLines()` (sezione *Saved data* di §9); `Config.LANGUAGES`, l'elenco delle lingue (§10) | emette `CONFIG_LOADED`, `CONFIG_CHANGED(path)` | `test_config.lua`, `test_language.lua` | M1.5 |
@@ -563,7 +564,8 @@ All'`ADDON_LOADED` `Compat:Probe()` riempie due tabelle, come in Accord:
   emette `CAPABILITY_CHANGED`.
 - Le funzioni dell'interfaccia del gioco che il dump non elenca (FrameXML: `Settings`, `SlashCmdList`, `UIParent`,
   `Enum`) si cercano a runtime con `Compat.Resolve`; "assente" è una risposta, come nel probe (PRB-05).
-- Il confine (M1.4, `test_api_boundary.lua`): nessun file tranne `Core/Compat.lua` nomina un'API del gioco, né una
+- Il confine (M1.4, `test_api_boundary.lua`): nessun file tranne `Core/Compat.lua` e quelli di `Core/Compat/`, elencati per nome nel test
+  ([ADR 0045](../adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)), nomina un'API del gioco, né una
   funzione né una tabella né una costante (`GetTime`, `C_Timer`, `WOW_PROJECT_ID`, `print`…); i file di `UI/` possono
   solo creare frame (`CreateFrame`, `CreateFont`) e chiamare i metodi dei propri frame. Anche `UIParent`
   e `UISpecialFrames` passano da Compat (`Compat.UIParent`, `Compat.CloseOnEscape`); `GameTooltip` non si usa (M18.8).

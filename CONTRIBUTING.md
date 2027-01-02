@@ -4,7 +4,7 @@ Thank you for your interest! This guide explains how to report problems, propose
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 **In short:** open an issue with the right form, keep a change small, never show a guess as a fact, call the game only
-through `Core/Compat.lua`, add tests, update `CHANGELOG.md` and the docs in the same pull request, and run the checks
+through Compat (`Core/Compat.lua` and `Core/Compat/`), add tests, update `CHANGELOG.md` and the docs in the same pull request, and run the checks
 below before you push.
 
 ## Language
@@ -43,7 +43,7 @@ specification in `docs/specs/` is in Italian; the user manual in `docs/wiki/` is
 
 - The addon lives in `AzerothThreatwarden/` (Lua 5.1 only, from M1.2): `Core/` infrastructure, `Data/` logic without
   graphics, `UI/` views, `Locales/` texts. Modules talk through the internal event bus.
-- Every game API call goes through `Core/Compat.lua`; a secret value is never read.
+- Every game API call goes through Compat (`Core/Compat.lua` and the files of `Core/Compat/`); a secret value is never read.
 - Every visible string goes through the addon's language table (`L["KEY"]`, `Core/Locale.lua`) and exists in `enUS`
   and `itIT`. The architecture is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Translations**: a new language is one file in `Locales/` and one line in the TOC, and may be partial; follow the

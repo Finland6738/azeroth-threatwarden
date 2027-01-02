@@ -45,6 +45,13 @@
 embeds.xml
 Core\Bus.lua
 Core\Compat.lua
+Core\Compat\Catalogue.lua
+Core\Compat\Client.lua
+Core\Compat\Units.lua
+Core\Compat\Spells.lua
+Core\Compat\Plates.lua
+Core\Compat\Player.lua
+Core\Compat\Range.lua
 Core\TextScript.lua
 Core\Locale.lua
 Locales\enUS.lua

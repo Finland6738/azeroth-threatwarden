@@ -27,7 +27,8 @@ with Italian, one locale file each ([ADR 0009](docs/adr/0009-interface-and-docum
 
 - Every value shown has a reliability category (detected, calculated, estimated, predicted, hypothesis); unknown is
   shown as unknown, never invented; secret values are never read ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).
-- Every game API goes through `Core/Compat.lua` and is checked against the dump; no `UI/` file calls a game API.
+- Every game API goes through Compat, `Core/Compat.lua` and the files of `Core/Compat/` and no other
+  ([ADR 0045](docs/adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)), and is checked against the dump; no `UI/` file calls a game API.
 - No network, no addon messages, nothing posted in chat by default ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 - No globals except the addon's; saved data versioned with migrations; every visible string a locale key in `enUS`
   and `itIT`; no colour outside `UI/Theme.lua`; unfinished parts behind `Core/Features.lua`.

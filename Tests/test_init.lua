@@ -27,6 +27,9 @@ describe("loading the addon", function()
 		for i = first, #Mock.loadedFiles do own[#own + 1] = Mock.loadedFiles[i] end
 		deepEq(own, {
 			"AzerothThreatwarden/Core/Bus.lua", "AzerothThreatwarden/Core/Compat.lua",
+			"AzerothThreatwarden/Core/Compat/Catalogue.lua", "AzerothThreatwarden/Core/Compat/Client.lua", "AzerothThreatwarden/Core/Compat/Units.lua",
+			"AzerothThreatwarden/Core/Compat/Spells.lua", "AzerothThreatwarden/Core/Compat/Plates.lua", "AzerothThreatwarden/Core/Compat/Player.lua",
+			"AzerothThreatwarden/Core/Compat/Range.lua",
 			"AzerothThreatwarden/Core/TextScript.lua", "AzerothThreatwarden/Core/Locale.lua", "AzerothThreatwarden/Locales/enUS.lua",
 			"AzerothThreatwarden/Locales/itIT.lua", "AzerothThreatwarden/Locales/csCZ.lua",
 			"AzerothThreatwarden/Locales/daDK.lua", "AzerothThreatwarden/Locales/deDE.lua",

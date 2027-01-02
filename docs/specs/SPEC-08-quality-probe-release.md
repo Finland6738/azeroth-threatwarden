@@ -1167,7 +1167,7 @@ gioco è chiusa.
 |---|---|---|---|
 | Client target identificato e documentato | ADR 0002, SPEC-01 §1 dal dump (build 70170, interfaccia 16001) | P1 del probe; `docs/spike/M0-results.md` (M0.7) | **aperta**: solo il dump |
 | Probe API completato | lo strumento esiste (`tools/probe/`, M0.2–M0.6) | P1–P12 eseguiti e M0.7 | **aperta** (in attesa del proprietario) |
-| API usate verificate sul client | ogni API controllata sul dump (`test_api_boundary.lua`, Compat) | P1–P12, `/atw debug` nella checklist di rilascio §10 | **aperta** |
+| API usate verificate sul client | ogni API controllata sul dump (`test_api_boundary.lua`: solo `Core/Compat.lua` e i file di `Core/Compat/` nominano un'API del gioco, [ADR 0045](../adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)) | P1–P12, `/atw debug` nella checklist di rilascio §10 | **aperta** |
 | Threat Monitor funzionante in condizioni reali | `test_threat_*`, test lunghi | checklist M2 e la sezione *Monitor* di `release.md` | **aperta** |
 | Stati UNKNOWN e dati insufficienti gestiti | i tre esiti in ogni test (`Fight.OUTCOMES`), report e analytics | P3 e le checklist M2, M4, M6 | **offline fatta**, nel gioco aperta |
 | Avvisi configurabili e non invasivi | `test_alerts.lua`, `test_settings.lua` | checklist M3 | **offline fatta**, nel gioco aperta |

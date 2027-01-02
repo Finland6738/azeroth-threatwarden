@@ -331,7 +331,7 @@ data*) with its reason. The data model keeps the category next to each value, so
 
 ### One door to the game
 
-- Only `Core/Compat.lua` names a game API; a test scans every other file and fails if one does
+- Only `Core/Compat.lua` and the files of `Core/Compat/` name a game API; a test scans every other file and fails if one does
   (`Tests/test_api_boundary.lua`).
 - Every API is checked against a dump of the WoW Forever client's API
   ([ADR 0002](docs/adr/0002-wow-forever-target-and-api-dump.md)); the mock client cites the dump entries it imitates

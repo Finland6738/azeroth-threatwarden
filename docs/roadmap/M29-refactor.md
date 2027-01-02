@@ -73,7 +73,7 @@ Every step is one pull request that can be reverted alone. **For all of them:**
 |---|---|---|---|
 | [x] M29.1 | this plan | documents | done with this pull request |
 | [x] M29.2 Room in Compat | `Core/Compat.lua` | small | group 1 |
-| [ ] M29.3 Compat in 8 files | `Core/Compat.lua`, `Core/Compat/` | large, moved code | after M29.2 |
+| [x] M29.3 Compat in 8 files | `Core/Compat.lua`, `Core/Compat/` | large, moved code | after M29.2 |
 | [ ] M29.4 Config in 3 files | `Core/Config.lua`, `Core/Config/` | medium, moved code | after M29.2, **before M28.4** |
 | [ ] M29.5 The cards of the Settings | `UI/Settings.lua`, `UI/Settings/` | large | after M28.4, before M28.5 |
 | [ ] M29.6 The threat list | `UI/ThreatList.lua`, `UI/ThreatList/` | medium | just after M28.5 |
@@ -109,20 +109,24 @@ Every step is one pull request that can be reverted alone. **For all of them:**
 | `Core/Compat.lua` | the five answers, secret values, the safe call, the shared helpers |
 | `Core/Compat/Catalogue.lua` | the catalogue of the APIs, the probe, the capabilities, their report |
 | `Core/Compat/Client.lua` | client, interface, time |
-| `Core/Compat/Units.lua` | units and group |
+| `Core/Compat/Units.lua` | units, group and the game's raid frames |
 | `Core/Compat/Spells.lua` | spells |
-| `Core/Compat/Frames.lua` | raid frames and nameplates |
+| `Core/Compat/Plates.lua` | nameplates |
 | `Core/Compat/Player.lua` | the player's own facts, unit events, control, chat |
 | `Core/Compat/Range.lua` | range, threat, protected actions; removes the private table |
 
 - All eight load where Compat loads today: after the Bus and before the locales, which ask it the language of the client.
 - The catalogue keeps its `since` and `probe` comments: `test_compat.lua` reads them from the text of the file.
 - Done when:
-  - [ ] `ns.Compat` has the same names and types (1 008 in the trial), nothing else is left on `ns`, and no other file of the addon changes but the TOC.
-  - [ ] No file of Compat passes 700 lines; a call does the same instructions.
-  - [ ] `test_api_boundary.lua` still fails when a game API is named anywhere else, and its list of allowed files is these eight, by name.
-  - [ ] The package holds the new files, and `CLAUDE.md`, SPEC-01, SPEC-08 and `docs/ARCHITECTURE.md` say the new rule.
+  - [x] `ns.Compat` has the same names and types (1 008 in the trial), nothing else is left on `ns`, and no other file of the addon changes but the TOC.
+  - [x] No file of Compat passes 700 lines; a call does the same instructions.
+  - [x] `test_api_boundary.lua` still fails when a game API is named anywhere else, and its list of allowed files is these eight, by name.
+  - [x] The package holds the new files, and `CLAUDE.md`, SPEC-01, SPEC-08 and `docs/ARCHITECTURE.md` say the new rule.
 - Tests: `test_compat.lua`, `test_api_boundary.lua`, `test_memory_room.lua`, `test_init.lua`, `test_language.lua`, `long/test_memory.lua`, `long/test_monitor_budget.lua`, `long/test_plate_budget.lua`.
+- *Done* (2027-01-02, [ADR 0045](../adr/0045-compat-is-a-folder-of-files-and-stays-the-only-door.md)): eight files, 165 to 534 lines. The plan kept raid frames and nameplates together, which
+  made 738 lines: the raid frames went beside the group. Old and new agree on 35 620 calls (answers and calls of the game, for plain, mixed, secret, failing and missing APIs), 1 008 names, the same instructions a call but one more in
+  `Compat.CapabilityLines` (`/atw debug`), which asks the public table for the counters of a file loaded later. Memory after loading **4 226.72 -> 4 230.76 KB, 4.04 more**, limit 4 233 untouched:
+  **2.24 KB are left for M29.4** (1.15 where the tests do not find the API dump: 4 231.85 KB). Measured too: seven files 3.0 to 3.3 more, six files 3.0. Not tried in the game.
 
 ### M29.4 — Config in files by topic
 - Branch: `step/m29-4-config-files`. Session: Opus, high (saved data). Depends on: M29.2. Spec: [ADR 0005](../adr/0005-embedded-ace3-savedvariables-and-schema-versions.md).

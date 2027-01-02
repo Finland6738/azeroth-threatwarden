@@ -1,4 +1,4 @@
--- Core/Compat.lua (SPEC-01 §2, §8; ARC-02, ARC-10, ARC-11, ARC-12; ADR 0003, DAT-02, DAT-03, DAT-10): the API table
+-- Core/Compat.lua and the files of Core/Compat/ (SPEC-01 §2, §8; ARC-02, ARC-10, ARC-11, ARC-12; ADR 0003, DAT-02, DAT-03, DAT-10): the API table
 -- and its four states in the mock client, the capabilities, the restrictions, the secret-value checks (a secret of the
 -- mock raises on any use, so a test that passes never read one) and the normalized threat read of §8.3 with scripted
 -- answers: values, state only, secret, nil, error, missing.
@@ -72,7 +72,7 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 
 	-- M25.2: since/probe are comments at the end of each entry (no memory); every entry must keep both.
 	it("says since when and which probe in a comment at the end of every entry", function()
-		local text = readFile("AzerothThreatwarden/Core/Compat.lua")
+		local text = readFile("AzerothThreatwarden/Core/Compat/Catalogue.lua")
 		notNil(text)
 		local body = text:match("\nCompat%.APIS = {\n(.-)\n}\n")
 		notNil(body)
